@@ -1,0 +1,40 @@
+name: Stock Scanner Android APK
+on:
+  push:
+    branches: [stock-scanner-android]
+    paths: ['apps/stock-scanner-suite/android/**', '.github/workflows/stock-scanner-android.yml']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build and verify Android APK
+        run: |
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          platform="$ANDROID_HOME/platforms/android-35/android.jar"
+          source=apps/stock-scanner-suite/android
+          mkdir -p build/classes build/dex output
+          "$tools/aapt2" link -I "$platform" --manifest "$source/AndroidManifest.xml" -o build/base.apk
+          javac --release 8 -cp "$platform" -d build/classes "$source/MainActivity.java"
+          jar cf build/classes.jar -C build/classes .
+          "$tools/d8" --lib "$platform" --min-api 26 --output build/dex build/classes.jar
+          (cd build/dex && zip -j ../base.apk classes.dex)
+          "$tools/zipalign" -f 4 build/base.apk build/aligned.apk
+          keytool -genkeypair -keystore build/test.jks -alias stockscanner -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Stock Scanner Test'
+          "$tools/apksigner" sign --ks build/test.jks --ks-pass pass:android --out output/Stock_Scanner_Suite.apk build/aligned.apk
+          "$tools/apksigner" verify --verbose output/Stock_Scanner_Suite.apk
+          "$tools/aapt" dump badging output/Stock_Scanner_Suite.apk
+          (cd output && sha256sum Stock_Scanner_Suite.apk > Stock_Scanner_Suite.apk.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Stock-Scanner-Suite-Android
+          path: output/*
+          if-no-files-found: error
