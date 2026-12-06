@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 
 import feeds
 import scanner
+from reversal_settings import DEFAULTS
 
 FILE = Path(__file__).with_name('dashboard.html')
 TEMPLATE = FILE.with_name('stock_groups_template.csv')
@@ -66,7 +67,7 @@ def group_focus(results, matches):
     return sorted(active, key=lambda g: (-g['matches'], -g['match_pct'], g['group'].casefold()))
 
 
-def run(values, as_of, saved=None, progress=lambda done, total: None):
+def run(values, as_of, saved=None, progress=lambda done, total: None, *, rules=DEFAULTS):
     listings = feeds.universe(values)
     if not listings:
         raise ValueError('The sheet has no ticker rows.')
@@ -105,7 +106,7 @@ def run(values, as_of, saved=None, progress=lambda done, total: None):
                 bars = feeds.verified_bars(raw, cutoff, sessions, ends)
                 if currency not in feeds.FLOORS:
                     raise feeds.FeedError('unresolved currency', f'Unsupported currency {currency!r}')
-                floor = feeds.FLOORS[currency]
+                floor = rules[currency]
             except feeds.FeedError as error:
                 attempts.append(f'{provider}: {error}')
                 failures.append(error.status)
@@ -116,13 +117,13 @@ def run(values, as_of, saved=None, progress=lambda done, total: None):
                 attempts.append(f'{provider}: {error}')
                 failures.append('missing data')
                 continue
-            setup = (scanner.screen(bars) if bars[-1].close >= floor
+            setup = (scanner.screen(bars, rules) if bars[-1].close >= floor
                      else {'status': 'below price floor'})
-            h, c = scanner.history(bars, ends, floor)
+            h, c = scanner.history(bars, ends, floor, rules)
             report = dict(result, **setup, candle_source=source, source_url=url,
                           last_candle=bars[-1].day, latest_close=bars[-1].close,
                           currency=currency, price_floor=floor, attempts=attempts,
-                          historical=scanner.summary(h))
+                          historical=scanner.summary(h, rules))
             return report, h, c
         priority = ('stale data', 'insufficient data', 'unresolved currency', 'unresolved listing')
         status = next((status for status in priority if status in failures), 'missing data')
@@ -145,8 +146,8 @@ def run(values, as_of, saved=None, progress=lambda done, total: None):
                 shortlist=matches[:10], rows=results, stock_groups=group_focus(results, matches),
                 sources=dict(Counter(row['candle_source'] for row in results if 'candle_source' in row)),
                 completed_weeks=sorted({row['completed_week'] for row in results if 'completed_week' in row}),
-                chart_setups=scanner.summary(alerts), daily_only_comparison=scanner.summary(controls),
-                price_floors=feeds.FLOORS, as_of=as_of)
+                chart_setups=scanner.summary(alerts, rules), daily_only_comparison=scanner.summary(controls, rules),
+                price_floors={currency: rules[currency] for currency in feeds.FLOORS}, as_of=as_of, rules=rules)
 
 
 def csv_report(report):
