@@ -3,7 +3,7 @@ from datetime import date, timedelta
 from unittest.mock import patch
 
 import run
-from retest import Rules, evaluate
+from retest import Rules, evaluate, parse_rules
 from scanner import Candle
 
 
@@ -34,6 +34,17 @@ class RetestTests(unittest.TestCase):
         rows, volume = sample()
         rows[-1] = rows[-1]._replace(high=118, close=118)
         self.assertEqual(evaluate(rows, volume)['status'], 'failed screen')
+
+    def test_settings_override_and_default(self):
+        self.assertEqual(parse_rules({}), Rules())
+        custom = parse_rules({'candidate_weeks': 1, 'prior_highs': 2,
+                              'strong_close': 95, 'volume_multiple': 4})
+        self.assertEqual(custom.strong_close, .95)
+        rows, volume = sample()
+        self.assertEqual(evaluate(rows, volume, custom)['status'], 'below volume threshold')
+        self.assertEqual(evaluate(rows, volume, parse_rules({}))['status'], 'matched')
+        with self.assertRaises(ValueError):
+            parse_rules({'breakout_min_age': 30, 'breakout_max_age': 20})
 
     def test_no_prior_impulse(self):
         rows, volume = sample()
