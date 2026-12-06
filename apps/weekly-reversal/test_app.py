@@ -34,6 +34,18 @@ class ScannerTests(unittest.TestCase):
         bars = [Candle('2026-12-07', 12, 25, 8, 15)] * 10
         self.assertAlmostEqual(trade_return(bars, 10, 9), 9 / 12 - 1 - .002)
 
+    def test_group_focus_counts_all_matches_and_excludes_untested_from_rate(self):
+        rows = [
+            dict(symbol='AAA', groups=['Chips'], status='matched'),
+            dict(symbol='BBB', groups=['Chips'], status='failed screen'),
+            dict(symbol='CCC', groups=['Chips'], status='missing data'),
+            dict(symbol='DDD', groups=['Chips'], status='excluded instrument'),
+        ]
+        self.assertEqual(app.group_focus(rows, rows[:1]), [
+            dict(group='Chips', eligible=3, evaluated=2, matches=1,
+                 best_symbol='AAA', match_pct=50.0),
+        ])
+
     def test_saved_feed_only_scans_current_universe(self):
         sheet = [['Stock Name', 'Ticker', 'Group', 'Instrument Type', 'Exchange / Currency'],
                  ['Example', 'AAA', 'Group 1', 'Stock', 'NYSE:AAA'],
