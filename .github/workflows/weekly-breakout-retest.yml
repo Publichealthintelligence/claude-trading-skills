@@ -1,0 +1,33 @@
+name: Weekly Breakout Retest
+on:
+  push:
+    branches: [weekly-breakout-retest-app]
+    paths: ['apps/weekly-breakout-retest/**', '.github/workflows/weekly-breakout-retest.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: breakout-retest-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: apps/weekly-reversal/requirements.txt
+      - run: python -m pip install -r apps/weekly-reversal/requirements.txt
+      - run: python -m unittest discover -v -s apps/weekly-reversal
+      - run: python -m unittest discover -v -s apps/weekly-breakout-retest
+      - run: python apps/weekly-breakout-retest/run.py --cli --workers 12 --output breakout_retest_report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weekly-breakout-retest-results
+          path: |
+            breakout_retest_report.csv
+            breakout_retest_report.json
+          if-no-files-found: error
