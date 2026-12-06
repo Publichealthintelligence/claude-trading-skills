@@ -7,6 +7,7 @@ import threading
 import webbrowser
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict
 from datetime import date
 from http import HTTPStatus
 from http.server import ThreadingHTTPServer
@@ -19,7 +20,7 @@ sys.path.insert(0, str(SHARED))
 
 from app import Dashboard, FUND_GROUPS, csv_report, today
 import feeds
-from retest import Rules, evaluate
+from retest import PARAMETERS, Rules, evaluate, parse_rules
 
 TEMPLATE = SHARED / 'stock_groups_template.csv'
 
@@ -101,7 +102,7 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), progress=lambda done, t
     counts = Counter(r['status'] for r in rows)
     groups = Counter(group for row in matches for group in row['groups'])
     return dict(as_of=as_of, input_listings=len(universe), counts=dict(counts),
-                shortlist=matches[:10], groups=dict(groups.most_common()), rows=rows)
+                shortlist=matches[:10], groups=dict(groups.most_common()), rows=rows, rules=asdict(rules))
 
 
 class RetestDashboard(Dashboard):
@@ -110,6 +111,12 @@ class RetestDashboard(Dashboard):
     def do_GET(self):
         if self.path == '/' and self.local_host():
             self.respond(HERE.joinpath('dashboard.html').read_text(encoding='utf-8'), 'text/html')
+        elif self.path == '/parameters' and self.local_host():
+            defaults = asdict(Rules())
+            options = {key: dict(label=label, min=lo, max=hi, unit=unit,
+                                 default=100 * defaults[key] if unit == '%' else defaults[key])
+                       for key, (label, lo, hi, unit) in PARAMETERS.items()}
+            self.respond(json.dumps(options))
         else:
             super().do_GET()
 
@@ -119,7 +126,7 @@ class RetestDashboard(Dashboard):
             with cls.lock:
                 cls.state.update(done=done, total=total)
         try:
-            report = scan(as_of, rules=Rules(require_gap=data.get('require_gap') is True), progress=progress)
+            report = scan(as_of, rules=parse_rules(data.get('settings', {}), require_gap=data.get('require_gap') is True), progress=progress)
         except Exception as error:
             with cls.lock:
                 cls.state.update(running=False, error=str(error))
