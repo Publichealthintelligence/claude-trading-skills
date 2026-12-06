@@ -23,7 +23,7 @@ class Rules:
     wick: float = .55
     strong_close: float = .85
     volume_weeks: int = 10
-    volume_multiple: float = 1.5
+    volume_multiple: float = 1.0
     require_gap: bool = False
 
 
