@@ -24,7 +24,7 @@ py -3 .\tools\weekly_reversal\scan.py --sheet-id YOUR_SHEET_ID --google-credenti
 
 The first three columns must be Stock Name, Ticker, and Group. Exchange-qualified symbols such as TSX:HIVE or HIVE.TO identify non-US listings. Supported calendars are US equities, Toronto, London, and Australia. Unknown exchange prefixes and unsupported preferred share spellings are listed as data gaps. Bare symbols are treated as US only. Use an explicit exchange when a ticker is ambiguous.
 
-The Markdown report contains the top ten candidates and the weekly rejections awaiting daily evidence. The JSON contains all decisions and data gaps. Exit code 2 means no names were evaluated. A shortened diagnostic run can use `--limit 10`. Empty or stale provider data is never counted as a negative signal.
+The Markdown report contains the top ten candidates and the weekly rejections awaiting daily evidence. The JSON contains all decisions and data gaps. Exit code 2 means no names were evaluated. A shortened diagnostic run can use `--limit 10`. Use `--offset 10 --limit 10` for the next slice of the sorted ticker list. The scanner stops initiating requests after an explicit Yahoo rate limit, writes a partial report, and returns exit code 3. Empty or stale provider data is never counted as a negative signal.
 
 The offline option `--ohlc-json candles.json` expects a JSON object keyed by Yahoo symbol. Each entry contains `calendar`, `currency`, and `bars`. Each bar has `date` (YYYY-MM-DD), `open`, `high`, `low`, and `close`. Use calendar codes XNYS, XTSE, XLON or XASX. Use `--as-of YYYY-MM-DD` with saved data for replay as of end of day UTC.
 

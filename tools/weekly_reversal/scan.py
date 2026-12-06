@@ -11,6 +11,7 @@ import math
 from pathlib import Path
 import re
 import sys
+from threading import Event
 from urllib.parse import quote
 
 from patterns import Bar, detect, week_of
@@ -150,6 +151,7 @@ def markdown(payload):
     lines = ["# Weekly bullish rejection watchlist", "",
              f"Source: {payload['source']}. Scan as of {payload['as_of']}.", "",
              f"Requested: {payload['requested']} | Evaluated: {payload['evaluated']} | Qualifying: {counts.get('watch', 0)}",
+             f"Coverage: {payload['coverage']}.",
              f"Completed weeks ending: {', '.join(payload['completed_weeks']) or 'Unavailable'}",
              f"Minimum prices by currency: {payload['floors']}.",
              f"Other outcomes: {', '.join(f'{k} {v}' for k, v in counts.items() if k != 'watch') or 'None'}", ""]
@@ -191,12 +193,18 @@ def main():
     parser.add_argument("--ohlc-json", help="Offline data keyed by Yahoo symbols")
     parser.add_argument("--as-of", help="ISO date for replay, interpreted as end of day UTC")
     parser.add_argument("--limit", type=int, help="Explicitly limit a diagnostic scan")
+    parser.add_argument("--offset", type=int, default=0, help="Skip this many sorted tickers before scanning")
     parser.add_argument("--workers", type=int, choices=range(1, 9), default=4)
     parser.add_argument("--min-usd", type=float, default=5)
     parser.add_argument("--output", default="weekly-reversal-report")
     args = parser.parse_args()
-    if (args.limit is not None and args.limit < 1) or not math.isfinite(args.min_usd) or args.min_usd < 0:
-        parser.error("limit must be positive and min-usd must be finite and nonnegative")
+    if (args.limit is not None and args.limit < 1) or args.offset < 0 or not math.isfinite(args.min_usd) or args.min_usd < 0:
+        parser.error("limit must be positive; offset and min-usd must be nonnegative")
+    output = Path(args.output)
+    report_paths = [Path(str(output) + suffix) for suffix in (".json", ".md")]
+    input_paths = [Path(p).resolve() for p in (args.universe_csv, args.ohlc_json, args.google_credentials) if p]
+    if any(path.resolve() in input_paths for path in report_paths):
+        parser.error("output report would overwrite an input file")
     if args.universe_csv:
         with open(args.universe_csv, encoding="utf-8-sig", newline="") as stream:
             rows = list(csv.reader(stream))
@@ -211,12 +219,15 @@ def main():
     issues = []
     floors = {"USD": args.min_usd, "CAD": 5.0, "GBP": 5.0, "GBp": 500.0, "GBX": 500.0, "AUD": 5.0}
     completed = set()
-    tickers = list(entries)
-    selected = tickers[:args.limit]
+    tickers = sorted(entries)
+    selected = tickers[args.offset:][:args.limit]
+    rate_limited = Event()
 
     def scan_ticker(ticker):
         try:
             symbol, expected_calendar = provider_symbol(ticker)
+            if rate_limited.is_set():
+                return None, None, {"ticker": ticker, "reason": "Not attempted after Yahoo rate limit"}
             data = offline[symbol] if offline is not None else yahoo_data(symbol, 5)
             calendar_name = data.get("calendar")
             if calendar_name not in SUFFIXES or (expected_calendar and expected_calendar != calendar_name):
@@ -242,6 +253,8 @@ def main():
             return result, str(end), None
         except Exception as error:
             reason = str(error).splitlines()[0][:220] or type(error).__name__
+            if offline is None and ("rate limit" in reason.lower() or "too many requests" in reason.lower()):
+                rate_limited.set()
             return None, None, {"ticker": ticker, "reason": reason}
 
     # Initialize calendars before worker threads use the shared cache.
@@ -258,21 +271,29 @@ def main():
             if index % 100 == 0:
                 print(f"Processed {index}/{len(selected)} tickers.", flush=True)
     watch = sorted((r for r in results if r["state"] == "watch"), key=lambda r: (r["distance_pct"], r["ticker"]))
-    if len(tickers[:args.limit]) < len(tickers):
-        counts["outside_diagnostic_limit"] = len(tickers) - len(tickers[:args.limit])
+    if len(selected) < len(tickers):
+        counts["outside_diagnostic_slice"] = len(tickers) - len(selected)
+    if not results:
+        coverage = "No tickers evaluated"
+    elif len(results) == len(tickers):
+        coverage = "Complete"
+    else:
+        coverage = "Partial"
+    if rate_limited.is_set():
+        coverage += " (Yahoo rate limit halted requests)"
     payload = {
         "source": "Saved OHLC JSON" if offline is not None else "Yahoo Finance via yfinance",
-        "as_of": now.isoformat(), "requested": len(tickers), "evaluated": len(results), "floors": floors,
+        "as_of": now.isoformat(), "requested": len(tickers), "evaluated": len(results),
+        "coverage": coverage, "floors": floors,
         "completed_weeks": sorted(completed), "counts": dict(counts), "watchlist": watch[:10],
         "awaiting_daily": [r for r in results if r["state"] == "awaiting_daily"],
         "decisions": results, "issues": issues,
     }
-    output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    Path(str(output) + ".json").write_text(json.dumps(payload, indent=2, allow_nan=False), encoding="utf-8")
-    Path(str(output) + ".md").write_text(markdown(payload), encoding="utf-8")
+    report_paths[0].write_text(json.dumps(payload, indent=2, allow_nan=False), encoding="utf-8")
+    report_paths[1].write_text(markdown(payload), encoding="utf-8")
     print(f"Evaluated {len(results)}/{len(tickers)}; {len(watch)} matches; {len(issues)} data gaps.")
-    return 0 if results else 2
+    return 3 if rate_limited.is_set() else (0 if results else 2)
 
 
 if __name__ == "__main__":
