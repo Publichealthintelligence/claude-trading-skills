@@ -1,0 +1,33 @@
+name: Publish Stock Scanner Android release
+on:
+  push:
+    branches: [stock-scanner-android]
+    paths: ['.github/workflows/publish-stock-scanner-android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Publish verified test APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run download 47666854932 --name Stock-Scanner-Suite-Android --dir "$RUNNER_TEMP/android-release"
+          cd "$RUNNER_TEMP/android-release"
+          sha256sum -c Stock_Scanner_Suite.apk.sha256
+          tag=stock-scanner-android-v1.0
+          notes='Installable Android test build of Stock Scanner Suite. Requires Android 8.0 or newer and internet access to the Railway dashboard. This APK was signed for testing and is distributed outside Google Play.'
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" Stock_Scanner_Suite.apk Stock_Scanner_Suite.apk.sha256
+          else
+            gh release create "$tag" Stock_Scanner_Suite.apk Stock_Scanner_Suite.apk.sha256 \
+              --target d21217f67e30ca23e8ff16293c17d8f9bbe01868 \
+              --title 'Stock Scanner Suite Android 1.0' --notes "$notes" --prerelease
+          fi
+          gh release view "$tag" --json url,assets
