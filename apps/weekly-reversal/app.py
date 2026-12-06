@@ -3,6 +3,8 @@ import argparse
 import csv
 import io
 import json
+import os
+import webbrowser
 import threading
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -17,6 +19,26 @@ import feeds
 import scanner
 
 FILE = Path(__file__).with_name('dashboard.html')
+TEMPLATE = FILE.with_name('stock_groups_template.csv')
+TEMPLATE_URL = ('https://raw.githubusercontent.com/Publichealthintelligence/'
+                'claude-trading-skills/weekly-reversal-app/apps/weekly-reversal/'
+                'stock_groups_template.csv')
+
+
+def stock_groups(content=None):
+    if content:
+        return feeds.csv_values(content), 'Uploaded Stock Groups CSV'
+    if os.environ.get('WEEKLY_SHEET_ID', '').strip():
+        return feeds.sheet_values(), 'Live Google Sheet'
+    try:
+        return feeds.csv_values(feeds.request(TEMPLATE_URL)), 'GitHub Stock Groups template'
+    except OSError as error:
+        if TEMPLATE.is_file():
+            return (feeds.csv_values(TEMPLATE.read_text(encoding='utf-8-sig')),
+                    'Included Stock Groups snapshot (GitHub unavailable)')
+        raise ValueError('GitHub template unavailable. Check your connection and retry.') from error
+
+
 FUND_GROUPS = {'investment funds and trusts', 'closed end funds', 'utility debt securities'}
 SIGNAL_STATUSES = {'matched', 'awaiting daily', 'already triggered', 'invalidated',
                    'failed screen', 'at trigger'}
@@ -146,6 +168,8 @@ class Dashboard(BaseHTTPRequestHandler):
         elif self.path == '/status':
             with self.lock:
                 state = dict(self.state)
+            state['universe_source'] = ('Live Google Sheet' if os.environ.get('WEEKLY_SHEET_ID', '').strip()
+                                        else 'GitHub Stock Groups template')
             report = state.pop('report', None)
             if report:
                 state['report'] = {k: v for k, v in report.items() if k != 'rows'}
@@ -200,9 +224,10 @@ class Dashboard(BaseHTTPRequestHandler):
                 cls.state.update(done=done, total=total)
 
         try:
-            values = feeds.csv_values(data['sheet']) if data.get('sheet') else feeds.sheet_values()
+            values, source = stock_groups(data.get('sheet'))
             saved = feeds.saved_values(data['candles']) if data.get('candles') else None
             report = run(values, as_of, saved, progress)
+            report['universe_source'] = source
         except Exception as error:
             with cls.lock:
                 cls.state.update(running=False, error=str(error))
@@ -214,6 +239,7 @@ class Dashboard(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8765)
+    parser.add_argument('--open-browser', action='store_true')
     parser.add_argument('--cli', action='store_true', help='Run without the dashboard')
     parser.add_argument('--sheet-csv', type=Path)
     parser.add_argument('--candles-csv', type=Path)
@@ -221,20 +247,23 @@ def main():
     parser.add_argument('--output', type=Path, default=Path('weekly_report.json'))
     args = parser.parse_args()
     if args.cli:
-        values = (feeds.csv_values(args.sheet_csv.read_text(encoding='utf-8-sig'))
-                  if args.sheet_csv else feeds.sheet_values())
+        values, source = stock_groups(args.sheet_csv.read_text(encoding='utf-8-sig') if args.sheet_csv else None)
         saved = (feeds.saved_values(args.candles_csv.read_text(encoding='utf-8-sig'))
                  if args.candles_csv else None)
         cutoff = args.as_of.isoformat() if args.as_of else today()
         if cutoff > today():
             parser.error('The scan date cannot be in the future.')
         report = run(values, cutoff, saved)
+        report['universe_source'] = source
         args.output.write_text(csv_report(report) if args.output.suffix.lower() == '.csv'
                                else json.dumps(report, indent=2), encoding='utf-8')
         print(json.dumps(report['counts']))
     else:
         print(f'Open http://127.0.0.1:{args.port}')
         with ThreadingHTTPServer(('127.0.0.1', args.port), Dashboard) as app:
+            if args.open_browser:
+                threading.Thread(target=webbrowser.open, args=(f'http://127.0.0.1:{args.port}',),
+                                 daemon=True).start()
             app.serve_forever()
 
 
