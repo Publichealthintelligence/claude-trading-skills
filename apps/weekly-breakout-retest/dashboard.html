@@ -13,7 +13,11 @@ p{color:#b7c8c0}button{background:#abebcb;color:#10271d;padding:.65rem 1rem;bord
 <p>Scan the included Stock Groups list for an earlier breakout, a pullback into weekly support, and a high volume rejection.</p>
 <form id="scan"><label>Scan date <input type="date" id="asof"> <small>Include exchange weeks ending before this date.</small></label>
 <label><input type="checkbox" id="gap"> Require a weekly fair value gap around the earlier breakout</label>
-<button id="start">Run scan</button></form>
+<details><summary>Scanner settings</summary>
+<p>Adjust any value before running. Close position is measured from the low to the high of the weekly candle.</p>
+<div id="params" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:6px 20px"></div>
+<button type="button" id="reset">Restore defaults</button></details>
+<button id="start" disabled>Run scan</button></form>
 <p id="status" role="status" aria-live="polite"></p>
 <section id="results" hidden><h2>Shortlist</h2><p id="counts"></p><div id="matches"></div>
 <h2>Stock groups with matches</h2><p id="groups"></p>
@@ -22,6 +26,29 @@ p{color:#b7c8c0}button{background:#abebcb;color:#10271d;padding:.65rem 1rem;bord
 const get=id=>document.getElementById(id);
 function add(parent,tag,value){const el=document.createElement(tag);el.textContent=value;parent.append(el);return el;}
 function format(value){return Number(value.toFixed(2)).toLocaleString('en-GB');}
+let options;
+let inputs = {};
+async function loadParameters(){
+ const response=await fetch('/parameters');
+ if(!response.ok)throw Error('Could not load scanner settings.');
+ options=await response.json();
+ let saved={};
+ try{saved=JSON.parse(localStorage.getItem('weeklyBreakoutRetestSettings')||'{}');}catch{}
+ for(const [key, spec] of Object.entries(options)){
+  const label=add(get('params'),'label',spec.label+' ('+spec.unit+') ');
+  const input=add(label,'input','');
+  input.type='number';input.required=true;input.min=spec.min;input.max=spec.max;
+  input.step=spec.unit==='weeks'?'1':'any';
+  input.value=saved.settings?.[key] ?? spec.default;
+  inputs[key]=input;
+ }
+ get('gap').checked=saved.require_gap===true;
+}
+get('reset').addEventListener('click',()=>{
+ for(const [key, spec] of Object.entries(options))inputs[key].value=spec.default;
+ get('gap').checked=false;
+ try{localStorage.removeItem('weeklyBreakoutRetestSettings');}catch{}
+});
 async function refresh(){
  try{
   const state=await (await fetch('/status')).json();
@@ -49,10 +76,13 @@ async function refresh(){
 get('scan').addEventListener('submit',async event=>{
  event.preventDefault();get('start').disabled=true;get('results').hidden=true;
  try{
-  const response=await fetch('/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({as_of:get('asof').value,require_gap:get('gap').checked})});
+  const settings=Object.fromEntries(Object.entries(inputs).map(([key,input])=>[key,input.valueAsNumber]));
+  const require_gap=get('gap').checked;
+  try{localStorage.setItem('weeklyBreakoutRetestSettings',JSON.stringify({settings,require_gap}));}catch{}
+  const response=await fetch('/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({as_of:get('asof').value,require_gap,settings})});
   if(!response.ok)throw Error((await response.json()).error||'Scan could not start.');
   await refresh();
  }catch(error){get('status').textContent=error.message;get('start').disabled=false;}
 });
-refresh();
+loadParameters().then(refresh).catch(error=>{get('status').textContent=error.message;});
 </script>
