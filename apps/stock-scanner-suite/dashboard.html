@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock Scanner Suite</title>
+<style>
+:root{color-scheme:dark;--bg:#111919;--panel:#192323;--line:#364744;--text:#eef4ee;--muted:#b0c0b8;--green:#b2efcc}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:clamp(18px,4vw,54px)}
+h1{font-size:clamp(2rem,6vw,4rem);letter-spacing:-.065em;line-height:1;margin:0 0 12px}h2{letter-spacing:-.03em;margin-top:0}
+p,small,label{color:var(--muted)}nav{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}button,input{font:inherit}
+button{background:var(--green);color:#14241b;border:0;border-radius:7px;font-weight:700;padding:8px 15px;cursor:pointer}
+button[aria-selected=false],.subtle{background:transparent;border:1px solid var(--line);color:var(--text)}
+button:disabled{opacity:.5;cursor:wait}section{border:1px solid var(--line);background:var(--panel);padding:clamp(14px,3vw,28px);border-radius:14px}
+label{display:block}input:not([type=checkbox]){display:block;width:100%;border:1px solid var(--line);background:var(--bg);border-radius:5px;padding:6px;margin:4px 0 10px;color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px;padding:12px 0}details{margin:10px 0}summary{cursor:pointer;font-weight:650}
+a{color:var(--green)}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;margin:10px 0}td,th{padding:7px;text-align:left;border-bottom:1px solid var(--line)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}#panels>section[hidden]{display:none}
+</style>
+<main>
+<h1>Stock Scanner Suite</h1>
+<p>Two scans using the same included Stock Groups list.</p>
+<nav role="tablist" aria-label="Stock scanner" id="tabs"></nav>
+<div id="panels"></div>
+</main>
+<script>
+const modes={reversal:'Original Weekly Reversal',retest:'Weekly Breakout Retest'};
+function add(p,t,s=''){const e=document.createElement(t);e.textContent=s;p.append(e);return e;}
+const tabs={};
+const panels={};
+function select(mode){
+ for(const key of Object.keys(modes)){
+  panels[key].hidden=key!==mode;
+  tabs[key].setAttribute('aria-selected',String(key===mode));
+ }
+}
+const num=v=>typeof v==='number'?Number(v.toFixed(4)).toLocaleString('en-GB'):(v??'—');
+function table(parent, headers, rows){
+ const wrap=add(parent,'div');wrap.className='scroll';
+ const t=add(wrap,'table'),head=add(t,'thead'),tr=add(head,'tr');
+ headers.forEach(x=>add(tr,'th',x));
+ const body=add(t,'tbody');
+ for(const row of rows){const line=add(body,'tr');row.forEach(v=>add(line,'td',num(v)));}
+}
+function render(root,r,mode){
+ root.replaceChildren();
+ add(root,'h3','Shortlist');
+ add(root,'p',r.input_listings+' listings · '+Object.entries(r.counts).map(([k,v])=>k+': '+v).join(' · '));
+ if(!r.shortlist.length)add(root,'p','No qualifying setups.');
+ else table(root,mode==='reversal'?['Ticker','Setup','Close','Breakout trigger','Weekly invalidation']:
+ ['Ticker','Rejection week','Support','Volume ratio','Weekly invalidation'],
+ r.shortlist.map(x=>mode==='reversal'?[x.symbol,x.pattern,x.latest_close,x.trigger,x.weekly_invalidation]:
+ [x.symbol,x.rejection_week,x.support,x.volume_ratio,x.invalidation]));
+ for(const x of r.shortlist){
+  const details=add(root,'details');add(details,'summary',x.symbol+' scan evidence');
+  add(details,'p',x.company+' · '+x.groups.join(', ')+' · '+x.candle_source);
+  const facts=mode==='reversal'?{weekly:x.weekly,support:x.support,trigger_date:x.trigger_identifiable,daily:x.daily,historical:x.historical}:
+  {breakout:x.breakout_week,resistance:x.resistance,weekly:x.weekly_ohlc,support_week:x.support_week,volume:x.volume_ratio,wick_pct:x.wick_pct};
+  add(details,'pre',JSON.stringify(facts,null,2));
+  if(x.source_url)add(details,'a','Source candles').href=x.source_url;
+ }
+ add(root,'h3','Stock Groups to Watch');
+ const groups=r.stock_groups||Object.entries(r.groups||{}).map(([group,matches])=>({group,matches}));
+ if(groups.length)table(root,['Group','Matches','Pattern tested','Top ticker'],groups.map(g=>[g.group,g.matches,g.evaluated,g.best_symbol]));
+ if(r.chart_setups){
+  add(root,'h3','Historical results');
+  const d=r.daily_only_comparison;
+  table(root,['Model','Alerts','Triggered','Profitable %','Mean net %'],[[ 'Combined setup',...['alerts','triggered','profitable_pct','net_mean_pct'].map(k=>r.chart_setups[k])],['Daily comparison',...['alerts','triggered','profitable_pct','net_mean_pct'].map(k=>d[k])]]);
+ }
+ const links=add(root,'p');
+ add(links,'a','Download CSV').href='/'+mode+'/results.csv';
+ add(links,'span',' · ');
+ add(links,'a','Download JSON and settings').href='/'+mode+'/results.json';
+}
+async function panel(mode){
+ const root=panels[mode];
+ add(root,'h2',modes[mode]);
+ const form=add(root,'form');
+ const label=add(form,'label','Scan date (exclude exchange weeks ending on or after this date)');
+ const date=add(label,'input');date.type='date';
+ const section=add(form,'details');add(section,'summary','Scanner settings');
+ const grid=add(section,'div');grid.className='grid';
+ const reset=add(section,'button','Restore defaults');reset.type='button';reset.className='subtle';
+ const start=add(form,'button','Run scan');start.disabled=true;
+ const status=add(root,'p');status.setAttribute('role','status');
+ const output=add(root,'div');
+ const inputs={};
+ const prefix='/'+mode+'/';
+ let defaults,saved={},poll;
+ const key='stockScannerSuite:'+mode;
+ try{saved=JSON.parse(localStorage.getItem(key)||'{}');}catch{}
+ function set(e,value){if(e.type==='checkbox')e.checked=value===true;else e.value=value;}
+ async function refresh(){
+  clearTimeout(poll);
+  try{
+   const r=await fetch(prefix+'status');if(!r.ok)throw Error('Could not read scan status.');
+   const s=await r.json();
+   start.disabled=s.running;
+   if(s.running){status.textContent='Scanned '+(s.done||0)+' of '+(s.total||'…');poll=setTimeout(refresh,1500);}
+   else if(s.error)status.textContent=s.error;
+   else if(s.report){status.textContent='Scan complete · '+s.report.as_of;render(output,s.report,mode);}
+  }catch(e){status.textContent=e.message;start.disabled=false;}
+ }
+ try{
+  const r=await fetch(prefix+'settings');if(!r.ok)throw Error('Could not load settings.');
+  defaults=await r.json();
+  for(const [name,f] of Object.entries(defaults)){
+   const l=add(grid,'label',f.label+' ');
+   const e=add(l,'input');inputs[name]=e;
+   e.type=typeof f.default==='boolean'?'checkbox':'number';
+   if(e.type==='number'){e.required=true;e.min=f.min;e.max=f.max;e.step=f.step;}
+   set(e,saved[name]??f.default);
+  }
+  reset.onclick=()=>{for(const [name,f] of Object.entries(defaults))set(inputs[name],f.default);try{localStorage.removeItem(key);}catch{}};
+  form.onsubmit=async e=>{
+   e.preventDefault();start.disabled=true;
+   const values=Object.fromEntries(Object.entries(inputs).map(([k,i])=>[k,i.type==='checkbox'?i.checked:i.valueAsNumber]));
+   try{
+    const r=await fetch(prefix+'scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({as_of:date.value,settings:values})});
+    if(!r.ok)throw Error((await r.json()).error);
+    try{localStorage.setItem(key,JSON.stringify(values));}catch{}
+    output.replaceChildren();await refresh();
+   }catch(error){status.textContent=error.message;start.disabled=false;}
+  };
+  await refresh();
+ }catch(e){status.textContent=e.message;}
+}
+for(const [mode,title] of Object.entries(modes)){
+ const tab=add(document.getElementById('tabs'),'button',title);tabs[mode]=tab;
+ tab.setAttribute('role','tab');tab.id='tab-'+mode;tab.setAttribute('aria-controls','panel-'+mode);
+ tab.onclick=()=>select(mode);
+ const root=add(document.getElementById('panels'),'section');panels[mode]=root;
+ root.id='panel-'+mode;root.setAttribute('role','tabpanel');root.setAttribute('aria-labelledby',tab.id);
+ panel(mode);
+}
+select('reversal');
+</script>
