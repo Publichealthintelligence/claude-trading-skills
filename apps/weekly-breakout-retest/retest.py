@@ -7,6 +7,8 @@ from scanner import aggregate, week
 
 @dataclass(frozen=True)
 class Rules:
+    candidate_weeks: int = 3
+    prior_highs: int = 1
     breakout_min_age: int = 6
     breakout_max_age: int = 26
     resistance_weeks: int = 6
@@ -25,9 +27,52 @@ class Rules:
     require_gap: bool = False
 
 
+# Price ratios are displayed as percentages in the form.
+PARAMETERS = {
+    'candidate_weeks': ('Recent weeks to scan', 1, 8, 'weeks'),
+    'breakout_min_age': ('Minimum breakout age', 2, 40, 'weeks'),
+    'breakout_max_age': ('Maximum breakout age', 3, 40, 'weeks'),
+    'resistance_weeks': ('Resistance and body lookback', 2, 16, 'weeks'),
+    'body_multiple': ('Breakout body vs median', 0.1, 10, '×'),
+    'breakout_close_position': ('Breakout minimum close position', 0, 100, '%'),
+    'advance': ('Minimum advance above resistance', 0, 300, '%'),
+    'pullback': ('Minimum pullback from peak', 0, 95, '%'),
+    'consolidation_weeks': ('Consolidation length', 2, 12, 'weeks'),
+    'consolidation_range': ('Maximum consolidation close spread', 0, 100, '%'),
+    'support_nearby': ('Old breakout support tolerance', 0, 25, '%'),
+    'undercut': ('Maximum support undercut', 0, 25, '%'),
+    'wick': ('Minimum lower wick share', 0, 100, '%'),
+    'strong_close': ('Rejection minimum close position', 0, 100, '%'),
+    'prior_highs': ('Previous weekly highs the close must clear', 1, 3, 'weeks'),
+    'volume_weeks': ('Volume baseline lookback', 2, 26, 'weeks'),
+    'volume_multiple': ('Minimum volume vs baseline', 0.1, 20, '×'),
+}
+
+
+def parse_rules(values, require_gap=False):
+    if not isinstance(values, dict) or set(values) - PARAMETERS.keys():
+        raise ValueError('Invalid scanner settings.')
+    parsed = {}
+    for key, value in values.items():
+        label, lo, hi, unit = PARAMETERS[key]
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not lo <= value <= hi:
+            raise ValueError(f'{label} must be between {lo} and {hi}.')
+        if unit == 'weeks' and int(value) != value:
+            raise ValueError(f'{label} must be a whole number.')
+        parsed[key] = int(value) if unit == 'weeks' else value / 100 if unit == '%' else value
+    rules = Rules(**parsed, require_gap=require_gap)
+    if rules.breakout_min_age > rules.breakout_max_age:
+        raise ValueError('Minimum breakout age must be at most the maximum.')
+    if rules.breakout_max_age <= rules.consolidation_weeks + 1:
+        raise ValueError('Maximum breakout age must leave time for an advance before consolidation.')
+    return rules
+
+
 def evaluate(daily, session_volume, rules=Rules()):
     weekly = aggregate(daily)
-    if len(weekly) < rules.breakout_min_age + rules.resistance_weeks + 1:
+    required = max(rules.breakout_min_age + rules.resistance_weeks + 1, rules.consolidation_weeks + 2,
+                   rules.volume_weeks + 1)
+    if len(weekly) < required:
         return {'status': 'insufficient data', 'reason': 'Not enough complete weeks for breakout and retest.'}
     by_week = {}
     for candle in daily:
@@ -38,7 +83,7 @@ def evaluate(daily, session_volume, rules=Rules()):
         return sum(values) / len(values) if all(x is not None for x in values) else None
 
     diagnostics = []
-    for end in range(len(weekly) - 1, len(weekly) - 4, -1):
+    for end in range(len(weekly) - 1, max(required - 2, len(weekly) - rules.candidate_weeks - 1), -1):
         rejection = weekly[end]
         base = weekly[end - rules.consolidation_weeks:end]
         width = rejection.high - rejection.low
@@ -46,10 +91,11 @@ def evaluate(daily, session_volume, rules=Rules()):
         wick = (min(rejection.open, rejection.close) - rejection.low) / width if width else 0
         position = (rejection.close - rejection.low) / width if width else 0
         diagnostics.append(dict(week=rejection.day, compression=close_spread, wick=wick,
-                                close_position=position, previous_high=base[-1].high))
+                                close_position=position, previous_high=base[-1].high,
+                                required_close_above=max(x.high for x in weekly[end - rules.prior_highs:end])))
         diagnostic = diagnostics[-1]
         if (close_spread > rules.consolidation_range or rejection.close <= rejection.open or
-                wick < rules.wick or position < rules.strong_close or rejection.close <= base[-1].high):
+                wick < rules.wick or position < rules.strong_close or rejection.close <= diagnostic['required_close_above']):
             diagnostic['stage'] = 'consolidation or rejection candle'
             continue
 
