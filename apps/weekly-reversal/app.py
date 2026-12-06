@@ -45,6 +45,27 @@ SIGNAL_STATUSES = {'matched', 'awaiting daily', 'already triggered', 'invalidate
 EXPECTED_ERRORS = (ValueError, KeyError, IndexError, TypeError, URLError, OSError)
 
 
+def group_focus(results, matches):
+    """Summarize every match, including those outside the displayed shortlist."""
+    totals = {}
+    for result in results:
+        if result['status'] == 'excluded instrument':
+            continue
+        for name in result['groups']:
+            group = totals.setdefault(name, dict(group=name, eligible=0, evaluated=0, matches=0))
+            group['eligible'] += 1
+            group['evaluated'] += result['status'] in SIGNAL_STATUSES
+    for result in matches:
+        for name in result['groups']:
+            group = totals[name]
+            group['matches'] += 1
+            group.setdefault('best_symbol', result['symbol'])
+    active = [group for group in totals.values() if group['matches']]
+    for group in active:
+        group['match_pct'] = 100 * group['matches'] / group['evaluated']
+    return sorted(active, key=lambda g: (-g['matches'], -g['match_pct'], g['group'].casefold()))
+
+
 def run(values, as_of, saved=None, progress=lambda done, total: None):
     listings = feeds.universe(values)
     if not listings:
@@ -121,7 +142,9 @@ def run(values, as_of, saved=None, progress=lambda done, total: None):
     return dict(input_listings=len(listings), counts=counts,
                 evaluated=sum(counts.get(k, 0) for k in SIGNAL_STATUSES | {'below price floor'}),
                 pattern_evaluated=sum(counts.get(k, 0) for k in SIGNAL_STATUSES),
-                shortlist=matches[:10], rows=results,
+                shortlist=matches[:10], rows=results, stock_groups=group_focus(results, matches),
+                sources=dict(Counter(row['candle_source'] for row in results if 'candle_source' in row)),
+                completed_weeks=sorted({row['completed_week'] for row in results if 'completed_week' in row}),
                 chart_setups=scanner.summary(alerts), daily_only_comparison=scanner.summary(controls),
                 price_floors=feeds.FLOORS, as_of=as_of)
 
