@@ -46,6 +46,12 @@ details{margin:.5rem 0}summary{cursor:pointer;font-weight:650}pre{white-space:pr
     <div id="evidence"></div>
   </section>
   <section>
+    <h2>Stock Groups to Watch</h2>
+    <p>Ranked by number of matches across the whole scan. The match rate uses only stocks that reached the pattern screen.</p>
+    <div class="scroll"><table><thead><tr><th>Stock group</th><th>Matches</th><th>Pattern tested</th><th>Eligible</th><th>Match rate</th><th>Top ticker</th></tr></thead><tbody id="groups"></tbody></table></div>
+    <p id="groups-empty" hidden>No stock groups with qualifying setups.</p>
+  </section>
+  <section>
     <h2>Historical results</h2>
     <p>Five sessions to trigger, ten sessions maximum in the trade, two times initial risk as target and 0.20% costs. The daily comparison is descriptive.</p>
     <div id="history"></div>
@@ -53,6 +59,12 @@ details{margin:.5rem 0}summary{cursor:pointer;font-weight:650}pre{white-space:pr
   <section>
     <h2>Scan outcomes</h2>
     <p id="coverage"></p>
+    <p id="data-summary"></p>
+    <details><summary>Scan rules</summary>
+      <p>Daily OHLC is grouped by exchange week. The scan checks the last three complete weeks against up to 16 prior weeks. Rejection lows must fall within 94% to 104% of prior support and close above it. The weekly close must recover at least 55% of the candle range or qualify through the next completed week.</p>
+      <p>The first qualifying daily setup fixes the trigger. Every later completed daily high is checked against it. Ranking uses distance to trigger plus 0.35 times distance to weekly invalidation, with a 0.75 point penalty for generic daily sweeps or rejection candles.</p>
+      <p>Full exports record each ticker’s status, source attempts, qualifying candle dates and historical evidence when available. The historical daily comparison uses a simpler pullback rule.</p>
+    </details>
     <p><a href="/report.csv" download="weekly_report.csv">Download full CSV</a> · <a href="/report.json" download="weekly_report.json">Download JSON audit</a></p>
   </section>
 </div>
@@ -69,7 +81,7 @@ const number = value => value == null ? '—' : Number(value.toFixed(4)).toLocal
 const pct = value => value == null ? '—' : value.toFixed(2) + '%';
 function render(report) {
   get('output').hidden = false;
-  for (const key of ['stats', 'shortlist', 'evidence', 'history']) get(key).replaceChildren();
+  for (const key of ['stats', 'shortlist', 'evidence', 'history', 'groups']) get(key).replaceChildren();
   for (const [label, count] of [['Requested',report.input_listings],['Evaluated',report.evaluated],['Pattern evaluated',report.pattern_evaluated],['Matched',report.counts.matched || 0]]) {
     const tile = put(get('stats'), 'div', '');
     tile.className = 'stat';
@@ -100,6 +112,16 @@ function render(report) {
       link.href = x.source_url;
     }
   }
+  get('groups-empty').hidden = report.stock_groups.length > 0;
+  for (const group of report.stock_groups) {
+    const tr = put(get('groups'),'tr','');
+    for (const value of [group.group, group.matches, group.evaluated, group.eligible, pct(group.match_pct), group.best_symbol]) {
+      put(tr,'td',value);
+    }
+  }
+  get('data-summary').textContent = 'Completed weeks: ' + (report.completed_weeks.join(', ') || 'none resolved') +
+    ' · Validated candle sources: ' + (Object.entries(report.sources).map(([label,count]) => label + ' ' + count).join(', ') || 'none') +
+    ' · Price floors: ' + Object.entries(report.price_floors).map(([currency,floor]) => currency + ' ' + floor).join(', ');
   for (const [label, values] of [['Combined setup',report.chart_setups],['Daily comparison',report.daily_only_comparison]]) {
     put(get('history'),'p',label + ': ' + values.alerts + ' alerts · ' + values.triggered +
       ' triggered · profitable ' + pct(values.profitable_pct) + ' · average net return ' +
