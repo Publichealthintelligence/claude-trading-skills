@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly Reversal Watchlist</title>
+<style>
+:root{color-scheme:dark;--bg:#121818;--panel:#1a2222;--line:#344444;--text:#eaf0ed;--muted:#aab9b4;--accent:#a9eccb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:clamp(18px,4vw,54px)}h1{font-size:clamp(1.85rem,5vw,3.1rem);letter-spacing:-.06em;line-height:1.1;margin:.3em 0}
+h2{letter-spacing:-.025em}p{color:var(--muted)}section,form{margin:22px 0}form,details{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:16px}
+.fields,.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px}
+label{font-weight:650;display:block}small{color:var(--muted);font-weight:400;display:block}
+input{width:100%;margin:.45rem 0;font:inherit;color:inherit}input[type=date]{background:var(--bg);border:1px solid var(--line);padding:.55rem;border-radius:6px}
+button{font:inherit;background:var(--accent);color:#11251b;border:0;border-radius:7px;padding:.65rem 1rem;font-weight:700;cursor:pointer;margin-top:10px}button:disabled{opacity:.5;cursor:wait}
+a{color:var(--accent)}.stat{padding:13px;border:1px solid var(--line);border-radius:8px}.stat b{display:block;font-size:1.35rem}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:.7rem;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:.88rem}td:nth-child(n+3){font-variant-numeric:tabular-nums}
+details{margin:.5rem 0}summary{cursor:pointer;font-weight:650}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted)}
+</style>
+<main>
+<h1>Weekly Reversal Watchlist</h1>
+<p>Find untriggered HIVE rejections and Tempus AI pauses using completed daily and weekly candles.</p>
+<form id="setup">
+  <div class="fields">
+    <label>Stock Groups CSV<input id="sheet" type="file" accept=".csv">
+      <small>Upload a current export, or leave blank to read the configured Google Sheet.</small></label>
+    <label>Saved daily OHLC CSV<input id="candles" type="file" accept=".csv">
+      <small>Leave blank to fetch live historical candles.</small></label>
+    <label>Scan date<input id="asof" type="date">
+      <small>Include exchange weeks ending before this date. Blank uses today in London.</small></label>
+  </div>
+  <button id="run">Run scan</button>
+</form>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="output" hidden>
+  <div class="stats" id="stats"></div>
+  <section>
+    <h2>Shortlist</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Listing</th><th>Setup</th><th>Latest close</th><th>Trigger</th><th>Weekly invalidation</th></tr></thead>
+      <tbody id="shortlist"></tbody>
+    </table></div>
+    <p id="empty" hidden>No fresh matches.</p>
+    <div id="evidence"></div>
+  </section>
+  <section>
+    <h2>Historical results</h2>
+    <p>Five sessions to trigger, ten sessions maximum in the trade, two times initial risk as target and 0.20% costs. The daily comparison is descriptive.</p>
+    <div id="history"></div>
+  </section>
+  <section>
+    <h2>Scan outcomes</h2>
+    <p id="coverage"></p>
+    <p><a href="/report.csv" download="weekly_report.csv">Download full CSV</a> · <a href="/report.json" download="weekly_report.json">Download JSON audit</a></p>
+  </section>
+</div>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const put = (parent, tag, value) => {
+  const el = document.createElement(tag);
+  el.textContent = value;
+  parent.append(el);
+  return el;
+};
+const number = value => value == null ? '—' : Number(value.toFixed(4)).toLocaleString('en-GB', {maximumFractionDigits: 4});
+const pct = value => value == null ? '—' : value.toFixed(2) + '%';
+function render(report) {
+  get('output').hidden = false;
+  for (const key of ['stats', 'shortlist', 'evidence', 'history']) get(key).replaceChildren();
+  for (const [label, count] of [['Requested',report.input_listings],['Evaluated',report.evaluated],['Pattern evaluated',report.pattern_evaluated],['Matched',report.counts.matched || 0]]) {
+    const tile = put(get('stats'), 'div', '');
+    tile.className = 'stat';
+    put(tile,'b',count);
+    put(tile,'span',label);
+  }
+  get('empty').hidden = report.shortlist.length > 0;
+  for (const x of report.shortlist) {
+    const tr = put(get('shortlist'),'tr','');
+    put(tr,'td',x.symbol + ' · ' + x.venue);
+    put(tr,'td',x.pattern);
+    put(tr,'td',number(x.latest_close) + ' ' + x.currency);
+    put(tr,'td',number(x.trigger) + ' · ' + pct(x.upside_pct));
+    put(tr,'td',number(x.weekly_invalidation) + ' · ' + pct(x.downside_pct));
+    const detail = put(get('evidence'),'details','');
+    put(detail,'summary',x.symbol + ' candle evidence');
+    put(detail,'p',x.company + ' · ' + x.groups.join('; '));
+    put(detail,'p','Completed week ' + x.completed_week + ' · ' + x.candle_source +
+      ' · prior support ' + number(x.support[3]) + ' (' + x.support_method + ', ' + x.support[0] + ')' +
+      ' · rejection week ' + x.weekly[0] + ' · ' + x.kind);
+    put(detail,'p','Trigger identifiable ' + x.trigger_identifiable + ' · first combined alert ' + x.first_alert +
+      ' · daily invalidation ' + number(x.daily_invalidation));
+    put(detail,'pre','Daily candles (date, open, high, low, close)\n' + x.daily.map(c => c.join('  ')).join('\n'));
+    put(detail,'p','Historical alerts: ' + x.historical.alerts + ' · triggered: ' + x.historical.triggered +
+      (x.historical.limited_evidence ? ' · limited evidence' : ''));
+    if (x.source_url) {
+      const link = put(detail,'a','Source candles');
+      link.href = x.source_url;
+    }
+  }
+  for (const [label, values] of [['Combined setup',report.chart_setups],['Daily comparison',report.daily_only_comparison]]) {
+    put(get('history'),'p',label + ': ' + values.alerts + ' alerts · ' + values.triggered +
+      ' triggered · profitable ' + pct(values.profitable_pct) + ' · average net return ' +
+      pct(values.net_mean_pct) + (values.limited_evidence ? ' · limited evidence' : ''));
+  }
+  get('coverage').textContent = Object.entries(report.counts).sort().map(([label,count]) => label + ': ' + count).join(' · ');
+}
+async function refresh() {
+  try {
+    const response = await fetch('/status');
+    if (!response.ok) throw Error('Could not load scan status.');
+    const state = await response.json();
+    get('run').disabled = state.running;
+    if (state.running) {
+      get('status').textContent = state.total ? 'Evaluated ' + state.done + ' of ' + state.total + ' listings' : 'Preparing scan…';
+      setTimeout(refresh, 1500);
+    } else if (state.error) {
+      get('status').textContent = state.error;
+      get('output').hidden = true;
+    } else if (state.report) {
+      render(state.report);
+      get('status').textContent = 'Scan complete · as of ' + state.report.as_of;
+    }
+  } catch (error) {
+    get('run').disabled = false;
+    get('status').textContent = error.message;
+  }
+}
+get('setup').addEventListener('submit', async event => {
+  event.preventDefault();
+  get('run').disabled = true;
+  get('output').hidden = true;
+  get('status').textContent = 'Preparing scan…';
+  try {
+    const response = await fetch('/scan', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({sheet:await get('sheet').files[0]?.text(),
+        candles:await get('candles').files[0]?.text(),as_of:get('asof').value})
+    });
+    if (!response.ok) throw Error((await response.json()).error || 'Could not start the scan.');
+    await refresh();
+  } catch (error) {
+    get('status').textContent = error.message;
+    get('run').disabled = false;
+  }
+});
+refresh();
+</script>
