@@ -1,6 +1,6 @@
 # Weekly Reversal Watchlist
 
-Screen the current Google Sheet or a fresh export of its Stock Groups tab. The app uses daily OHLC to find completed weekly rejections, then checks daily confirmation and whether the original trigger is still ahead. It starts a local dashboard and can also generate JSON or CSV from the command line. The public repository includes no watchlist, sheet ID, chart diary, account credentials or saved market data.
+Screen the current Google Sheet or a fresh export of its Stock Groups tab. The app uses daily OHLC to find completed weekly rejections, then checks daily confirmation and whether the original trigger is still ahead. It starts a local dashboard and can also generate JSON or CSV from the command line. The public repository includes a ticker template with company, ticker, group, instrument type and exchange. It includes no Google Sheet ID, chart diary, account credentials or saved market data.
 
 ## Run on Windows
 
@@ -12,7 +12,7 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe app.py
 ```
 
-Open http://127.0.0.1:8765. Export the active **Stock Groups** tab as CSV and upload it. For live reads from a private sheet, enable Google Sheets API, configure Google Application Default Credentials for an account with read access, and set `WEEKLY_SHEET_ID` before starting the app. For a service account, share the sheet with the account as Viewer and set `GOOGLE_APPLICATION_CREDENTIALS` locally. Every scan reads the configured sheet again when no sheet CSV is supplied. The app does not edit the sheet.
+Open http://127.0.0.1:8765. Click **Run scan** to load the GitHub hosted `stock_groups_template.csv` automatically. If GitHub is unreachable, the app uses the copy shipped alongside it. The template is a snapshot of Stock Groups. Google Sheet edits only flow through automatically when the optional live Google Sheet connection is configured. To override the source for one scan, export the active **Stock Groups** tab as CSV and upload it. For live reads from a private sheet, enable Google Sheets API, configure Google Application Default Credentials for an account with read access, and set `WEEKLY_SHEET_ID` before starting the app. For a service account, share the sheet with the account as Viewer and set `GOOGLE_APPLICATION_CREDENTIALS` locally. Every scan reads the configured sheet again when no sheet CSV is supplied. The app does not edit the sheet.
 
 No finance API key is required. The app tries Yahoo Finance's chart endpoint, then Stock Analysis. Provider availability and history depth can differ. The app records the source and failed attempts per listing. Rates are limited by four workers; a Yahoo HTTP 429 skips further Yahoo attempts for that run. The fallback can also rate limit requests. Saved OHLC mode uses only the supplied file and still limits the universe to the sheet. The OHLC CSV headers are:
 
