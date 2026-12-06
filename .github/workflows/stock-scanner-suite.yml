@@ -1,0 +1,24 @@
+name: Stock Scanner Suite
+on:
+  push:
+    branches: [stock-scanner-suite]
+    paths: ['apps/**', 'Dockerfile.stock-suite', '.github/workflows/stock-scanner-suite.yml']
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: apps/weekly-reversal/requirements.txt
+      - run: python -m pip install -r apps/weekly-reversal/requirements.txt
+      - run: python -m unittest discover -v -s apps/weekly-reversal
+      - run: python -m unittest discover -v -s apps/weekly-breakout-retest
+      - run: python -m unittest discover -v -s apps/stock-scanner-suite
