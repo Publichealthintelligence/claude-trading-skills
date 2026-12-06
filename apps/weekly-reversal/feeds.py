@@ -118,7 +118,7 @@ def normalize_currency(value):
     return 'GBX' if value in {'GBp', 'GBX', 'GBx'} else value.upper()
 
 
-def yahoo(venue, code, cutoff):
+def yahoo(venue, code, cutoff, *, volume=False):
     suffix = {'LON': '.L', 'AIM': '.L', 'TSX': '.TO', 'HKG': '.HK'}.get(venue, '')
     symbol = code.replace('.', '-') + suffix
     from datetime import datetime, timezone
@@ -136,11 +136,12 @@ def yahoo(venue, code, cutoff):
     times = [datetime.fromtimestamp(x, ZoneInfo(meta['exchangeTimezoneName'])).date().isoformat()
              for x in result['timestamp']]
     prices = result['indicators']['quote'][0]
-    bars = zip(times, *(prices[key] for key in ('open', 'high', 'low', 'close')))
+    fields = ('open', 'high', 'low', 'close', 'volume') if volume else ('open', 'high', 'low', 'close')
+    bars = zip(times, *(prices[key] for key in fields))
     return 'Yahoo Finance', normalize_currency(meta['currency']), list(bars), url
 
 
-def stock_analysis(venue, code):
+def stock_analysis(venue, code, *, volume=False):
     foreign = {'LON': 'lon', 'AIM': 'aim', 'TSX': 'tsx', 'HKG': 'hkg', 'OTC': 'otc'}
     slug = quote(code.lower(), safe='')
     path = f'quote/{foreign[venue]}/{slug}' if venue in foreign else f'stocks/{slug.replace(".", "-")}'
@@ -164,10 +165,11 @@ def stock_analysis(venue, code):
     if not currency_field:
         raise FeedError('unresolved currency', 'Stock Analysis currency was missing')
     bars = []
+    keys = 'tohlcv' if volume else 'tohlc'
     for row in re.findall(r'\{[^{}]*t:"20\d\d-\d\d-\d\d"[^{}]*\}', page):
-        fields = dict(re.findall(r'\b([tohlc]):("[^"]+"|-?[\d.]+)', row))
-        if len(fields) == 5:
-            bars.append([fields[key].strip('"') for key in 'tohlc'])
+        fields = dict(re.findall(r'\b([tohlcv]):("[^"]+"|-?[\d.]+)', row))
+        if all(key in fields for key in 'tohlc'):
+            bars.append([fields.get(key, '').strip('"') for key in keys])
     return 'Stock Analysis', normalize_currency(currency_field[1]), bars, url
 
 
