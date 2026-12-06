@@ -1,0 +1,164 @@
+"""Standalone weekly breakout retest scanner."""
+import argparse
+import json
+import math
+import sys
+import threading
+import webbrowser
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+from http import HTTPStatus
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+from urllib.error import HTTPError
+
+HERE = Path(__file__).resolve().parent
+SHARED = HERE.with_name('weekly-reversal')
+sys.path.insert(0, str(SHARED))
+
+from app import Dashboard, FUND_GROUPS, csv_report, today
+import feeds
+from retest import Rules, evaluate
+
+TEMPLATE = SHARED / 'stock_groups_template.csv'
+
+
+def scan(as_of, *, symbols=(), workers=8, rules=Rules(), progress=lambda done, total: None):
+    values = feeds.csv_values(TEMPLATE.read_text(encoding='utf-8-sig'))
+    universe = feeds.universe(values)
+    if symbols:
+        universe = [row for row in universe if row['symbol'] in symbols]
+        missing = set(symbols) - {row['symbol'] for row in universe}
+        if missing:
+            raise ValueError('Ticker missing from embedded stock list: ' + ', '.join(sorted(missing)))
+    limited = threading.Event()
+
+    def lookup(row):
+        if (row['instrument'].casefold() not in {'stock', 'adr'}
+                or FUND_GROUPS.intersection(group.casefold() for group in row['groups'])):
+            return dict(row, status='excluded instrument')
+        venue, ticker = row['venue'], row['code']
+        if not venue or not ticker:
+            return dict(row, status='unresolved listing')
+        try:
+            cutoff, ends, sessions = feeds.exchange_sessions(venue, as_of)
+        except (KeyError, ValueError) as error:
+            return dict(row, status='unresolved calendar', reason=str(error))
+        row = dict(row, completed_week=cutoff)
+        attempts = []
+        statuses = []
+        provisional = None
+        for provider, load in (
+                ('Yahoo Finance', lambda: feeds.yahoo(venue, ticker, cutoff, volume=True)),
+                ('Stock Analysis', lambda: feeds.stock_analysis(venue, ticker, volume=True))):
+            if provider == 'Yahoo Finance' and limited.is_set():
+                attempts.append('Yahoo Finance skipped after rate limit')
+                continue
+            try:
+                source, currency, records, url = load()
+                bars = feeds.verified_bars([item[:5] for item in records], cutoff, sessions, ends)
+                floor = feeds.FLOORS[currency]
+            except feeds.FeedError as error:
+                attempts.append(f'{provider}: {error}')
+                statuses.append(error.status)
+                continue
+            except (OSError, KeyError, ValueError, TypeError, IndexError) as error:
+                if provider == 'Yahoo Finance' and isinstance(error, HTTPError) and error.code == 429:
+                    limited.set()
+                attempts.append(f'{provider}: {error}')
+                continue
+            volumes = {}
+            for day, *_, volume in records:
+                try:
+                    value = float(volume)
+                    if math.isfinite(value) and value >= 0:
+                        volumes[day] = value
+                except (ValueError, TypeError):
+                    continue
+            result = (evaluate(bars, volumes, rules) if bars[-1].close >= floor
+                      else {'status': 'below price floor'})
+            if result['status'] == 'volume unverified' and provider == 'Yahoo Finance':
+                attempts.append('Yahoo Finance: usable OHLC but incomplete confirmation volume')
+                provisional = dict(row, **result, attempts=attempts, candle_source=source,
+                                   source_url=url, currency=currency, latest_close=bars[-1].close)
+                continue
+            return dict(row, **result, attempts=attempts, candle_source=source, source_url=url,
+                        currency=currency, latest_close=bars[-1].close)
+        if provisional is not None:
+            return provisional
+        return dict(row, status=statuses[-1] if statuses else 'missing data', attempts=attempts)
+
+    rows = []
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for result in pool.map(lookup, universe):
+            rows.append(result)
+            progress(len(rows), len(universe))
+    matches = sorted((r for r in rows if r['status'] == 'matched'),
+                     key=lambda r: (r['rejection_week'], r['volume_ratio'], r['wick_pct']), reverse=True)
+    for rank, row in enumerate(matches, 1):
+        row['rank'] = rank
+    counts = Counter(r['status'] for r in rows)
+    groups = Counter(group for row in matches for group in row['groups'])
+    return dict(as_of=as_of, input_listings=len(universe), counts=dict(counts),
+                shortlist=matches[:10], groups=dict(groups.most_common()), rows=rows)
+
+
+class RetestDashboard(Dashboard):
+    state = {'running': False}
+
+    def do_GET(self):
+        if self.path == '/' and self.local_host():
+            self.respond(HERE.joinpath('dashboard.html').read_text(encoding='utf-8'), 'text/html')
+        else:
+            super().do_GET()
+
+    @classmethod
+    def scan(cls, data, as_of):
+        def progress(done, total):
+            with cls.lock:
+                cls.state.update(done=done, total=total)
+        try:
+            report = scan(as_of, rules=Rules(require_gap=data.get('require_gap') is True), progress=progress)
+        except Exception as error:
+            with cls.lock:
+                cls.state.update(running=False, error=str(error))
+        else:
+            with cls.lock:
+                cls.state.update(running=False, report=report)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--cli', action='store_true')
+    parser.add_argument('--as-of', type=date.fromisoformat)
+    parser.add_argument('--symbols', nargs='+', default=[])
+    parser.add_argument('--workers', type=int, choices=range(1, 17), default=8)
+    parser.add_argument('--require-gap', action='store_true')
+    parser.add_argument('--output', type=Path, default=Path('breakout_retest_report.json'))
+    parser.add_argument('--port', type=int, default=8766)
+    parser.add_argument('--open-browser', action='store_true')
+    args = parser.parse_args()
+    cutoff = args.as_of.isoformat() if args.as_of else today()
+    if cutoff > today():
+        parser.error('The scan date cannot be in the future.')
+    if args.cli:
+        def progress(done, total):
+            if done % 100 == 0 or done == total:
+                print(f'{done}/{total}', flush=True)
+        report = scan(cutoff, symbols=[x.upper() for x in args.symbols], workers=args.workers,
+                      rules=Rules(require_gap=args.require_gap), progress=progress)
+        args.output.write_text(json.dumps(report, indent=2), encoding='utf-8')
+        args.output.with_suffix('.csv').write_text(csv_report(report), encoding='utf-8-sig')
+        print(json.dumps(report['counts']))
+    else:
+        url = f'http://127.0.0.1:{args.port}'
+        print(url, flush=True)
+        with ThreadingHTTPServer(('127.0.0.1', args.port), RetestDashboard) as server:
+            if args.open_browser:
+                threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()
+            server.serve_forever()
+
+
+if __name__ == '__main__':
+    main()
