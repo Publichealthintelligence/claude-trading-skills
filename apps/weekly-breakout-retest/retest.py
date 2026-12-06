@@ -1,0 +1,113 @@
+"""Weekly displacement, base retest and rejection rules."""
+from dataclasses import dataclass
+from statistics import median
+
+from scanner import aggregate, week
+
+
+@dataclass(frozen=True)
+class Rules:
+    breakout_min_age: int = 6
+    breakout_max_age: int = 26
+    resistance_weeks: int = 6
+    body_multiple: float = 1.25
+    breakout_close_position: float = .70
+    advance: float = .20
+    pullback: float = .12
+    consolidation_weeks: int = 4
+    consolidation_range: float = .10
+    support_nearby: float = .04
+    undercut: float = .03
+    wick: float = .65
+    strong_close: float = .90
+    volume_weeks: int = 10
+    volume_multiple: float = 2
+    require_gap: bool = False
+
+
+def evaluate(daily, session_volume, rules=Rules()):
+    weekly = aggregate(daily)
+    if len(weekly) < rules.breakout_min_age + rules.resistance_weeks + 1:
+        return {'status': 'insufficient data', 'reason': 'Not enough complete weeks for breakout and retest.'}
+    by_week = {}
+    for candle in daily:
+        by_week.setdefault(week(candle.day), []).append(session_volume.get(candle.day))
+
+    def average(day):
+        values = by_week[week(day)]
+        return sum(values) / len(values) if all(x is not None for x in values) else None
+
+    diagnostics = []
+    for end in range(len(weekly) - 1, len(weekly) - 4, -1):
+        rejection = weekly[end]
+        base = weekly[end - rules.consolidation_weeks:end]
+        width = rejection.high - rejection.low
+        close_spread = max(x.close for x in base) / min(x.close for x in base) - 1
+        wick = (min(rejection.open, rejection.close) - rejection.low) / width if width else 0
+        position = (rejection.close - rejection.low) / width if width else 0
+        diagnostics.append(dict(week=rejection.day, compression=close_spread, wick=wick,
+                                close_position=position, previous_high=base[-1].high))
+        diagnostic = diagnostics[-1]
+        if (close_spread > rules.consolidation_range or rejection.close <= rejection.open or
+                wick < rules.wick or position < rules.strong_close or rejection.close <= base[-1].high):
+            diagnostic['stage'] = 'consolidation or rejection candle'
+            continue
+
+        for i in range(max(rules.resistance_weeks, end - rules.breakout_max_age),
+                       end - rules.breakout_min_age + 1):
+            breakout = weekly[i]
+            prior = weekly[i - rules.resistance_weeks:i]
+            resistance = max(prior, key=lambda bar: bar.high)
+            size = median(abs(x.close - x.open) for x in prior)
+            span = breakout.high - breakout.low
+            if (not span or not size or breakout.close <= resistance.high
+                    or breakout.close - breakout.open < size * rules.body_multiple
+                    or (breakout.close - breakout.low) / span < rules.breakout_close_position):
+                continue
+            # The advance high must precede the entire consolidation.
+            advance_bars = weekly[i + 1:end - rules.consolidation_weeks]
+            if not advance_bars:
+                continue
+            peak = max(advance_bars, key=lambda bar: bar.high)
+            advance = peak.high / resistance.high - 1
+            pullback = 1 - rejection.low / peak.high
+            if advance < rules.advance or pullback < rules.pullback:
+                continue
+
+            supports = [(resistance.high, resistance.day, 'former resistance')] if any(
+                abs(x.low / resistance.high - 1) <= rules.support_nearby for x in base) else []
+            for j in range(end - rules.consolidation_weeks, end - 1):
+                candidate = weekly[j]
+                if candidate.low <= min(weekly[j - 1].low, weekly[j + 1].low):
+                    supports.append((candidate.low, candidate.day, 'consolidation swing low'))
+            valid = [s for s in supports if s[0] * (1 - rules.undercut) <= rejection.low <= s[0]
+                     and rejection.close > s[0]]
+            if not valid:
+                continue
+            support, support_day, support_type = max(valid, key=lambda item: item[1])
+            gap = next(((weekly[j - 2].high, weekly[j].low, weekly[j].day)
+                        for j in (i, i + 1) if j >= 2 and weekly[j].low > weekly[j - 2].high), None)
+            if rules.require_gap and not gap:
+                continue
+            previous_volumes = [average(x.day) for x in weekly[end - rules.volume_weeks:end]]
+            actual = average(rejection.day)
+            baseline = (median(previous_volumes) if len(previous_volumes) == rules.volume_weeks
+                        and None not in previous_volumes else None)
+            ratio = actual / baseline if actual is not None and baseline else None
+            status = ('volume unverified' if ratio is None else 'below volume threshold'
+                      if ratio < rules.volume_multiple else 'matched')
+            diagnostic['stage'] = status
+            return dict(status=status, rejection_week=rejection.day, weekly_ohlc=rejection,
+                        breakout_week=breakout.day, resistance=resistance.high,
+                        resistance_date=resistance.day, breakout_body_multiple=(breakout.close - breakout.open) / size,
+                        advance_high=peak.high, advance_week=peak.day,
+                        advance_pct=100 * advance, pullback_pct=100 * pullback,
+                        consolidation=base, consolidation_pct=100 * close_spread, support=support,
+                        support_week=support_day, support_type=support_type,
+                        undercut_pct=100 * (1 - rejection.low / support), wick_pct=100 * wick,
+                        close_position_pct=100 * position, previous_high=base[-1].high,
+                        highs_cleared=sum(rejection.close > x.high for x in base[-3:]),
+                        volume_per_session=actual, baseline_volume_per_session=baseline,
+                        volume_ratio=ratio, gap=gap, invalidation=rejection.low, diagnostics=diagnostics)
+        diagnostic['stage'] = 'no qualifying breakout, advance and confirmed support sequence'
+    return dict(status='failed screen', diagnostics=diagnostics)
