@@ -1,0 +1,72 @@
+import json
+import threading
+import time
+import unittest
+from http.server import ThreadingHTTPServer
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+from unittest.mock import patch
+
+import server
+
+
+class SuiteTests(unittest.TestCase):
+    def test_approved_defaults_and_overrides(self):
+        first = server.settings('reversal')
+        second = server.settings('retest')
+        self.assertEqual(first['support_weeks']['default'], 16)
+        self.assertEqual(first['cost_pct']['default'], .20)
+        self.assertEqual(second['volume_multiple']['default'], 1.04)
+        self.assertEqual({k: value['default'] for k, value in first.items()}, server.parse({}))
+        with patch.object(server.weekly_app, 'run') as scan:
+            server.prepare('reversal', {'settings': {'candidate_weeks': 2}})(print)
+            self.assertEqual(scan.call_args.kwargs['rules']['candidate_weeks'], 2)
+        with patch.object(server.retest_app, 'scan') as scan:
+            server.prepare('retest', {'settings': {'volume_multiple': 1.0, 'USD': 8}})(print)
+            self.assertEqual(scan.call_args.kwargs['rules'].volume_multiple, 1.0)
+            self.assertEqual(scan.call_args.kwargs['price_floors']['USD'], 8)
+        with self.assertRaises(ValueError):
+            server.prepare('reversal', {'settings': {'candidate_weeks': 0}})
+
+    def test_independent_http_runs_and_exports(self):
+        server.Handler.states = {mode: {'running': False} for mode in server.NAMES}
+        def prepare(mode, body):
+            def run(progress):
+                progress(1, 1)
+                return {'counts': {'matched': 1}, 'rows': [{'symbol': mode}], 'as_of': body['as_of']}
+            return run
+
+        with ThreadingHTTPServer(('127.0.0.1', 0), server.Handler) as http, patch.object(server, 'prepare', prepare):
+            thread = threading.Thread(target=http.serve_forever, daemon=True)
+            thread.start()
+            base = f'http://127.0.0.1:{http.server_port}'
+            try:
+                with urlopen(base + '/') as page:
+                    html = page.read()
+                    self.assertIn(b'Original Weekly Reversal', html)
+                    self.assertIn(b'Restore defaults', html)
+                bad = Request(base + '/reversal/scan', b'{}',
+                              {'Content-Type': 'application/json', 'Origin': 'https://elsewhere.example'})
+                with self.assertRaises(HTTPError) as error:
+                    urlopen(bad)
+                self.assertEqual(error.exception.code, 403)
+                for mode in server.NAMES:
+                    request = Request(base + '/' + mode + '/scan', b'{"as_of":"2026-12-06"}',
+                                      {'Content-Type': 'application/json'})
+                    with urlopen(request) as response:
+                        self.assertEqual(response.status, 202)
+                for mode in server.NAMES:
+                    for _ in range(30):
+                        with urlopen(base + '/' + mode + '/status') as response:
+                            state = json.load(response)
+                        if not state['running']:
+                            break
+                        time.sleep(.1)
+                    self.assertEqual(state['report']['counts'], {'matched': 1})
+                    with urlopen(base + '/' + mode + '/results.json') as response:
+                        self.assertEqual(json.load(response)['rows'], [{'symbol': mode}])
+                    with urlopen(base + '/' + mode + '/results.csv') as response:
+                        self.assertIn(mode.encode(), response.read())
+            finally:
+                http.shutdown()
+                thread.join(timeout=5)
