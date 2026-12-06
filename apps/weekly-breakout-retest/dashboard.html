@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weekly Breakout Retest</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui;background:#111919;color:#edf4f0}
+main{max-width:1050px;margin:auto;padding:clamp(20px,5vw,56px)}
+h1{font-size:clamp(2rem,5vw,3.1rem);letter-spacing:-.06em;margin:0}
+p{color:#b7c8c0}button{background:#abebcb;color:#10271d;padding:.65rem 1rem;border:0;border-radius:7px;font:inherit;font-weight:700}button:disabled{opacity:.5}a{color:#abebcb}section,form{margin:24px 0}label{display:block;margin:10px 0}input{font:inherit}table{width:100%;border-collapse:collapse}td,th{padding:.6em;text-align:left;border-bottom:1px solid #394943}pre{white-space:pre-wrap}summary{cursor:pointer}details{margin:8px 0}
+</style>
+<main><h1>Weekly Breakout Retest</h1>
+<p>Scan the included Stock Groups list for an earlier breakout, a pullback into weekly support, and a high volume rejection.</p>
+<form id="scan"><label>Scan date <input type="date" id="asof"> <small>Include exchange weeks ending before this date.</small></label>
+<label><input type="checkbox" id="gap"> Require a weekly fair value gap around the earlier breakout</label>
+<button id="start">Run scan</button></form>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="results" hidden><h2>Shortlist</h2><p id="counts"></p><div id="matches"></div>
+<h2>Stock groups with matches</h2><p id="groups"></p>
+<p><a href="/report.csv" download="breakout_retest_report.csv">Download all outcomes (CSV)</a> · <a href="/report.json" download="breakout_retest_report.json">Download complete evidence (JSON)</a></p></section></main>
+<script>
+const get=id=>document.getElementById(id);
+function add(parent,tag,value){const el=document.createElement(tag);el.textContent=value;parent.append(el);return el;}
+function format(value){return Number(value.toFixed(2)).toLocaleString('en-GB');}
+async function refresh(){
+ try{
+  const state=await (await fetch('/status')).json();
+  get('start').disabled=state.running;
+  if(state.running){get('status').textContent='Scanned '+(state.done||0)+' of '+(state.total||'…')+' listings';setTimeout(refresh,1500);return;}
+  if(state.error){get('status').textContent=state.error;return;}
+  if(!state.report)return;
+  const r=state.report;
+  get('status').textContent='Complete · scan date '+r.as_of+' · '+r.input_listings+' listings';
+  get('results').hidden=false;
+  get('counts').textContent=Object.entries(r.counts).map(([key,n])=>key+': '+n).join(' · ');
+  get('groups').textContent=Object.entries(r.groups).map(([key,n])=>key+' ('+n+')').join(' · ')||'No qualifying groups.';
+  const root=get('matches');root.replaceChildren();
+  if(!r.shortlist.length)add(root,'p','No qualifying setups.');
+  for(const x of r.shortlist){
+   const box=add(root,'details','');
+   add(box,'summary',x.symbol+' · '+x.rejection_week+' · support '+format(x.support)+' '+x.currency+' · volume '+format(x.volume_ratio)+'×');
+   add(box,'p',x.company+' · '+x.groups.join(', ')+' · '+x.candle_source);
+   add(box,'p','Breakout '+x.breakout_week+' at '+format(x.resistance)+' · peak '+format(x.advance_high)+' · support '+x.support_type+' ('+x.support_week+')');
+   add(box,'p','Lower wick '+format(x.wick_pct)+'% · close position '+format(x.close_position_pct)+'% · prior high '+format(x.previous_high)+' · weekly invalidation '+format(x.invalidation));
+   if(x.source_url)add(box,'a','Source candles').href=x.source_url;
+  }
+ }catch(error){get('status').textContent=error.message;get('start').disabled=false;}
+}
+get('scan').addEventListener('submit',async event=>{
+ event.preventDefault();get('start').disabled=true;get('results').hidden=true;
+ try{
+  const response=await fetch('/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({as_of:get('asof').value,require_gap:get('gap').checked})});
+  if(!response.ok)throw Error((await response.json()).error||'Scan could not start.');
+  await refresh();
+ }catch(error){get('status').textContent=error.message;get('start').disabled=false;}
+});
+refresh();
+</script>
