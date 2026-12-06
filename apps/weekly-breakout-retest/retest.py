@@ -17,13 +17,13 @@ class Rules:
     advance: float = .20
     pullback: float = .12
     consolidation_weeks: int = 4
-    consolidation_range: float = .10
+    consolidation_range: float = .12
     support_nearby: float = .04
-    undercut: float = .03
-    wick: float = .65
-    strong_close: float = .90
+    undercut: float = .04
+    wick: float = .55
+    strong_close: float = .85
     volume_weeks: int = 10
-    volume_multiple: float = 2
+    volume_multiple: float = 1.5
     require_gap: bool = False
 
 
