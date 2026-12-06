@@ -16,9 +16,10 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
       - name: Build and verify Android APK
         run: |
-          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
           tools="$ANDROID_HOME/build-tools/35.0.0"
           platform="$ANDROID_HOME/platforms/android-35/android.jar"
           source=apps/stock-scanner-suite/android
