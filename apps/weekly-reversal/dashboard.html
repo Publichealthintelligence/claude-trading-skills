@@ -20,14 +20,17 @@ details{margin:.5rem 0}summary{cursor:pointer;font-weight:650}pre{white-space:pr
 <h1>Weekly Reversal Watchlist</h1>
 <p>Find untriggered HIVE rejections and Tempus AI pauses using completed daily and weekly candles.</p>
 <form id="setup">
+  <p id="universe"></p>
+  <details><summary>Scan options</summary>
   <div class="fields">
     <label>Stock Groups CSV<input id="sheet" type="file" accept=".csv">
-      <small>Upload a current export, or leave blank to read the configured Google Sheet.</small></label>
+      <small>Optional override for the default ticker list.</small></label>
     <label>Saved daily OHLC CSV<input id="candles" type="file" accept=".csv">
       <small>Leave blank to fetch live historical candles.</small></label>
     <label>Scan date<input id="asof" type="date">
       <small>Include exchange weeks ending before this date. Blank uses today in London.</small></label>
   </div>
+  </details>
   <button id="run">Run scan</button>
 </form>
 <p id="status" role="status" aria-live="polite"></p>
@@ -110,6 +113,7 @@ async function refresh() {
     if (!response.ok) throw Error('Could not load scan status.');
     const state = await response.json();
     get('run').disabled = state.running;
+    get('universe').textContent = state.universe_source;
     if (state.running) {
       get('status').textContent = state.total ? 'Evaluated ' + state.done + ' of ' + state.total + ' listings' : 'Preparing scan…';
       setTimeout(refresh, 1500);
@@ -118,7 +122,7 @@ async function refresh() {
       get('output').hidden = true;
     } else if (state.report) {
       render(state.report);
-      get('status').textContent = 'Scan complete · as of ' + state.report.as_of;
+      get('status').textContent = 'Scan complete · as of ' + state.report.as_of + ' · ' + state.report.universe_source;
     }
   } catch (error) {
     get('run').disabled = false;
