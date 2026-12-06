@@ -25,7 +25,8 @@ from retest import PARAMETERS, Rules, evaluate, parse_rules
 TEMPLATE = SHARED / 'stock_groups_template.csv'
 
 
-def scan(as_of, *, symbols=(), workers=8, rules=Rules(), progress=lambda done, total: None):
+def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, progress=lambda done, total: None):
+    price_floors = feeds.FLOORS if price_floors is None else price_floors
     values = feeds.csv_values(TEMPLATE.read_text(encoding='utf-8-sig'))
     universe = feeds.universe(values)
     if symbols:
@@ -59,7 +60,7 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), progress=lambda done, t
             try:
                 source, currency, records, url = load()
                 bars = feeds.verified_bars([item[:5] for item in records], cutoff, sessions, ends)
-                floor = feeds.FLOORS[currency]
+                floor = price_floors[currency]
             except feeds.FeedError as error:
                 attempts.append(f'{provider}: {error}')
                 statuses.append(error.status)
@@ -102,7 +103,7 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), progress=lambda done, t
     counts = Counter(r['status'] for r in rows)
     groups = Counter(group for row in matches for group in row['groups'])
     return dict(as_of=as_of, input_listings=len(universe), counts=dict(counts),
-                shortlist=matches[:10], groups=dict(groups.most_common()), rows=rows, rules=asdict(rules))
+                shortlist=matches[:10], groups=dict(groups.most_common()), rows=rows, rules=asdict(rules), price_floors=price_floors)
 
 
 class RetestDashboard(Dashboard):
