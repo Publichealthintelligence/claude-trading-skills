@@ -14,7 +14,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe apps/weekly-breakout-retest/run.py --open-browser
 ```
 
-Open http://127.0.0.1:8766 and click **Run scan**. The embedded template loads automatically. For a small live check:
+Open http://127.0.0.1:8766 and click **Run scan**. The embedded template loads automatically. Open **Scanner settings** to edit the prefilled lookbacks, closing thresholds and volume requirements. Settings are saved in this browser. **Restore defaults** restores the tested reference settings. The JSON report records the settings used. The defaults were checked against RBRK and are not a historical optimisation. For a small live check:
 
 ```powershell
 .\.venv\Scripts\python.exe apps/weekly-breakout-retest/run.py --cli --symbols RBRK --as-of 2026-12-06
