@@ -67,10 +67,21 @@ def daily_pattern(bars, low_index, rules=DEFAULTS):
     return None
 
 
+def bullish_rejection(bar, support, *, wick_min=.50, close_min=.70):
+    span = bar.high - bar.low
+    if span <= 0 or bar.close <= support:
+        return False
+    lower = min(bar.open, bar.close) - bar.low
+    upper = bar.high - max(bar.open, bar.close)
+    body = abs(bar.close - bar.open)
+    return (lower >= wick_min * span and lower >= 2 * body
+            and upper <= .20 * span and (bar.close - bar.low) / span >= close_min)
+
+
 def screen(bars, rules=DEFAULTS):
     """Screen dated daily candles through an already verified exchange week end."""
     weekly = aggregate(bars)
-    for j in range(len(weekly) - 1, max(rules['weekly_min_history'] - 1, len(weekly) - rules['candidate_weeks'] - 1), -1):
+    for j in range(len(weekly) - 1, max(rules['weekly_min_history'] - 1, len(weekly) - 2), -1):
         bar = weekly[j]
         prior = weekly[max(0, j - rules['support_weeks']):j]
         if bar.high <= bar.low:
@@ -83,6 +94,12 @@ def screen(bars, rules=DEFAULTS):
         if not supports or max(x.high for x in prior[-rules['trend_weeks']:]) < bar.low * (1 + rules['trend_rise'] / 100):
             continue
         base, method = min(supports, key=lambda pair: abs(pair[0].low - bar.low))
+        consolidation = prior[-rules['consolidation_weeks']:]
+        if (len(consolidation) < rules['consolidation_weeks'] or
+                max(x.close for x in consolidation) / min(x.close for x in consolidation) - 1 > rules['consolidation_range'] / 100 or
+                sum(abs(x.low / base.low - 1) <= .04 for x in prior) < 2 or
+                not bullish_rejection(bar, base.low, wick_min=rules['weekly_wick']/100, close_min=max(.70, rules['weekly_close']/100))):
+            continue
         confirmed = bar.day
         if (bar.close - bar.low) / (bar.high - bar.low) < rules['weekly_close'] / 100:
             if not rules['next_week'] or j + 1 == len(weekly):
