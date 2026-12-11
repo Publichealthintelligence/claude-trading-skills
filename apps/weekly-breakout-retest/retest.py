@@ -2,12 +2,12 @@
 from dataclasses import dataclass
 from statistics import median
 
-from scanner import aggregate, week
+from scanner import aggregate, week, bullish_rejection
 
 
 @dataclass(frozen=True)
 class Rules:
-    candidate_weeks: int = 3
+    candidate_weeks: int = 1
     prior_highs: int = 1
     breakout_min_age: int = 6
     breakout_max_age: int = 26
@@ -23,7 +23,7 @@ class Rules:
     wick: float = .55
     strong_close: float = .85
     volume_weeks: int = 10
-    volume_multiple: float = 1.04
+    volume_multiple: float = 1.5
     require_gap: bool = False
 
 
@@ -83,7 +83,7 @@ def evaluate(daily, session_volume, rules=Rules()):
         return sum(values) / len(values) if all(x is not None for x in values) else None
 
     diagnostics = []
-    for end in range(len(weekly) - 1, max(required - 2, len(weekly) - rules.candidate_weeks - 1), -1):
+    for end in range(len(weekly) - 1, len(weekly) - 2, -1):
         rejection = weekly[end]
         base = weekly[end - rules.consolidation_weeks:end]
         width = rejection.high - rejection.low
@@ -131,6 +131,8 @@ def evaluate(daily, session_volume, rules=Rules()):
             if not valid:
                 continue
             support, support_day, support_type = max(valid, key=lambda item: item[1])
+            if not bullish_rejection(rejection, support, wick_min=max(.50, rules.wick), close_min=max(.70, rules.strong_close)):
+                continue
             gap = next(((weekly[j - 2].high, weekly[j].low, weekly[j].day)
                         for j in (i, i + 1) if j >= 2 and weekly[j].low > weekly[j - 2].high), None)
             if rules.require_gap and not gap:

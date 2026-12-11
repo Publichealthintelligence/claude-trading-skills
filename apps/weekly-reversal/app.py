@@ -2,6 +2,8 @@
 import argparse
 import csv
 import io
+import math
+from statistics import median
 import json
 import os
 import webbrowser
@@ -94,8 +96,8 @@ def run(values, as_of, saved=None, progress=lambda done, total: None, *, rules=D
                 return 'Saved OHLC', *entry, None
             providers = [('Saved OHLC', saved_feed)]
         else:
-            providers = [('Yahoo Finance', lambda: feeds.yahoo(venue, code, cutoff)),
-                         ('Stock Analysis', lambda: feeds.stock_analysis(venue, code))]
+            providers = [('Yahoo Finance', lambda: feeds.yahoo(venue, code, cutoff, volume=True)),
+                         ('Stock Analysis', lambda: feeds.stock_analysis(venue, code, volume=True))]
         failures = []
         for provider, get in providers:
             if provider == 'Yahoo Finance' and yahoo_limited.is_set():
@@ -103,7 +105,7 @@ def run(values, as_of, saved=None, progress=lambda done, total: None, *, rules=D
                 continue
             try:
                 source, currency, raw, url = get()
-                bars = feeds.verified_bars(raw, cutoff, sessions, ends)
+                bars = feeds.verified_bars([x[:5] for x in raw], cutoff, sessions, ends)
                 if currency not in feeds.FLOORS:
                     raise feeds.FeedError('unresolved currency', f'Unsupported currency {currency!r}')
                 floor = rules[currency]
@@ -119,6 +121,30 @@ def run(values, as_of, saved=None, progress=lambda done, total: None, *, rules=D
                 continue
             setup = (scanner.screen(bars, rules) if bars[-1].close >= floor
                      else {'status': 'below price floor'})
+            if setup['status'] == 'matched':
+                volumes = {}
+                for item in raw:
+                    if len(item) != 6:
+                        continue
+                    try:
+                        v = float(item[5])
+                        if math.isfinite(v) and v > 0:
+                            volumes[item[0]] = v
+                    except (TypeError, ValueError):
+                        pass
+                weeks = {}
+                for bar in bars:
+                    weeks.setdefault(scanner.week(bar.day), []).append(volumes.get(bar.day))
+                recent = list(weeks.values())[-11:]
+                ratio = None
+                if len(recent) == 11 and all(None not in w for w in recent):
+                    averages = [sum(w)/len(w) for w in recent]
+                    ratio = averages[-1]/median(averages[:-1])
+                setup['volume_ratio'] = ratio
+                if ratio is None:
+                    setup['status'] = 'volume unverified'
+                elif ratio < 1.5:
+                    setup['status'] = 'below volume threshold'
             h, c = scanner.history(bars, ends, floor, rules)
             report = dict(result, **setup, candle_source=source, source_url=url,
                           last_candle=bars[-1].day, latest_close=bars[-1].close,
