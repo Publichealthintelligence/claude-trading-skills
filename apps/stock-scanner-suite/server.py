@@ -7,6 +7,7 @@ import threading
 from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
 for sibling in ('weekly-reversal', 'weekly-breakout-retest'):
@@ -83,13 +84,14 @@ class Handler(BaseHTTPRequestHandler):
         return self.headers.get('Host') in hosts
 
     def do_GET(self):
-        if self.path == '/health':
+        path = urlsplit(self.path).path
+        if path == '/health':
             return self.respond({'status': 'ok'})
         if not self.allowed_host():
             return self.respond({'error': 'Invalid host.'}, 403)
-        if self.path == '/':
+        if path == '/':
             return self.respond((HERE / 'dashboard.html').read_text(encoding='utf-8'), mime='text/html')
-        mode, _, action = self.path.lstrip('/').partition('/')
+        mode, _, action = urlsplit(self.path).path.lstrip('/').partition('/')
         if mode not in NAMES:
             return self.respond({'error': 'Unknown scanner.'}, 404)
         if action == 'settings':
@@ -110,7 +112,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.allowed_host():
             return self.respond({'error': 'Invalid host.'}, 403)
-        mode, _, action = self.path.lstrip('/').partition('/')
+        mode, _, action = urlsplit(self.path).path.lstrip('/').partition('/')
         if mode not in NAMES or action != 'scan':
             return self.respond({'error': 'Unknown scanner.'}, 404)
         host, origin = self.headers.get('Host'), self.headers.get('Origin')
