@@ -5,7 +5,7 @@ import json
 import math
 import os
 import re
-from datetime import date, timedelta
+from datetime import date, timedelta, datetime, timezone
 from functools import lru_cache
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
@@ -173,7 +173,6 @@ def stock_analysis(venue, code, *, volume=False):
     return 'Stock Analysis', normalize_currency(currency_field[1]), bars, url
 
 
-@lru_cache(maxsize=128)
 def exchange_sessions(venue, as_of):
     import exchange_calendars as calendars
     supplied = date.fromisoformat(as_of)
@@ -184,7 +183,9 @@ def exchange_sessions(venue, as_of):
     for session in calendar.sessions:
         day = session.date().isoformat()
         grouped.setdefault(week(day), []).append(day)
-    ends = {days[-1] for days in grouped.values() if days[-1] < as_of}
+    now = datetime.now(timezone.utc)
+    ends = {days[-1] for days in grouped.values() if days[-1] < as_of or
+            (days[-1] == as_of and calendar.session_close(days[-1]).to_pydatetime() <= now)}
     if not ends:
         raise ValueError('No completed exchange week before the requested date.')
     cutoff = max(ends)
