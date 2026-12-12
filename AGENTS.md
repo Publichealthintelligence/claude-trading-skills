@@ -17,3 +17,5 @@ Owner directive, 12 December 2026: independently improve the stock screening exp
 - One start action, one run ID, immediate deduplicated qualifying cards, category and stage filters, quality evidence, source/chart links and complete final CSV/JSON. Mobile readable, no hidden failures, no duplicate downloads merely to compare strategies. Separate watchlists from actionable entries.
 - Update this file and affected local AGENTS.md, README and tests whenever requirements or decisions change. Follow owner-authorized investigation, implementation, regression checks, PR, merge safeguards, Railway deployment and production verification. Report actual completion and any blockers; never bypass required checks.
 - Always provide the current scanner URL: https://scanner-dashboard-production-c4a05e48.up.railway.app/
+
+Compact eligible exports must preserve exchange listing identity, selected scope and ordering, consolidate setup families, and use server completion time. Retain complete evidence exports.

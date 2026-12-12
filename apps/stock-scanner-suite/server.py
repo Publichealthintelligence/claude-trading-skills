@@ -5,7 +5,7 @@ import os
 import sys
 import threading
 from uuid import uuid4
-from datetime import date
+from datetime import date, datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -177,7 +177,7 @@ class Handler(BaseHTTPRequestHandler):
                 logging.exception('Unified scan failed')
             else:
                 with self.lock:
-                    state.update(running=False, report=report)
+                    state.update(running=False, report=report, completed_at=datetime.now(timezone.utc).isoformat())
 
         threading.Thread(target=execute, daemon=True).start()
         return self.respond({'running': True}, 202)
