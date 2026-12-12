@@ -31,6 +31,7 @@ from demand_reversal import evaluate_demand
 from supply_patterns import evaluate_supply
 from macro_amr import evaluate_amr
 from bullish_w import evaluate_bwr
+from signal_ohlcv import SignalCandles
 
 TEMPLATE = SHARED / 'stock_groups_template.csv'
 
@@ -125,6 +126,10 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
                     continue
             result = (evaluate(bars, volumes, rules) if bars[-1].close >= floor
                       else {'status': 'below price floor'})
+            if unified_mode:
+                recent_evidence = SignalCandles(bars, volumes)
+                result['latest_week_ohlcv'] = recent_evidence.get(bars[-1].day)
+                result['signal_ohlcv'] = recent_evidence.get(result.get('rejection_week'))
             if (include_wide_base or include_structure or include_demand) and bars[-1].close >= floor:
                 try:
                     if not long_sessions or not next_session:
@@ -133,9 +138,12 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
                 except feeds.FeedError as error:
                     long_bars = None
                     history_error = dict(status=error.status, reason=str(error))
+                evidence_index = SignalCandles(long_bars if long_bars is not None else bars, volumes, next_session) if unified_mode else None
                 if include_wide_base:
                     wide = evaluate_wide_base(long_bars, volumes, next_session) if long_bars is not None else dict(history_error)
                     wide.update(candle_source=source, source_url=url)
+                    if evidence_index and wide.get('status') == 'matched':
+                        wide['signal_ohlcv'] = evidence_index.get(bars[-1].day)
                     if wide_evidence is None or (wide_evidence['status'] != 'matched' and wide['status'] == 'matched'):
                         wide_evidence = wide
                     result['wide_base'] = wide_evidence
@@ -145,6 +153,8 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
                     structural = evaluate_structure(long_bars if long_bars is not None else bars, volumes, next_session)
                     structural.update(candle_source=source, source_url=url,
                                       history_scope='extended' if long_bars is not None else 'recent only')
+                    if evidence_index:
+                        evidence_index.attach(structural)
                     if structure_evidence is None or (structure_evidence['status'] != 'matched' and structural['status'] == 'matched'):
                         structure_evidence = structural
                     result['structure'] = structure_evidence
@@ -159,20 +169,28 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
                             context[period]['confirmed'] = False
                     demand = evaluate_demand(data, context, relative_volume(data,volumes,weeks))
                     demand.update(context=context,candle_source=source,source_url=url)
+                    if evidence_index:
+                        evidence_index.attach(demand)
                     if demand_evidence is None or (demand_evidence['status'] != 'matched' and demand['status']=='matched'):
                         demand_evidence = demand
                     result['demand'] = demand_evidence
                     supply = evaluate_supply(data,volumes,context)
                     supply.update(context=context,candle_source=source,source_url=url)
+                    if evidence_index:
+                        evidence_index.attach(supply)
                     if supply_evidence is None or (supply_evidence['status']!='matched' and supply['status']=='matched'):
                         supply_evidence = supply
                     result['supply'] = supply_evidence
                     if unified_mode:
                         amr = evaluate_amr(data, volumes, context)
                         amr.update(context=context,candle_source=source,source_url=url)
+                        if evidence_index:
+                            evidence_index.attach(amr)
                         result['amr'] = amr
                         bwr = evaluate_bwr(data, volumes, context, next_session)
                         bwr.update(context=context,candle_source=source,source_url=url)
+                        if evidence_index:
+                            evidence_index.attach(bwr)
                         result['bwr'] = bwr
             if not unified_mode and result['status'] == 'volume unverified' and provider == 'Yahoo Finance':
                 attempts.append('Yahoo Finance: usable OHLC but incomplete confirmation volume')
