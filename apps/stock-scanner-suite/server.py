@@ -176,6 +176,11 @@ class Handler(BaseHTTPRequestHandler):
             if state['running']:
                 return self.respond({'error': 'This scanner is already running.'}, 409)
             if action == 'clear':
+                if state.get('cancelled') and state.get('done'):
+                    snapshot = dict(state, live_matches=list(state['live_matches'].values()))
+                    snapshot.pop('evaluated', None)
+                    saved_scan(snapshot)
+                    type(self).saved_available = True
                 state.clear()
                 state['running'] = False
                 return self.respond({'cleared': True})
@@ -224,7 +229,12 @@ class Handler(BaseHTTPRequestHandler):
                     state.update(completed)
             except retest_app.ScanCancelled:
                 with self.lock:
-                    state.update(running=False, stopping=False, cancelled=True)
+                    state.update(running=False, stopping=False, cancelled=True, completed_at=datetime.now(timezone.utc).isoformat())
+                    if state.get('done') or state.get('live_matches'):
+                        snapshot = dict(state, live_matches=list(state['live_matches'].values()))
+                        snapshot.pop('evaluated', None)
+                        saved_scan(snapshot)
+                        type(self).saved_available = True
             except Exception as error:
                 with self.lock:
                     state.update(running=False, error='The scan could not finish. Partial results remain available.')
