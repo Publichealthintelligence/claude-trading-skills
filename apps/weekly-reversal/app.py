@@ -147,6 +147,8 @@ def run(values, as_of, saved=None, progress=lambda done, total: None, *, rules=D
     if market_store is not None:
         retry = [i for i, r in enumerate(results) if r['status'] in
                  {'rate limited', 'missing data', 'stale data', 'insufficient data'}]
+        if retry:
+            market_store.wait_for_recovery()
         with ThreadPoolExecutor(max_workers=4) as pool:
             for i, (row, h, c) in zip(retry, pool.map(evaluate, [listings[i] for i in retry])):
                 row['attempts'] = results[i].get('attempts', []) + ['Recovery pass'] + row.get('attempts', [])
