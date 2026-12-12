@@ -3,6 +3,7 @@ import base64
 import hashlib
 import json
 import os
+from pathlib import Path
 
 ASSET_ID='HEI-W-20261212-001'
 SHA256='2ba3e0a04167d0698ae127c1440e2d6f146155150b43cd7bbd9397e7cd691efd'
@@ -35,3 +36,22 @@ def import_reference(store, environ=None):
             raise ValueError('Stored reference asset fingerprint mismatch')
     print(f'Private chart reference verified in database: {ASSET_ID}, {SIZE} bytes, SHA256 {SHA256}',flush=True)
     return True
+
+SCHEMATICS={'ASA-entry-1.svg':'ASA-SCHEMATIC-ENTRY-1',
+            'ASA-entry-2.svg':'ASA-SCHEMATIC-ENTRY-2'}
+
+def import_schematics(store):
+    with store.connect() as db:
+        db.execute('CREATE TABLE IF NOT EXISTS reference_assets (asset_id TEXT PRIMARY KEY, sha256 TEXT NOT NULL, mime TEXT NOT NULL, metadata TEXT NOT NULL, image_bytes BLOB NOT NULL)')
+        for filename,asset_id in SCHEMATICS.items():
+            data=(Path(__file__).parent/'references'/filename).read_bytes()
+            digest=hashlib.sha256(data).hexdigest()
+            meta=dict(asset_id=asset_id,parent_asset=ASSET_ID,timeframe='weekly',
+                validation='illustrative schematic, not historical OHLCV',
+                source_locator='references/'+filename,sha256=digest,byte_count=len(data))
+            db.execute('INSERT OR IGNORE INTO reference_assets VALUES (?,?,?,?,?)',
+                       (asset_id,digest,'image/svg+xml',json.dumps(meta),data))
+            row=db.execute('SELECT sha256,image_bytes FROM reference_assets WHERE asset_id=?',(asset_id,)).fetchone()
+            if row[0]!=digest or hashlib.sha256(row[1]).hexdigest()!=digest:
+                raise ValueError('Stored schematic fingerprint mismatch: '+asset_id)
+            print(f'Chart schematic verified in database: {asset_id}, {len(data)} bytes, SHA256 {digest}',flush=True)
