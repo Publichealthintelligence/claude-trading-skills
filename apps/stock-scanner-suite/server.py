@@ -95,7 +95,19 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond({'error': 'Invalid host.'}, 403)
         if path == '/':
             return self.respond((HERE / 'dashboard.html').read_text(encoding='utf-8'), mime='text/html')
-        mode, _, action = urlsplit(self.path).path.lstrip('/').partition('/')
+        if path == '/references/GTLB-wide-base.jpg':
+            picture = HERE.with_name('weekly-breakout-retest') / 'references' / 'GTLB-wide-base.jpg'
+            if not picture.is_file():
+                return self.respond({'error': 'Reference unavailable.'}, 404)
+            data = picture.read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'image/jpeg')
+            self.send_header('Content-Length', str(len(data)))
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            self.end_headers()
+            return self.wfile.write(data)
+        mode, _, action = path.lstrip('/').partition('/')
         if mode not in NAMES:
             return self.respond({'error': 'Unknown scanner.'}, 404)
         if action == 'settings':
