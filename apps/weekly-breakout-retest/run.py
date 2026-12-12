@@ -33,7 +33,11 @@ from supply_patterns import evaluate_supply
 TEMPLATE = SHARED / 'stock_groups_template.csv'
 
 
-def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, include_wide_base=True, include_structure=True, include_demand=False, unified_mode=False, market_store=None, progress=lambda done, total: None, on_result=lambda row: None):
+class ScanCancelled(Exception):
+    """Cooperative cancellation of a unified scan."""
+
+
+def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, include_wide_base=True, include_structure=True, include_demand=False, unified_mode=False, market_store=None, progress=lambda done, total: None, on_result=lambda row: None, cancel_event=None):
     price_floors = feeds.FLOORS if price_floors is None else price_floors
     values = feeds.csv_values(TEMPLATE.read_text(encoding='utf-8-sig'))
     universe = feeds.universe(values)
@@ -57,7 +61,12 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
             return cutoff, ends, sessions, [], set(), None
         return cutoff, ends, sessions, long_sessions, long_ends, next_session
 
+    def check_cancel():
+        if cancel_event is not None and cancel_event.is_set():
+            raise ScanCancelled()
+
     def lookup(row):
+        check_cancel()
         if (row['instrument'].casefold() not in {'stock', 'adr'}
                 or FUND_GROUPS.intersection(group.casefold() for group in row['groups'])):
             return dict(row, status='excluded instrument')
@@ -85,11 +94,13 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
                                                       volume=True, history_days=history_days))
              for p in ('Yahoo Finance', 'Stock Analysis')])
         for provider, load in providers:
+            check_cancel()
             if market_store is None and provider == 'Yahoo Finance' and limited.is_set():
                 attempts.append('Yahoo Finance skipped after rate limit')
                 continue
             try:
                 source, currency, records, url, *access = load()
+                check_cancel()
                 legacy_start = (date.fromisoformat(cutoff) - timedelta(days=364)).isoformat()
                 bars = feeds.verified_bars([item[:5] for item in records if item[0] >= legacy_start], cutoff, sessions, ends)
                 floor = price_floors[currency]
@@ -170,6 +181,8 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
     def safe_lookup(row):
         try:
             return lookup(row)
+        except ScanCancelled:
+            raise
         except Exception:
             import logging
             logging.exception('Listing evaluation failed: %s:%s', row.get('venue'), row.get('code'))
@@ -178,24 +191,39 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
     rows = [None] * len(universe)
     with ThreadPoolExecutor(max_workers=workers) as pool:
         pending = {pool.submit(safe_lookup, listing): i for i, listing in enumerate(universe)}
-        for done, future in enumerate(as_completed(pending), 1):
-            row = future.result()
-            rows[pending[future]] = row
-            on_result(row)
-            progress(done, len(universe))
+        try:
+            for done, future in enumerate(as_completed(pending), 1):
+                check_cancel()
+                row = future.result()
+                rows[pending[future]] = row
+                on_result(row)
+                progress(done, len(universe))
+        finally:
+            if cancel_event is not None and cancel_event.is_set():
+                for future in pending:
+                    future.cancel()
+    check_cancel()
     if market_store is not None:
         retry = [i for i, r in enumerate(rows) if r['status'] in
                  {'rate limited', 'missing data', 'stale data', 'insufficient data'}]
         if retry:
             market_store.wait_for_recovery()
+        check_cancel()
         with ThreadPoolExecutor(max_workers=workers) as pool:
             pending = {pool.submit(safe_lookup, universe[i]): i for i in retry}
-            for future in as_completed(pending):
-                i = pending[future]
-                row = future.result()
-                row['attempts'] = rows[i].get('attempts', []) + ['Recovery pass'] + row.get('attempts', [])
-                rows[i] = row
-                on_result(row)
+            try:
+                for future in as_completed(pending):
+                    check_cancel()
+                    i = pending[future]
+                    row = future.result()
+                    row['attempts'] = rows[i].get('attempts', []) + ['Recovery pass'] + row.get('attempts', [])
+                    rows[i] = row
+                    on_result(row)
+            finally:
+                if cancel_event is not None and cancel_event.is_set():
+                    for future in pending:
+                        future.cancel()
+    check_cancel()
     matches = sorted((r for r in rows if r['status'] == 'matched'),
                      key=lambda r: (r['rejection_week'], r['volume_ratio'], r['wick_pct']), reverse=True)
     for rank, row in enumerate(matches, 1):
