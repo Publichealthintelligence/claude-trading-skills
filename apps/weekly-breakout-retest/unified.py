@@ -42,7 +42,7 @@ def setups_for(row):
             accept(dict(family='consolidation retest',state='pending breakout',
                 score=None,signal_week=row['rejection_week'],origin_week=row.get('breakout_week'),
                 support=row['support'],trigger=bar[2],invalidation=row['invalidation'],
-                volume_ratio=row.get('volume_ratio'),rejection='legacy strict rejection',
+                volume_ratio=row.get('volume_ratio'),signal_ohlcv=row.get('signal_ohlcv'),rejection='legacy strict rejection',
                 evidence=dict(weekly_ohlc=bar,breakout_week=row.get('breakout_week'),
                     support_week=row.get('support_week'))),row.get('candle_source'))
     w=row.get('wide_base') or {}
@@ -50,7 +50,7 @@ def setups_for(row):
         accept(dict(family='wide accumulation',state=w['entry_state'],score=None,
             signal_week=row.get('completed_week'),origin_week=w.get('base_start'),
             support=w.get('support'),trigger=w.get('trigger'),invalidation=w.get('invalidation'),
-            volume_ratio=w.get('volume_ratio'),latest_close=w.get('latest_close'),
+            volume_ratio=w.get('volume_ratio'),signal_ohlcv=w.get('signal_ohlcv'),latest_close=w.get('latest_close'),
             evidence=dict(base_weeks=w.get('base_weeks'),segment_supports=w.get('segment_supports'),
                           shape='rounded')),w.get('candle_source'),w.get('context'))
     return sorted(choices.values(),key=lambda x:(x.get('trigger') is not None,x.get('score') or 0),reverse=True)
