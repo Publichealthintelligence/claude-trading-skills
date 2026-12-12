@@ -10,7 +10,7 @@ class ASATests(unittest.TestCase):
                 (102,106,99,104),(104,106,98,102),(102,106,99,103)]
         raw += [(103,104,95,98),(98,108,96,106)]
         raw += [(106,112,105,110),(110,118,109,117),(117,124,116,122),
-                (122,123,112,114),(114,125,113,123)]
+                (122,123,112,114),(114,125,110.5,123)]
         return [Candle((date(2024,1,5)+timedelta(weeks=i)).isoformat(),*x)
                 for i,x in enumerate(raw)]
     def families(self,bars,volumes=None):
@@ -20,7 +20,9 @@ class ASATests(unittest.TestCase):
         r=self.families(b)
         self.assertIn(EARLY,r)
         self.assertEqual(r[EARLY]['signal_week'],b[-1].day)
-        self.assertEqual(r[EARLY]['trigger'],108)
+        self.assertEqual(r[EARLY]['state'],'confirmed reclaim')
+        self.assertIsNone(r[EARLY]['trigger'])
+        self.assertEqual(r[EARLY]['evidence']['entry_confirmation_close'],106)
     def test_second_stage(self):
         b=self.fixture()
         r=self.families(b)
@@ -28,10 +30,20 @@ class ASATests(unittest.TestCase):
         self.assertEqual(r[LATE]['signal_week'],b[-1].day)
         self.assertEqual(r[LATE]['evidence']['close_above_bearish_open'],1)
         self.assertIsNone(r[LATE]['volume_ratio'])
+        self.assertEqual(r[LATE]['state'],'confirmed reclaim')
+        self.assertEqual(r[LATE]['evidence']['entry_confirmation_close'],123)
     def test_close_not_above_red_open(self):
         b=self.fixture()
         b[-1]=b[-1]._replace(close=122)
         self.assertNotIn(LATE,self.families(b))
+    def test_no_rejection_wick(self):
+        b=self.fixture()
+        b[-1]=b[-1]._replace(low=113.9)
+        self.assertNotIn(LATE,self.families(b))
+    def test_first_candle_must_engulf(self):
+        b=self.fixture()[:18]
+        b[-1]=b[-1]._replace(open=99)
+        self.assertNotIn(EARLY,self.families(b))
     def test_no_sweep(self):
         b=self.fixture()
         b[16]=b[16]._replace(low=98)
