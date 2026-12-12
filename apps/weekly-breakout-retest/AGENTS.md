@@ -7,3 +7,7 @@ Preserve exchange sessions, separate breakout origin from retest support, normal
 Run both test suites and check the full outcome counts before reporting live scan results. Keep credentials and private market data caches outside GitHub.
 
 Follow the root AGENTS.md owner directive dated 12 December 2026. Update engineering documentation and regression tests in the same change. Do not expose a separate HIVE button in the hosted dashboard. Verify data coverage and the exact released revision before claiming completion.
+
+
+## Signal candle OHLCV evidence
+Display and export Open, High, Low, Close and total Volume of each setup's actual completed signal candle, with date, timeframe, currency, relative volume, lower wick and closing position. Use verified daily candles from the same provider as the signal, aggregate weekly/monthly/quarterly periods consistently with the detector, and report missing volume as unavailable rather than zero or a partial total. The OHLCV CSV contains one row per qualifying setup, respects export scope and preserves the original compact three-column CSV. Old saved scans lacking these fields remain restorable and show unavailable evidence until rescanned. No change to trading thresholds, universe or provider request count.
