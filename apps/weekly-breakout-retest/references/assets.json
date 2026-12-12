@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "storage": "Git binary blobs; original uploaded bytes",
+  "notes": "Includes all 14 unique original uploads in this conversation. Derived crops and duplicate renderings are excluded. Positive labels are descriptive, not proven profitable signals. File extensions normalized to actual WebP format.",
+  "assets": [
+    {
+      "asset_id": "scanner-routing-error",
+      "original_filename": "1001689034.png",
+      "mime_type": "image/webp",
+      "bytes": 8684,
+      "sha256": "51ee4bbb66ecf99effad920224e1f1ea0f3a966a507903ba35fdb3673ffcc534",
+      "git_blob_sha": "74ad7aee2d511bbbc7e2c81490f1b6792eb6fdfb",
+      "classification": "diagnostic",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/scanner-routing-error.webp",
+      "validation": "qualitative reference; not verified OHLC replay"
+    },
+    {
+      "asset_id": "KB-bearish-week",
+      "original_filename": "1001689039.png",
+      "mime_type": "image/webp",
+      "bytes": 60136,
+      "sha256": "279b1342cbca68229e26c9af416acb6915c3c419272e82781c0df4507036dca2",
+      "git_blob_sha": "4d581a1aaf3129bd6ab57ce499c07f6af8313e17",
+      "classification": "negative",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/KB-bearish-week.webp",
+      "validation": "qualitative reference; not verified OHLC replay"
+    },
+    {
+      "asset_id": "APA-bearish-week",
+      "original_filename": "1001689041.png",
+      "mime_type": "image/webp",
+      "bytes": 66224,
+      "sha256": "6200f2175ea3574d879b7b2c00648a2a9b7fcc9980a56831f10a05b6940f79d2",
+      "git_blob_sha": "3f46561055d1adea462535e186d0a24d834e90ef",
+      "classification": "negative",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/APA-bearish-week.webp",
+      "validation": "qualitative reference; not verified OHLC replay"
+    },
+    {
+      "asset_id": "Hyperliquid-resistance-reclaim",
+      "original_filename": "1797033969652.png",
+      "mime_type": "image/webp",
+      "bytes": 49908,
+      "sha256": "d96d47b924fae191777ea0159b7499ca0513bd7111df402e1f2fc3a1f4aab9b3",
+      "git_blob_sha": "60670114dd30a799c2877e09f51b1ea5f09ba185",
+      "classification": "positive",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/Hyperliquid-resistance-reclaim.webp",
+      "validation": "qualitative reference; not verified OHLC replay"
+    },
+    {
+      "asset_id": "PRME-moving-average-retest",
+      "original_filename": "1797033985132.png",
+      "mime_type": "image/webp",
+      "bytes": 43616,
+      "sha256": "6dda1fd10535b78f3496bcf74da2aead1ec8486691bbee777a8504cb0320454a",
+      "git_blob_sha": "6683f919bae22bc21fe653d8fb34e39e80fae761",
+      "classification": "positive",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/PRME-moving-average-retest.webp",
+      "validation": "qualitative reference; not verified OHLC replay"
+    },
+    {
+      "asset_id": "FIGS-weekly-higher-low",
+      "original_filename": "1797033996222.png",
+      "mime_type": "image/webp",
+      "bytes": 52812,
+      "sha256": "21ecd093f6e7d849eec73ca2579617744a7bcc2441e1fe28c717b7240cce6833",
+      "git_blob_sha": "79d229de66f2927c70ef9f033d247cbf6e7d8d66",
+      "classification": "positive",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/FIGS-weekly-higher-low.webp",
+      "validation": "qualitative reference; not verified OHLC replay"
+    },
+    {
+      "asset_id": "TEAM-secondary-base",
+      "original_filename": "1797034013208.png",
+      "mime_type": "image/webp",
+      "bytes": 58428,
+      "sha256": "29fae283230925dbad1467bc4f91ab7851ab0adad84e482e5918842ae4d24f98",
+      "git_blob_sha": "668326f394b72155ea6b942c1e7bf34b9abe2e91",
+      "classification": "positive",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/TEAM-secondary-base.webp",
+      "validation": "qualitative reference; not verified OHLC replay"
+    },
+    {
+      "asset_id": "MNDY-daily-flip-zone",
+      "original_filename": "1797034029641.png",
+      "mime_type": "image/webp",
+      "bytes": 63266,
+      "sha256": "c0a95694c6d632b95f1b0057de3b627f97d538b9cb91747b5ce10ae39a22341d",
+      "git_blob_sha": "dc230a6d85cf8735a76d4897a6fa986536c9928f",
+      "classification": "positive",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/MNDY-daily-flip-zone.webp",
+      "validation": "qualitative reference; not verified OHLC replay"
+    },
+    {
+      "asset_id": "MNDY-weekly-fibonacci",
+      "original_filename": "1797034041231.png",
+      "mime_type": "image/webp",
+      "bytes": 59128,
+      "sha256": "d00a6482fb7cd5b2fd303d313b75dbcd9399d25f575a389afd0b595c12c6c1ab",
+      "git_blob_sha": "143a9083a634ab441fe4e3bf4aadd14477b26977",
+      "classification": "positive",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/MNDY-weekly-fibonacci.webp",
+      "validation": "qualitative reference; not verified OHLC replay"
+    },
+    {
+      "asset_id": "CCC-first-higher-low",
+      "original_filename": "1797034052290.png",
+      "mime_type": "image/webp",
+      "bytes": 44576,
+      "sha256": "2ca262b6ff498577da2ce796fd0532e816655c707624505e11a318a4cfdc557f",
+      "git_blob_sha": "f9cb63239c6f9e253472e4f78c76ac518ba76155",
+      "classification": "positive",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/CCC-first-higher-low.webp",
+      "validation": "qualitative reference; not verified OHLC replay"
+    },
+    {
+      "asset_id": "ZS-monthly-stress",
+      "original_filename": "1797034064508.png",
+      "mime_type": "image/webp",
+      "bytes": 43306,
+      "sha256": "4aa325f0c394c7983666efade5e66a19e3c447b2923ebbffc8ac12439c494f13",
+      "git_blob_sha": "b8ae235fc334ccf41c070fc79af37d7a177786f5",
+      "classification": "positive",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/ZS-monthly-stress.webp",
+      "validation": "qualitative reference; not verified OHLC replay"
+    },
+    {
+      "asset_id": "Genmab-fibonacci",
+      "original_filename": "1797034094374.png",
+      "mime_type": "image/webp",
+      "bytes": 60000,
+      "sha256": "0d5f46e83cf494977ae3263ae6dfd4f14b7e882ad670d24b9fca286c42bb49f6",
+      "git_blob_sha": "a6c71c1fc08e76dcf3e9270c110429f2705f3df9",
+      "classification": "projection",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/Genmab-fibonacci.webp",
+      "validation": "qualitative reference; not verified OHLC replay"
+    },
+    {
+      "asset_id": "WAT-structural-retest",
+      "original_filename": "1001689053.jpg",
+      "mime_type": "image/webp",
+      "bytes": 69090,
+      "sha256": "4385982aafdf67fa8a9fff3a4faa142d325d407ead7b3e54c1b01d336887cd7a",
+      "git_blob_sha": "03ccc0ad61cb440fc4d469f436917b18e62c25a1",
+      "classification": "positive",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/WAT-structural-retest.webp",
+      "validation": "qualitative reference; not verified OHLC replay"
+    },
+    {
+      "asset_id": "GTLB-wide-base",
+      "original_filename": "1001689059.jpg",
+      "mime_type": "image/webp",
+      "bytes": 60662,
+      "sha256": "7f62472701ef9bf72d9042e390565656bd1d945bbb22b5eb07070ed74f446171",
+      "git_blob_sha": "cfbf960308994030bf46ebd44b7d5c5e45840d2a",
+      "classification": "positive",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/GTLB-wide-base.webp",
+      "validation": "qualitative reference; not verified OHLC replay"
+    }
+  ]
+}
