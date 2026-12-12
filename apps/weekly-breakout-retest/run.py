@@ -24,12 +24,15 @@ import feeds
 from market_store import coverage
 from retest import PARAMETERS, Rules, evaluate, parse_rules
 from wide_base import evaluate_wide_base
-from structure import evaluate_structure
+from structure import evaluate_structure, relative_volume, period_context
+from wide_base import completed_periods
+from scanner import aggregate
+from demand_reversal import evaluate_demand
 
 TEMPLATE = SHARED / 'stock_groups_template.csv'
 
 
-def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, include_wide_base=True, include_structure=True, market_store=None, progress=lambda done, total: None, on_result=lambda row: None):
+def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, include_wide_base=True, include_structure=True, include_demand=True, market_store=None, progress=lambda done, total: None, on_result=lambda row: None):
     price_floors = feeds.FLOORS if price_floors is None else price_floors
     values = feeds.csv_values(TEMPLATE.read_text(encoding='utf-8-sig'))
     universe = feeds.universe(values)
@@ -43,7 +46,7 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
     @lru_cache(maxsize=32)
     def calendar_context(venue):
         cutoff, ends, sessions = feeds.exchange_sessions(venue, as_of)
-        if not (include_wide_base or include_structure):
+        if not (include_wide_base or include_structure or include_demand):
             return cutoff, ends, sessions, [], set(), None
         try:
             _, long_ends, long_sessions = feeds.exchange_sessions(venue, as_of, history_days=1500)
@@ -70,7 +73,8 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
         provisional = None
         wide_evidence = None
         structure_evidence = None
-        history_days = 1461 if (include_wide_base or include_structure) and long_sessions else 366
+        demand_evidence = None
+        history_days = 1461 if (include_wide_base or include_structure or include_demand) and long_sessions else 366
         providers = (
             [('Yahoo Finance', lambda: feeds.yahoo(venue, ticker, cutoff, volume=True, history_days=history_days)),
              ('Stock Analysis', lambda: feeds.stock_analysis(venue, ticker, volume=True))]
@@ -106,7 +110,7 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
                     continue
             result = (evaluate(bars, volumes, rules) if bars[-1].close >= floor
                       else {'status': 'below price floor'})
-            if (include_wide_base or include_structure) and bars[-1].close >= floor:
+            if (include_wide_base or include_structure or include_demand) and bars[-1].close >= floor:
                 try:
                     if not long_sessions or not next_session:
                         raise feeds.FeedError('unresolved extended calendar', 'Wide base period completion unavailable')
@@ -129,6 +133,20 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
                     if structure_evidence is None or (structure_evidence['status'] != 'matched' and structural['status'] == 'matched'):
                         structure_evidence = structural
                     result['structure'] = structure_evidence
+                if include_demand:
+                    data = long_bars if long_bars is not None else bars
+                    weeks = aggregate(data)
+                    context = dict(weekly=period_context(weeks,13,4),
+                        monthly=period_context(completed_periods(data,1,next_session),6,2),
+                        quarterly=period_context(completed_periods(data,3,next_session),3,2))
+                    if not next_session:
+                        for period in ('monthly','quarterly'):
+                            context[period]['confirmed'] = False
+                    demand = evaluate_demand(data, context, relative_volume(data,volumes,weeks))
+                    demand.update(context=context,candle_source=source,source_url=url)
+                    if demand_evidence is None or (demand_evidence['status'] != 'matched' and demand['status']=='matched'):
+                        demand_evidence = demand
+                    result['demand'] = demand_evidence
             if result['status'] == 'volume unverified' and provider == 'Yahoo Finance':
                 attempts.append('Yahoo Finance: usable OHLC but incomplete confirmation volume')
                 provisional = dict(row, **result, attempts=attempts, candle_source=source,
@@ -177,7 +195,7 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
         row['rank'] = rank
     structure_rows = [dict(symbol=r['symbol'], venue=r['venue'], currency=r['currency'],
                            company=r['company'], **setup)
-                      for r in rows for setup in r.get('structure',{}).get('matches',[])]
+                      for r in rows for setup in (r.get('structure',{}).get('matches',[])+r.get('demand',{}).get('matches',[]))]
     structure_rows.sort(key=lambda s:(s['trigger'] is not None,s['score'],s['symbol'],s['family']),reverse=True)
     structure_counts = Counter(s['family'] for s in structure_rows)
     structure_status = Counter(r.get('structure',{}).get('status','not evaluated') for r in rows)
@@ -185,7 +203,8 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
     return dict(as_of=as_of, input_listings=len(universe), counts=dict(counts), data_coverage=coverage(rows, wide=include_wide_base),
                 shortlist=matches[:10], wide_base_shortlist=wide_rows[:10], wide_base_counts=dict(wide_counts), include_wide_base=include_wide_base, include_structure=include_structure,
                 structure_shortlist=structure_rows[:20], structure_counts=dict(structure_counts),
-                structure_status=dict(structure_status), groups=dict(groups.most_common()), rows=rows, rules=asdict(rules), price_floors=price_floors)
+                structure_status=dict(structure_status), include_demand=include_demand,
+                demand_counts=dict(Counter(r.get('demand',{}).get('status','not evaluated') for r in rows)), groups=dict(groups.most_common()), rows=rows, rules=asdict(rules), price_floors=price_floors)
 
 
 class RetestDashboard(Dashboard):
