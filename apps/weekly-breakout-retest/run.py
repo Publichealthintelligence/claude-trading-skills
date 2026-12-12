@@ -32,6 +32,7 @@ from supply_patterns import evaluate_supply
 from macro_amr import evaluate_amr
 from bullish_w import evaluate_bwr
 from signal_ohlcv import SignalCandles
+from accumulation_absorption import evaluate_asa
 
 TEMPLATE = SHARED / 'stock_groups_template.csv'
 
@@ -192,6 +193,11 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
                         if evidence_index:
                             evidence_index.attach(bwr)
                         result['bwr'] = bwr
+                        asa = evaluate_asa(data, volumes, context)
+                        asa.update(context=context,candle_source=source,source_url=url)
+                        if evidence_index:
+                            evidence_index.attach(asa)
+                        result['asa'] = asa
             if not unified_mode and result['status'] == 'volume unverified' and provider == 'Yahoo Finance':
                 attempts.append('Yahoo Finance: usable OHLC but incomplete confirmation volume')
                 provisional = dict(row, **result, attempts=attempts, candle_source=source,
