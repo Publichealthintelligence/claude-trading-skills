@@ -24,9 +24,11 @@ class SuiteTests(unittest.TestCase):
             server.prepare('reversal', {'settings': {'candidate_weeks': 2}})(print)
             self.assertEqual(scan.call_args.kwargs['rules']['candidate_weeks'], 2)
         self.assertTrue(second['include_wide_base']['default'])
+        self.assertTrue(second['include_structure']['default'])
         with patch.object(server.retest_app, 'scan') as scan:
-            server.prepare('retest', {'settings': {'volume_multiple': 1.0, 'USD': 8, 'include_wide_base': False}})(print)
+            server.prepare('retest', {'settings': {'volume_multiple': 1.0, 'USD': 8, 'include_wide_base': False, 'include_structure': False}})(print)
             self.assertFalse(scan.call_args.kwargs['include_wide_base'])
+            self.assertFalse(scan.call_args.kwargs['include_structure'])
             self.assertEqual(scan.call_args.kwargs['rules'].volume_multiple, 1.0)
             self.assertEqual(scan.call_args.kwargs['price_floors']['USD'], 8)
         with self.assertRaises(ValueError):
@@ -68,7 +70,7 @@ class SuiteTests(unittest.TestCase):
                     if mode=='reversal':
                         report=server.weekly_app.run(sheet,'2026-12-06',on_result=publish)
                     else:
-                        report=server.retest_app.scan('2026-12-06',include_wide_base=False,on_result=publish)
+                        report=server.retest_app.scan('2026-12-06',include_wide_base=False,include_structure=False,on_result=publish)
                 self.assertEqual(published,['FAST','SLOW'])
                 self.assertEqual([r['symbol'] for r in report['rows']],['SLOW','FAST'])
 
@@ -84,7 +86,9 @@ class SuiteTests(unittest.TestCase):
                 publish(dict(symbol='BAD', venue='NYSE', code='BAD', status='failed screen'))
                 publish(dict(symbol='WIDE', venue='NYSE', code='WIDE', status='failed screen',
                              wide_base={'status':'matched','entry_state':'structure watchlist'}))
-                progress(3, 100)
+                publish(dict(symbol='STRUCT', venue='NYSE', code='STRUCT', status='failed screen',
+                             structure={'status':'matched','matches':[{'family':'imbalance retest'}]}))
+                progress(4, 100)
                 published.set()
                 if not release.wait(5):
                     raise RuntimeError('Test synchronization timeout')
@@ -106,7 +110,7 @@ class SuiteTests(unittest.TestCase):
                 live=state('retest')
                 self.assertTrue(live['running'])
                 self.assertNotIn('report',live)
-                self.assertEqual([x['symbol'] for x in live['live_matches']],['ABC','WIDE'])
+                self.assertEqual([x['symbol'] for x in live['live_matches']],['ABC','WIDE','STRUCT'])
                 self.assertFalse(state('reversal')['running'])
                 release.set()
                 for _ in range(60):
@@ -115,7 +119,7 @@ class SuiteTests(unittest.TestCase):
                     time.sleep(.05)
                 final=state('retest')
                 self.assertFalse(final['running'])
-                self.assertEqual(len(final['live_matches']),2)
+                self.assertEqual(len(final['live_matches']),3)
                 self.assertIn('report',final)
                 start('reversal')
                 for _ in range(60):
