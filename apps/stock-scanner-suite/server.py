@@ -20,6 +20,7 @@ from market_store import default_store
 from functools import lru_cache
 import run as retest_app
 from unified import live_listing, final_report
+from reference_assets import import_reference
 
 NAMES = {'retest': 'Stock Setup Scanner'}
 TEMPLATE = retest_app.TEMPLATE
@@ -252,6 +253,7 @@ if __name__ == '__main__':
     args = cli.parse_args()
     bind = '0.0.0.0' if os.environ.get('RAILWAY_ENVIRONMENT_ID') else '127.0.0.1'
     shared_store()  # fail startup if the configured database cannot be opened
+    import_reference(shared_store())
     Handler.restore()
     print(f'Stock Scanner Suite listening on {bind}:{args.port}', flush=True)
     with ThreadingHTTPServer((bind, args.port), Handler) as server:
