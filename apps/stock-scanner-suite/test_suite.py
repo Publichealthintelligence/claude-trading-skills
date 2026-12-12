@@ -89,7 +89,8 @@ class SuiteTests(unittest.TestCase):
             try:
                 with urlopen(base,timeout=5) as page:
                     html=page.read()
-                    self.assertEqual(html.count(b'<button'),1)
+                    self.assertEqual(html.count(b'<button'),3)
+                    self.assertEqual(html.count(b'type="submit"'),1)
                     self.assertIn(b'Stock Setup Scanner',html)
                     self.assertNotIn(b'Original Weekly Reversal',html)
                 with self.assertRaises(HTTPError) as old:
@@ -101,7 +102,7 @@ class SuiteTests(unittest.TestCase):
                 with start() as response:self.assertEqual(response.status,202)
                 self.assertTrue(published.wait(3))
                 live=state()
-                self.assertTrue(live['running']);self.assertNotIn('report',live)
+                self.assertTrue(live['running']);self.assertNotIn('report',live);self.assertNotIn('completed_at',live)
                 self.assertEqual([r['symbol'] for r in live['live_matches']],['ABC','WIDE'])
                 self.assertEqual(live['outcome_counts'],{'qualifying':2,'missing data':1})
                 with self.assertRaises(HTTPError) as duplicate:start('/retest/scan')
@@ -111,6 +112,26 @@ class SuiteTests(unittest.TestCase):
                     if not state()['running']:break
                     time.sleep(.05)
                 final=state()
+                self.assertRegex(final['completed_at'],r'^\d{4}-\d{2}-\d{2}T.*\+00:00
+                self.assertEqual(final['outcome_counts'],{'qualifying':3})
+                self.assertEqual(final['report']['qualified_listings'],3)
+                self.assertEqual(len(final['live_matches']),3)
+                with urlopen(base+'/results.json',timeout=5) as response:
+                    self.assertEqual(len(json.load(response)['rows']),3)
+                with urlopen(base+'/results.csv',timeout=5) as response:
+                    self.assertIn(b'ABC',response.read())
+                with urlopen(base+'/references/GTLB-wide-base.jpg',timeout=5) as picture:
+                    self.assertEqual(picture.headers.get_content_type(),'image/jpeg')
+                    self.assertTrue(picture.read().startswith(bytes([255,216])))
+                with start() as response:self.assertEqual(response.status,202)
+                self.assertNotEqual(state()['scan_id'],final['scan_id'])
+            finally:
+                release.set();http.shutdown();thread.join(timeout=5)
+
+
+if __name__=='__main__':
+    unittest.main()
+)
                 self.assertEqual(final['outcome_counts'],{'qualifying':3})
                 self.assertEqual(final['report']['qualified_listings'],3)
                 self.assertEqual(len(final['live_matches']),3)
