@@ -1,5 +1,6 @@
 import unittest
 from datetime import date, timedelta
+import run  # establish the shared scanner import path
 from scanner import Candle
 from wide_base import completed_periods, evaluate_wide_base
 
@@ -36,7 +37,7 @@ class WideBaseTests(unittest.TestCase):
         self.assertEqual([b.day for b in completed_periods(bars,1,'2026-03-30')],['2026-02-27'])
         self.assertEqual([b.day for b in completed_periods(bars,1,'2026-04-01')],['2026-02-27','2026-03-27'])
 
-    def test_no_future_prices_needed(self):
+    def test_missing_volume_does_not_prevent_structure_match(self):
         rows=fixture()
         self.assertEqual(evaluate_wide_base(rows,{},'2026-12-07')['status'],'matched')
 
