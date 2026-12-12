@@ -1,7 +1,9 @@
 name: Stock Scanner Suite
 on:
-  push:
+  pull_request:
     branches: [stock-scanner-suite]
+  push:
+    branches: [stock-scanner-suite, feat/shared-verified-ohlcv]
     paths: ['apps/**', 'Dockerfile.stock-suite', '.github/workflows/stock-scanner-suite.yml']
 permissions:
   contents: read

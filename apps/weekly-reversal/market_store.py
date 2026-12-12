@@ -1,0 +1,239 @@
+"""Verified market data cache shared by hosted scans; never cache failed feeds."""
+import json
+import os
+import sqlite3
+import threading
+import time
+import zlib
+from datetime import date, timedelta
+from contextlib import closing, contextmanager
+from functools import lru_cache
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+
+import feeds
+
+HISTORY = 1461
+OVERLAP = 21
+FULL_REFRESH_SECONDS = 7 * 86400
+SAME_SESSION_TTL = 6 * 3600
+
+
+class Gate:
+    """Pace both scans together and respect provider cooldowns."""
+    def __init__(self, interval=0.5, clock=time.monotonic, sleep=time.sleep):
+        self.interval, self.clock, self.sleep = interval, clock, sleep
+        self.lock = threading.Lock()
+        self.next_at = self.blocked_until = 0.0
+
+    def call(self, load):
+        for attempt in range(2):
+            with self.lock:
+                now = self.clock()
+                if now < self.blocked_until:
+                    raise feeds.FeedError('rate limited', 'Provider cooling down; retry in a later pass')
+                wait = max(0, self.next_at - now)
+                self.next_at = max(now, self.next_at) + self.interval
+            if wait:
+                self.sleep(wait)
+            with self.lock:
+                if self.clock() < self.blocked_until:
+                    raise feeds.FeedError('rate limited', 'Provider cooling down; request deferred')
+            try:
+                return load()
+            except HTTPError as exc:
+                if exc.code == 429:
+                    try:
+                        delay = float(exc.headers.get('Retry-After', '30'))
+                    except (AttributeError, ValueError, TypeError):
+                        delay = 30
+                    # Honour long retry-after without blocking every worker.
+                    delay = max(15, delay)
+                    with self.lock:
+                        self.blocked_until = max(self.blocked_until, self.clock() + delay)
+                    raise feeds.FeedError('rate limited', f'HTTP 429; provider cooldown {delay:g} seconds') from exc
+                if exc.code not in (408, 500, 502, 503, 504) or attempt:
+                    raise
+            except (URLError, TimeoutError, ConnectionError):
+                if attempt:
+                    raise
+            self.sleep(1)
+        raise AssertionError('unreachable')
+
+
+class MarketStore:
+    def __init__(self, path, *, clock=time.time, yahoo_gate=None, fallback_gate=None):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.clock = clock
+        self.gates = {'Yahoo Finance': yahoo_gate or Gate(),
+                      'Stock Analysis': fallback_gate or Gate(interval=1)}
+        self.locks = [threading.Lock() for _ in range(64)]
+        with self.connect() as db:
+            db.execute('PRAGMA journal_mode=WAL')
+            db.execute("""CREATE TABLE IF NOT EXISTS snapshots (
+                venue TEXT NOT NULL, code TEXT NOT NULL, provider TEXT NOT NULL,
+                cutoff TEXT NOT NULL, currency TEXT NOT NULL, source_url TEXT NOT NULL,
+                fetched REAL NOT NULL, full_refresh REAL NOT NULL, payload BLOB NOT NULL,
+                PRIMARY KEY(venue,code,provider))""")
+
+    @contextmanager
+    def connect(self):
+        with closing(sqlite3.connect(self.path, timeout=30)) as db, db:
+            yield db
+
+    @lru_cache(maxsize=64)
+    def calendar(self, venue, cutoff):
+        try:
+            return feeds.exchange_sessions(venue, cutoff, history_days=1500)
+        except (KeyError, ValueError):
+            return feeds.exchange_sessions(venue, cutoff)
+
+    def get_saved(self, key):
+        with self.connect() as db:
+            row = db.execute("""SELECT cutoff,currency,source_url,fetched,full_refresh,payload
+                FROM snapshots WHERE venue=? AND code=? AND provider=?""", key).fetchone()
+        if row is None:
+            return None
+        try:
+            return (*row[:-1], json.loads(zlib.decompress(row[-1])))
+        except (ValueError, zlib.error):
+            return None
+
+    def save(self, key, cutoff, currency, url, now, full_refresh, records):
+        payload = zlib.compress(json.dumps(records, separators=(',', ':'), allow_nan=False).encode())
+        with self.connect() as db:
+            db.execute("""INSERT INTO snapshots VALUES (?,?,?,?,?,?,?,?,?)
+                ON CONFLICT(venue,code,provider) DO UPDATE SET
+                cutoff=excluded.cutoff,currency=excluded.currency,source_url=excluded.source_url,
+                fetched=excluded.fetched,full_refresh=excluded.full_refresh,payload=excluded.payload
+                WHERE excluded.cutoff>=snapshots.cutoff""",
+                (*key,cutoff,currency,url,now,full_refresh,payload))
+
+    def clean(self, records, cutoff, sessions, ends):
+        bars = feeds.verified_bars([r[:5] for r in records], cutoff, sessions, ends)
+        volumes = {}
+        for r in records:
+            if len(r) > 5:
+                try:
+                    v = float(r[5])
+                    if v >= 0 and v < float('inf'):
+                        volumes[r[0]] = v
+                except (ValueError, TypeError):
+                    pass
+        return [[*bar, volumes.get(bar.day)] for bar in bars]
+
+    def clean_snapshot(self, records, cutoff, sessions, ends):
+        # An older gap must not invalidate an otherwise complete legacy window.
+        # Never bridge or interpolate gaps: the wide-base scanner gets only verified history.
+        try:
+            return self.clean(records, cutoff, sessions, ends)
+        except feeds.FeedError:
+            start = (date.fromisoformat(cutoff)-timedelta(days=364)).isoformat()
+            recent = [r for r in records if r[0] >= start]
+            return self.clean(recent, cutoff, sessions, ends)
+
+    def wait_for_recovery(self):
+        # One bounded cooldown wait shared by the recovery pass, not per ticker.
+        delays = [max(0, gate.blocked_until-gate.clock()) for gate in self.gates.values()]
+        delay = max((d for d in delays if d <= 30), default=0)
+        if delay:
+            time.sleep(delay)
+
+    def get(self, provider, venue, code, cutoff, *, volume=False, history_days=366):
+        key = (venue, code, provider)
+        gate = self.gates[provider]
+        with self.locks[hash(key) % len(self.locks)]:
+            _, ends, sessions = self.calendar(venue, cutoff)
+            now = self.clock()
+            old = self.get_saved(key)
+            def result(currency, url, rows, access):
+                if provider == 'Yahoo Finance':
+                    start = (date.fromisoformat(cutoff) - timedelta(days=history_days-2)).isoformat()
+                    rows = [r for r in rows if r[0] >= start]
+                return provider, currency, [r if volume else r[:5] for r in rows], url, access
+
+            if old and old[0] == cutoff and 0 <= now-old[3] < SAME_SESSION_TTL:
+                try:
+                    rows = self.clean(old[5], cutoff, sessions, ends)
+                    return result(old[1],old[2],rows,'verified cache')
+                except feeds.FeedError:
+                    pass
+
+            def full():
+                if provider == 'Yahoo Finance':
+                    return gate.call(lambda: feeds.yahoo(venue, code, cutoff, volume=True, history_days=HISTORY))
+                return gate.call(lambda: feeds.stock_analysis(venue, code, volume=True))
+
+            # Never mix sources, or reuse cached future observations in a historical scan.
+            incremental = (provider == 'Yahoo Finance' and old and old[0] <= cutoff
+                           and 0 <= now-old[4] < FULL_REFRESH_SECONDS
+                           and (date.fromisoformat(cutoff)-date.fromisoformat(old[0])).days <= 30)
+            access = 'full download'
+            full_time = now
+            if incremental:
+                start = (date.fromisoformat(old[0])-timedelta(days=OVERLAP)).isoformat()
+                _, currency, new, url = gate.call(lambda: feeds.yahoo(
+                    venue, code, cutoff, volume=True, history_days=HISTORY, start_day=start))
+                before = {r[0]: r for r in old[5]}
+                after = {r[0]: r for r in new if r[0] <= cutoff}
+                common = before.keys() & after.keys()
+                def same(a,b):
+                    try:
+                        return all(abs(float(x)-float(y)) <= max(1e-7,abs(float(x))*1e-6)
+                                   for x,y in zip(a[1:5],b[1:5]))
+                    except (ValueError,TypeError):
+                        return False
+                if currency == old[1] and common and all(same(before[d],after[d]) for d in common):
+                    # Replace all overlap sessions; missing new observations must not be masked.
+                    merged = [r for r in old[5] if r[0] < start] + list(after.values())
+                    try:
+                        rows = self.clean(merged,cutoff,sessions,ends)
+                        full_time, access = old[4], 'incremental update'
+                    except feeds.FeedError:
+                        _,currency,new,url = full()
+                        rows = self.clean_snapshot(new,cutoff,sessions,ends)
+                else:
+                    # Price revisions and splits invalidate the earlier snapshot.
+                    _,currency,new,url = full()
+                    rows = self.clean_snapshot(new,cutoff,sessions,ends)
+            else:
+                _,currency,new,url = full()
+                rows = self.clean_snapshot(new,cutoff,sessions,ends)
+            if currency not in feeds.FLOORS:
+                raise feeds.FeedError('unresolved currency', f'Unsupported currency {currency!r}')
+            self.save(key,cutoff,currency,url,now,full_time,rows)
+            return result(currency,url,rows,access)
+
+
+def coverage(rows, *, wide=False):
+    """Account for every listing, never confuse a failed pattern with missing OHLC."""
+    excluded = sum(r['status'] == 'excluded instrument' for r in rows)
+    verified = sum(bool(r.get('last_candle')) and r.get('last_candle') == r.get('completed_week') for r in rows)
+    unresolved = len(rows)-excluded-verified
+    counts = {}
+    access = {}
+    for r in rows:
+        mode = r.get('data_access')
+        if mode:
+            access[mode] = access.get(mode,0)+1
+        if r['status'] != 'excluded instrument' and not (
+                r.get('last_candle') and r.get('last_candle') == r.get('completed_week')):
+            counts[r['status']] = counts.get(r['status'],0)+1
+    return dict(total=len(rows), excluded=excluded, eligible=len(rows)-excluded,
+                volume_unverified=sum(r['status']=='volume unverified' for r in rows),
+                verified=verified, unverified=unresolved,
+                coverage_pct=round(100*verified/max(1,len(rows)-excluded),2),
+                incomplete=bool(unresolved), failures=counts, data_access=access,
+                wide_evaluated=sum(r.get('wide_base',{}).get('status') in {
+                    'matched','no qualifying wide base','bearish latest week',
+                    'no rejection evidence','higher timeframe unconfirmed'}
+                    and all(x.get('reason') != 'insufficient completed periods'
+                            for x in r.get('wide_base',{}).get('context',{}).values())
+                    for r in rows) if wide else None)
+
+
+def default_store():
+    path = os.environ.get('SCANNER_CACHE_PATH')
+    mount = os.environ.get('RAILWAY_VOLUME_MOUNT_PATH')
+    return MarketStore(path or (str(Path(mount)/'ohlcv.sqlite3') if mount else '/tmp/stock-scanner/ohlcv.sqlite3'))

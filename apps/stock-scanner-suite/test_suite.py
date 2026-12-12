@@ -30,6 +30,14 @@ class SuiteTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             server.prepare('reversal', {'settings': {'candidate_weeks': 0}})
 
+    def test_both_scanners_receive_same_store(self):
+        sentinel = object()
+        with patch.object(server, 'shared_store', return_value=sentinel), patch.object(server.weekly_app,'run') as reversal, patch.object(server.retest_app,'scan') as retest:
+            server.prepare('reversal', {})(print)
+            server.prepare('retest', {})(print)
+            self.assertIs(reversal.call_args.kwargs['market_store'], sentinel)
+            self.assertIs(retest.call_args.kwargs['market_store'], sentinel)
+
     def test_independent_http_runs_and_exports(self):
         server.Handler.states = {mode: {'running': False} for mode in server.NAMES}
         def prepare(mode, body):
