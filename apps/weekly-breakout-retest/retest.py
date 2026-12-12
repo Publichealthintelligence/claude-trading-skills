@@ -2,12 +2,12 @@
 from dataclasses import dataclass
 from statistics import median
 
-from scanner import aggregate, week, bullish_rejection
+from scanner import aggregate, week, bearish_week
 
 
 @dataclass(frozen=True)
 class Rules:
-    candidate_weeks: int = 1
+    candidate_weeks: int = 3
     prior_highs: int = 1
     breakout_min_age: int = 6
     breakout_max_age: int = 26
@@ -23,7 +23,7 @@ class Rules:
     wick: float = .55
     strong_close: float = .85
     volume_weeks: int = 10
-    volume_multiple: float = 1.5
+    volume_multiple: float = 1.04
     require_gap: bool = False
 
 
@@ -74,6 +74,8 @@ def evaluate(daily, session_volume, rules=Rules()):
                    rules.volume_weeks + 1)
     if len(weekly) < required:
         return {'status': 'insufficient data', 'reason': 'Not enough complete weeks for breakout and retest.'}
+    if bearish_week(weekly[-1]):
+        return {'status': 'failed screen', 'reason': 'Latest weekly candle shows decisive bearish selling'}
     by_week = {}
     for candle in daily:
         by_week.setdefault(week(candle.day), []).append(session_volume.get(candle.day))
@@ -83,7 +85,7 @@ def evaluate(daily, session_volume, rules=Rules()):
         return sum(values) / len(values) if all(x is not None for x in values) else None
 
     diagnostics = []
-    for end in range(len(weekly) - 1, len(weekly) - 2, -1):
+    for end in range(len(weekly) - 1, max(required - 2, len(weekly) - rules.candidate_weeks - 1), -1):
         rejection = weekly[end]
         base = weekly[end - rules.consolidation_weeks:end]
         width = rejection.high - rejection.low
@@ -94,8 +96,12 @@ def evaluate(daily, session_volume, rules=Rules()):
                                 close_position=position, previous_high=base[-1].high,
                                 required_close_above=max(x.high for x in weekly[end - rules.prior_highs:end])))
         diagnostic = diagnostics[-1]
+        classic = wick >= rules.wick and position >= rules.strong_close
+        displacement = (rejection.day == weekly[-1].day and width > 0
+                        and (rejection.close - rejection.open) / width >= .50
+                        and position >= .70)
         if (close_spread > rules.consolidation_range or rejection.close <= rejection.open or
-                wick < rules.wick or position < rules.strong_close or rejection.close <= diagnostic['required_close_above']):
+                not (classic or displacement) or rejection.close <= diagnostic['required_close_above']):
             diagnostic['stage'] = 'consolidation or rejection candle'
             continue
 
@@ -131,7 +137,8 @@ def evaluate(daily, session_volume, rules=Rules()):
             if not valid:
                 continue
             support, support_day, support_type = max(valid, key=lambda item: item[1])
-            if not bullish_rejection(rejection, support, wick_min=max(.50, rules.wick), close_min=max(.70, rules.strong_close)):
+            if any(x.low < rejection.low or x.close <= support for x in weekly[end + 1:]):
+                diagnostic['stage'] = 'subsequent support invalidation'
                 continue
             gap = next(((weekly[j - 2].high, weekly[j].low, weekly[j].day)
                         for j in (i, i + 1) if j >= 2 and weekly[j].low > weekly[j - 2].high), None)
@@ -145,7 +152,7 @@ def evaluate(daily, session_volume, rules=Rules()):
             status = ('volume unverified' if ratio is None else 'below volume threshold'
                       if ratio < rules.volume_multiple else 'matched')
             diagnostic['stage'] = status
-            return dict(status=status, rejection_week=rejection.day, weekly_ohlc=rejection,
+            return dict(status=status, rejection_week=rejection.day, weekly_ohlc=rejection, rejection_pattern='pin bar' if classic else 'bullish displacement',
                         breakout_week=breakout.day, resistance=resistance.high,
                         resistance_date=resistance.day, breakout_body_multiple=(breakout.close - breakout.open) / size,
                         advance_high=peak.high, advance_week=peak.day,
