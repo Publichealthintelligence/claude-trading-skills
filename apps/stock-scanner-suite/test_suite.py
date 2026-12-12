@@ -2,6 +2,8 @@ import json
 import threading
 import time
 import unittest
+import tempfile
+from pathlib import Path
 from http.server import ThreadingHTTPServer
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -32,11 +34,43 @@ class SuiteTests(unittest.TestCase):
 
     def test_both_scanners_receive_same_store(self):
         sentinel = object()
+        publisher = lambda row: None
         with patch.object(server, 'shared_store', return_value=sentinel), patch.object(server.weekly_app,'run') as reversal, patch.object(server.retest_app,'scan') as retest:
-            server.prepare('reversal', {})(print)
-            server.prepare('retest', {})(print)
+            server.prepare('reversal', {})(print, publisher)
+            server.prepare('retest', {})(print, publisher)
             self.assertIs(reversal.call_args.kwargs['market_store'], sentinel)
             self.assertIs(retest.call_args.kwargs['market_store'], sentinel)
+            self.assertIs(reversal.call_args.kwargs['on_result'], publisher)
+            self.assertIs(retest.call_args.kwargs['on_result'], publisher)
+
+    def test_fast_listing_publishes_before_slow_earlier_listing(self):
+        sheet = [['Stock Name','Ticker','Group','Instrument Type','Exchange / Currency'],
+                 ['Slow','SLOW','Test','Stock','NYSE:SLOW'],
+                 ['Fast','FAST','Test','Stock','NYSE:FAST']]
+        cutoff, ends, days = server.feeds.exchange_sessions('NYSE','2026-12-06')
+        raw = [[day,8,9,7,8] for day in days[-90:]]
+        for mode in server.NAMES:
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                release = threading.Event()
+                published = []
+                def yahoo(venue, code, cutoff, **kwargs):
+                    if code=='SLOW' and not release.wait(3):
+                        raise AssertionError('Fast result blocked by earlier slow stock')
+                    records = [row+[100] for row in raw] if kwargs.get('volume') else raw
+                    return 'Yahoo Finance','USD',records,'https://example.test'
+                def publish(row):
+                    published.append(row['symbol'])
+                    if row['symbol']=='FAST':
+                        release.set()
+                path=Path(tmp)/'universe.csv'
+                path.write_text('\n'.join(','.join(row) for row in sheet),encoding='utf-8')
+                with patch.object(server.feeds,'yahoo',side_effect=yahoo), patch.object(server.retest_app,'TEMPLATE',path):
+                    if mode=='reversal':
+                        report=server.weekly_app.run(sheet,'2026-12-06',on_result=publish)
+                    else:
+                        report=server.retest_app.scan('2026-12-06',include_wide_base=False,on_result=publish)
+                self.assertEqual(published,['FAST','SLOW'])
+                self.assertEqual([r['symbol'] for r in report['rows']],['SLOW','FAST'])
 
     def test_matches_available_before_scan_finishes_and_reset(self):
         server.Handler.states = {mode: {'running': False} for mode in server.NAMES}
