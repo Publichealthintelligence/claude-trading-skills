@@ -118,13 +118,15 @@ def normalize_currency(value):
     return 'GBX' if value in {'GBp', 'GBX', 'GBx'} else value.upper()
 
 
-def yahoo(venue, code, cutoff, *, volume=False, history_days=366):
+def yahoo(venue, code, cutoff, *, volume=False, history_days=366, start_day=None):
     suffix = {'LON': '.L', 'AIM': '.L', 'TSX': '.TO', 'HKG': '.HK'}.get(venue, '')
     symbol = code.replace('.', '-') + suffix
     from datetime import datetime, timezone
     last = datetime.combine(date.fromisoformat(cutoff) + timedelta(days=2), datetime.min.time(),
                             tzinfo=timezone.utc)
-    query = urlencode(dict(period1=int(last.timestamp()) - history_days * 86400,
+    start = (datetime.combine(date.fromisoformat(start_day), datetime.min.time(), tzinfo=timezone.utc)
+             if start_day else last - timedelta(days=history_days))
+    query = urlencode(dict(period1=int(start.timestamp()),
                            period2=int(last.timestamp()), interval='1d'))
     url = f'https://query1.finance.yahoo.com/v8/finance/chart/{quote(symbol, safe="")}?{query}'
     result = json.loads(request(url))['chart']['result'][0]
@@ -137,6 +139,8 @@ def yahoo(venue, code, cutoff, *, volume=False, history_days=366):
              for x in result['timestamp']]
     prices = result['indicators']['quote'][0]
     fields = ('open', 'high', 'low', 'close', 'volume') if volume else ('open', 'high', 'low', 'close')
+    if any(len(prices[key]) != len(times) for key in fields):
+        raise FeedError('insufficient data', 'Yahoo timestamp and OHLCV array lengths differ')
     bars = zip(times, *(prices[key] for key in fields))
     return 'Yahoo Finance', normalize_currency(meta['currency']), list(bars), url
 
@@ -201,8 +205,9 @@ def next_exchange_session(venue, cutoff):
 
 def verified_bars(raw, cutoff, expected, ends):
     bars = {}
+    expected_set = set(expected)
     for day, *numbers in raw:
-        if day not in expected:
+        if day not in expected_set:
             continue
         try:
             bar = Candle(day, *(float(x) for x in numbers))
