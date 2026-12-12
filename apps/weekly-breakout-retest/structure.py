@@ -103,8 +103,10 @@ def evaluate_structure(daily, volume, next_session):
             return
         align=sum(weight for key,weight in [('weekly',8),('monthly',6),('quarterly',6)]
                   if context[key]['confirmed'])
+        proximity=abs((stop if confirmation else b.close)/support-1) if support else 1
+        retest_points=max(0,20-100*proximity) if confirmation else max(0,8-20*proximity)
         points=dict(structure=strength, higher_timeframes=align,
-                    retest=20 if confirmation else 8,
+                    retest=round(retest_points,2),
                     rejection=confirmation[2] if confirmation else 0,
                     volume=round(min(10,5*ratio),2) if ratio is not None else 0,
                     entry_risk=round(max(0,10-min(10,distance+0.35*risk)),2) if confirmation else 0)
