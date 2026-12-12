@@ -29,7 +29,7 @@ def setups_for(row):
         if family not in choices or rank(x)>rank(choices[family]):
             choices[family]=x
 
-    for name in ('structure','demand','supply'):
+    for name in ('structure','demand','supply','amr','bwr'):
         section=row.get(name) or {}
         for item in section.get('matches',[]):
             accept(item,section.get('candle_source'),section.get('context'))

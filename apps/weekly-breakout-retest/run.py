@@ -29,6 +29,8 @@ from wide_base import completed_periods
 from scanner import aggregate
 from demand_reversal import evaluate_demand
 from supply_patterns import evaluate_supply
+from macro_amr import evaluate_amr
+from bullish_w import evaluate_bwr
 
 TEMPLATE = SHARED / 'stock_groups_template.csv'
 
@@ -165,6 +167,13 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
                     if supply_evidence is None or (supply_evidence['status']!='matched' and supply['status']=='matched'):
                         supply_evidence = supply
                     result['supply'] = supply_evidence
+                    if unified_mode:
+                        amr = evaluate_amr(data, volumes, context)
+                        amr.update(context=context,candle_source=source,source_url=url)
+                        result['amr'] = amr
+                        bwr = evaluate_bwr(data, volumes, context, next_session)
+                        bwr.update(context=context,candle_source=source,source_url=url)
+                        result['bwr'] = bwr
             if not unified_mode and result['status'] == 'volume unverified' and provider == 'Yahoo Finance':
                 attempts.append('Yahoo Finance: usable OHLC but incomplete confirmation volume')
                 provisional = dict(row, **result, attempts=attempts, candle_source=source,

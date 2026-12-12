@@ -19,3 +19,5 @@ Owner directive, 12 December 2026: independently improve the stock screening exp
 - Always provide the current scanner URL: https://scanner-dashboard-production-c4a05e48.up.railway.app/
 
 Compact eligible exports must preserve exchange listing identity, selected scope and ordering, consolidate setup families, and use server completion time. Retain complete evidence exports.
+
+AMR is an independent macro accumulation, breakdown, W recovery, bullish displacement and rejection family. Use causal completed candles and 26–156 week candidate bases where verified history permits. APPN annotated reference is qualitative until exact historical signal dates are verified. Preserve fixed triggers and reject crossed or invalidated entries.
