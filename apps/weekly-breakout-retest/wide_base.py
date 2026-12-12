@@ -2,7 +2,7 @@
 from collections import defaultdict
 from datetime import date
 from statistics import median
-from scanner import Candle, aggregate
+from scanner import Candle, aggregate, week
 
 WINDOWS = (52, 78, 104, 156)
 
@@ -53,8 +53,8 @@ def segment_floor(bars):
 
 def evaluate_wide_base(daily, volume, next_session):
     weekly = aggregate(daily)
-    if len(weekly) < min(WINDOWS):
-        return dict(status='insufficient history', reason='At least 52 complete weekly candles required')
+    if len(weekly) < min(WINDOWS)+1:
+        return dict(status='insufficient history', reason='At least 52 base weeks plus one current week required')
     monthly = completed_periods(daily, 1, next_session)
     quarterly = completed_periods(daily, 3, next_session)
     context = dict(weekly=bullish_context(weekly, 13, 4),
@@ -104,7 +104,6 @@ def evaluate_wide_base(daily, volume, next_session):
             state = 'structure watchlist'
         # Use per-session volume so shortened weeks do not artificially depress ratios.
         by_week = defaultdict(list)
-        from scanner import week
         for bar in daily:
             by_week[week(bar.day)].append(volume.get(bar.day))
         def av(bar):
