@@ -58,6 +58,19 @@ function render(root,r,mode){
   add(details,'pre',JSON.stringify(facts,null,2));
   if(x.source_url)add(details,'a','Source candles').href=x.source_url;
  }
+ if(mode==='retest'&&r.include_wide_base){
+  add(root,'h3','Wide weekly base and higher timeframe alignment');
+  add(root,'p','Independent structural watchlist. A confirmed breakout is not an instruction to chase price.');
+  add(root,'p',Object.entries(r.wide_base_counts||{}).map(([k,v])=>k+': '+v).join(' · '));
+  const wide=r.wide_base_shortlist||[];
+  if(!wide.length)add(root,'p','No verified wide base structures.');
+  else table(root,['Ticker','Structure','Base weeks','Close','Support','Trigger','Invalidation'],wide.map(x=>[x.symbol,x.entry_state,x.base_weeks,x.latest_close,x.support,x.trigger,x.invalidation]));
+  for(const x of wide){
+   const detail=add(root,'details');add(detail,'summary',x.symbol+' wide base evidence');
+   add(detail,'pre',JSON.stringify({support_curve:x.segment_supports,periods:x.context,volume_ratio:x.volume_ratio,weekly:x.weekly_ohlc},null,2));
+   if(x.source_url)add(detail,'a','Source candles').href=x.source_url;
+  }
+ }
  add(root,'h3','Stock Groups to Watch');
  const groups=r.stock_groups||Object.entries(r.groups||{}).map(([group,matches])=>({group,matches}));
  if(groups.length)table(root,['Group','Matches','Pattern tested','Top ticker'],groups.map(g=>[g.group,g.matches,g.evaluated,g.best_symbol]));
@@ -75,7 +88,7 @@ async function panel(mode){
  const root=panels[mode];
  add(root,'h2',modes[mode]);
  const form=add(root,'form');
- const label=add(form,'label','Scan date (exclude exchange weeks ending on or after this date)');
+ const label=add(form,'label','Scan date (blank uses latest completed exchange week)');
  const date=add(label,'input');date.type='date';
  const section=add(form,'details');add(section,'summary','Scanner settings');
  const grid=add(section,'div');grid.className='grid';
