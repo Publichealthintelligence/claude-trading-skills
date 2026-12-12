@@ -6,6 +6,7 @@ import threading
 import time
 import zlib
 from datetime import date, timedelta
+from contextlib import closing, contextmanager
 from functools import lru_cache
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -76,12 +77,17 @@ class MarketStore:
                 fetched REAL NOT NULL, full_refresh REAL NOT NULL, payload BLOB NOT NULL,
                 PRIMARY KEY(venue,code,provider))""")
 
+    @contextmanager
     def connect(self):
-        return sqlite3.connect(self.path, timeout=30)
+        with closing(sqlite3.connect(self.path, timeout=30)) as db, db:
+            yield db
 
     @lru_cache(maxsize=64)
     def calendar(self, venue, cutoff):
-        return feeds.exchange_sessions(venue, cutoff, history_days=1500)
+        try:
+            return feeds.exchange_sessions(venue, cutoff, history_days=1500)
+        except (KeyError, ValueError):
+            return feeds.exchange_sessions(venue, cutoff)
 
     def get_saved(self, key):
         with self.connect() as db:
