@@ -8,7 +8,8 @@ import webbrowser
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
-from datetime import date
+from datetime import date, timedelta
+from functools import lru_cache
 from http import HTTPStatus
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -21,11 +22,12 @@ sys.path.insert(0, str(SHARED))
 from app import Dashboard, FUND_GROUPS, csv_report, today
 import feeds
 from retest import PARAMETERS, Rules, evaluate, parse_rules
+from wide_base import evaluate_wide_base
 
 TEMPLATE = SHARED / 'stock_groups_template.csv'
 
 
-def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, progress=lambda done, total: None):
+def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, include_wide_base=True, progress=lambda done, total: None):
     price_floors = feeds.FLOORS if price_floors is None else price_floors
     values = feeds.csv_values(TEMPLATE.read_text(encoding='utf-8-sig'))
     universe = feeds.universe(values)
@@ -36,6 +38,14 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, prog
             raise ValueError('Ticker missing from embedded stock list: ' + ', '.join(sorted(missing)))
     limited = threading.Event()
 
+    @lru_cache(maxsize=32)
+    def calendar_context(venue):
+        cutoff, ends, sessions = feeds.exchange_sessions(venue, as_of)
+        if not include_wide_base:
+            return cutoff, ends, sessions, [], set(), None
+        _, long_ends, long_sessions = feeds.exchange_sessions(venue, as_of, history_days=1500)
+        return cutoff, ends, sessions, long_sessions, long_ends, feeds.next_exchange_session(venue, cutoff)
+
     def lookup(row):
         if (row['instrument'].casefold() not in {'stock', 'adr'}
                 or FUND_GROUPS.intersection(group.casefold() for group in row['groups'])):
@@ -44,22 +54,24 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, prog
         if not venue or not ticker:
             return dict(row, status='unresolved listing')
         try:
-            cutoff, ends, sessions = feeds.exchange_sessions(venue, as_of)
+            cutoff, ends, sessions, long_sessions, long_ends, next_session = calendar_context(venue)
         except (KeyError, ValueError) as error:
             return dict(row, status='unresolved calendar', reason=str(error))
         row = dict(row, completed_week=cutoff)
         attempts = []
         statuses = []
         provisional = None
+        wide_evidence = None
         for provider, load in (
-                ('Yahoo Finance', lambda: feeds.yahoo(venue, ticker, cutoff, volume=True)),
+                ('Yahoo Finance', lambda: feeds.yahoo(venue, ticker, cutoff, volume=True, history_days=1461 if include_wide_base else 366)),
                 ('Stock Analysis', lambda: feeds.stock_analysis(venue, ticker, volume=True))):
             if provider == 'Yahoo Finance' and limited.is_set():
                 attempts.append('Yahoo Finance skipped after rate limit')
                 continue
             try:
                 source, currency, records, url = load()
-                bars = feeds.verified_bars([item[:5] for item in records], cutoff, sessions, ends)
+                legacy_start = (date.fromisoformat(cutoff) - timedelta(days=364)).isoformat()
+                bars = feeds.verified_bars([item[:5] for item in records if item[0] >= legacy_start], cutoff, sessions, ends)
                 floor = price_floors[currency]
             except feeds.FeedError as error:
                 attempts.append(f'{provider}: {error}')
@@ -80,10 +92,21 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, prog
                     continue
             result = (evaluate(bars, volumes, rules) if bars[-1].close >= floor
                       else {'status': 'below price floor'})
+            if include_wide_base and bars[-1].close >= floor:
+                try:
+                    long_bars = feeds.verified_bars([item[:5] for item in records], cutoff, long_sessions, long_ends)
+                    wide = evaluate_wide_base(long_bars, volumes, next_session)
+                except feeds.FeedError as error:
+                    wide = dict(status=error.status, reason=str(error))
+                wide['candle_source'] = source
+                wide['source_url'] = url
+                if wide_evidence is None or (wide_evidence['status'] != 'matched' and wide['status'] == 'matched'):
+                    wide_evidence = wide
+                result['wide_base'] = wide_evidence
             if result['status'] == 'volume unverified' and provider == 'Yahoo Finance':
                 attempts.append('Yahoo Finance: usable OHLC but incomplete confirmation volume')
                 provisional = dict(row, **result, attempts=attempts, candle_source=source,
-                                   source_url=url, currency=currency, latest_close=bars[-1].close)
+                                   source_url=url, currency=currency, latest_close=bars[-1].close, last_candle=bars[-1].day)
                 continue
             return dict(row, **result, attempts=attempts, candle_source=source, source_url=url,
                         currency=currency, latest_close=bars[-1].close)
@@ -101,9 +124,16 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, prog
     for rank, row in enumerate(matches, 1):
         row['rank'] = rank
     counts = Counter(r['status'] for r in rows)
+    wide_rows = [dict(symbol=r['symbol'], company=r['company'], groups=r['groups'], currency=r['currency'], **r['wide_base'])
+                 for r in rows if r.get('wide_base', {}).get('status') == 'matched']
+    states = {'bullish retest': 2, 'breakout confirmed': 1, 'structure watchlist': 0}
+    wide_rows.sort(key=lambda r: (states[r['entry_state']], r['score'], r['symbol']), reverse=True)
+    wide_counts = Counter(r['wide_base']['status'] for r in rows if 'wide_base' in r)
+    for rank, row in enumerate(wide_rows, 1):
+        row['rank'] = rank
     groups = Counter(group for row in matches for group in row['groups'])
     return dict(as_of=as_of, input_listings=len(universe), counts=dict(counts),
-                shortlist=matches[:10], groups=dict(groups.most_common()), rows=rows, rules=asdict(rules), price_floors=price_floors)
+                shortlist=matches[:10], wide_base_shortlist=wide_rows[:10], wide_base_counts=dict(wide_counts), include_wide_base=include_wide_base, groups=dict(groups.most_common()), rows=rows, rules=asdict(rules), price_floors=price_floors)
 
 
 class RetestDashboard(Dashboard):
