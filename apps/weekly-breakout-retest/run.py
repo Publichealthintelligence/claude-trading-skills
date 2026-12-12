@@ -6,7 +6,7 @@ import sys
 import threading
 import webbrowser
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict
 from datetime import date, timedelta
 from functools import lru_cache
@@ -28,7 +28,7 @@ from wide_base import evaluate_wide_base
 TEMPLATE = SHARED / 'stock_groups_template.csv'
 
 
-def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, include_wide_base=True, market_store=None, progress=lambda done, total: None):
+def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, include_wide_base=True, market_store=None, progress=lambda done, total: None, on_result=lambda row: None):
     price_floors = feeds.FLOORS if price_floors is None else price_floors
     values = feeds.csv_values(TEMPLATE.read_text(encoding='utf-8-sig'))
     universe = feeds.universe(values)
@@ -130,20 +130,27 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
             return provisional
         return dict(row, status=statuses[-1] if statuses else 'missing data', attempts=attempts)
 
-    rows = []
+    rows = [None] * len(universe)
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        for result in pool.map(lookup, universe):
-            rows.append(result)
-            progress(len(rows), len(universe))
+        pending = {pool.submit(lookup, listing): i for i, listing in enumerate(universe)}
+        for done, future in enumerate(as_completed(pending), 1):
+            row = future.result()
+            rows[pending[future]] = row
+            on_result(row)
+            progress(done, len(universe))
     if market_store is not None:
         retry = [i for i, r in enumerate(rows) if r['status'] in
                  {'rate limited', 'missing data', 'stale data', 'insufficient data'}]
         if retry:
             market_store.wait_for_recovery()
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            for i, row in zip(retry, pool.map(lookup, [universe[i] for i in retry])):
+            pending = {pool.submit(lookup, universe[i]): i for i in retry}
+            for future in as_completed(pending):
+                i = pending[future]
+                row = future.result()
                 row['attempts'] = rows[i].get('attempts', []) + ['Recovery pass'] + row.get('attempts', [])
                 rows[i] = row
+                on_result(row)
     matches = sorted((r for r in rows if r['status'] == 'matched'),
                      key=lambda r: (r['rejection_week'], r['volume_ratio'], r['wick_pct']), reverse=True)
     for rank, row in enumerate(matches, 1):

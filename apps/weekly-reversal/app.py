@@ -7,7 +7,7 @@ import os
 import webbrowser
 import threading
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -68,7 +68,7 @@ def group_focus(results, matches):
     return sorted(active, key=lambda g: (-g['matches'], -g['match_pct'], g['group'].casefold()))
 
 
-def run(values, as_of, saved=None, progress=lambda done, total: None, *, rules=DEFAULTS, market_store=None):
+def run(values, as_of, saved=None, progress=lambda done, total: None, *, rules=DEFAULTS, market_store=None, on_result=lambda row: None):
     listings = feeds.universe(values)
     if not listings:
         raise ValueError('The sheet has no ticker rows.')
@@ -137,12 +137,19 @@ def run(values, as_of, saved=None, progress=lambda done, total: None, *, rules=D
         status = next((status for status in priority if status in failures), 'missing data')
         return dict(result, status=status, attempts=attempts), [], []
 
+    # Publish in completion order, retain original universe order for exports.
+    evaluated = [None] * len(listings)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        for result, historical, comparison in pool.map(evaluate, listings):
-            results.append(result)
-            alerts.extend(historical)
-            controls.extend(comparison)
-            progress(len(results), len(listings))
+        pending = {pool.submit(evaluate, listing): i for i, listing in enumerate(listings)}
+        for done, future in enumerate(as_completed(pending), 1):
+            item = future.result()
+            evaluated[pending[future]] = item
+            on_result(item[0])
+            progress(done, len(listings))
+    for result, historical, comparison in evaluated:
+        results.append(result)
+        alerts.extend(historical)
+        controls.extend(comparison)
     # One bounded recovery pass for unavailable feeds. Keep a single final row per listing.
     if market_store is not None:
         retry = [i for i, r in enumerate(results) if r['status'] in
@@ -150,9 +157,17 @@ def run(values, as_of, saved=None, progress=lambda done, total: None, *, rules=D
         if retry:
             market_store.wait_for_recovery()
         with ThreadPoolExecutor(max_workers=4) as pool:
-            for i, (row, h, c) in zip(retry, pool.map(evaluate, [listings[i] for i in retry])):
+            pending = {pool.submit(evaluate, listings[i]): i for i in retry}
+            recovered = {}
+            for future in as_completed(pending):
+                i = pending[future]
+                row, h, c = future.result()
                 row['attempts'] = results[i].get('attempts', []) + ['Recovery pass'] + row.get('attempts', [])
                 results[i] = row
+                recovered[i] = (h, c)
+                on_result(row)
+            for i in retry:
+                h, c = recovered[i]
                 alerts.extend(h)
                 controls.extend(c)
     matches = sorted((r for r in results if r['status'] == 'matched'),

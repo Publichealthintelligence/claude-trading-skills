@@ -4,6 +4,8 @@ import json
 import os
 import sys
 import threading
+from copy import deepcopy
+from uuid import uuid4
 from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -56,9 +58,9 @@ def prepare(mode, body):
         raise ValueError('Scanner settings must be an object.')
     if mode == 'reversal':
         rules = parse({'hive_only': True, **values})
-        return lambda progress: weekly_app.run(
+        return lambda progress, publish=lambda row: None: weekly_app.run(
             feeds.csv_values(TEMPLATE.read_text(encoding='utf-8-sig')), cutoff, rules=rules,
-            progress=progress, market_store=shared_store())
+            progress=progress, market_store=shared_store(), on_result=publish)
     gap = values.get('require_gap', False)
     if not isinstance(gap, bool):
         raise ValueError('The gap setting must be on or off.')
@@ -68,7 +70,7 @@ def prepare(mode, body):
     rules = parse_rules({k: v for k, v in values.items() if k not in {*feeds.FLOORS, 'require_gap', 'include_wide_base'}}, gap)
     floors = {k: v for k, v in parse({k: v for k, v in values.items() if k in feeds.FLOORS}).items()
               if k in feeds.FLOORS}
-    return lambda progress: retest_app.scan(cutoff, rules=rules, price_floors=floors, include_wide_base=wide, progress=progress, market_store=shared_store())
+    return lambda progress, publish=lambda row: None: retest_app.scan(cutoff, rules=rules, price_floors=floors, include_wide_base=wide, progress=progress, market_store=shared_store(), on_result=publish)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -121,6 +123,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(settings(mode))
         with self.lock:
             state = self.states[mode].copy()
+            if 'live_matches' in state:
+                state['live_matches'] = list(state['live_matches'].values())
         if action == 'status':
             if 'report' in state:
                 state['report'] = {key: val for key, val in state['report'].items() if key != 'rows'}
@@ -155,15 +159,28 @@ class Handler(BaseHTTPRequestHandler):
             if state['running']:
                 return self.respond({'error': 'This scanner is already running.'}, 409)
             state.clear()
-            state.update(running=True, done=0)
+            state.update(running=True, done=0, scan_id=uuid4().hex, live_matches={})
 
         def progress(done, total):
             with self.lock:
                 state.update(done=done, total=total)
 
+        def publish(row):
+            # Store only qualifying results, independently of data acquisition order.
+            # Copy before ranking mutates report rows at the end of the scan.
+            key = (row.get('venue'), row.get('code'), row.get('symbol'))
+            wide = row.get('wide_base') or {}
+            match = row.get('status') == 'matched'
+            wide_match = mode == 'retest' and wide.get('status') == 'matched'
+            with self.lock:
+                if match or wide_match:
+                    state['live_matches'][key] = deepcopy(row)
+                else:
+                    state['live_matches'].pop(key, None)
+
         def execute():
             try:
-                report = work(progress)
+                report = work(progress, publish)
             except Exception as error:
                 with self.lock:
                     state.update(running=False, error=str(error))
