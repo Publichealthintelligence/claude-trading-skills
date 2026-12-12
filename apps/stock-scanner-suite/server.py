@@ -15,12 +15,19 @@ for sibling in ('weekly-reversal', 'weekly-breakout-retest'):
 
 import app as weekly_app
 import feeds
+from market_store import default_store
+from functools import lru_cache
 import run as retest_app
 from retest import PARAMETERS, Rules, parse_rules
 from reversal_settings import FIELDS, parse
 
 NAMES = {'reversal': 'Original Weekly Reversal', 'retest': 'Weekly Breakout Retest'}
 TEMPLATE = retest_app.TEMPLATE
+
+
+@lru_cache(maxsize=1)
+def shared_store():
+    return default_store()
 
 
 def settings(mode):
@@ -51,7 +58,7 @@ def prepare(mode, body):
         rules = parse({'hive_only': True, **values})
         return lambda progress: weekly_app.run(
             feeds.csv_values(TEMPLATE.read_text(encoding='utf-8-sig')), cutoff, rules=rules,
-            progress=progress)
+            progress=progress, market_store=shared_store())
     gap = values.get('require_gap', False)
     if not isinstance(gap, bool):
         raise ValueError('The gap setting must be on or off.')
@@ -61,7 +68,7 @@ def prepare(mode, body):
     rules = parse_rules({k: v for k, v in values.items() if k not in {*feeds.FLOORS, 'require_gap', 'include_wide_base'}}, gap)
     floors = {k: v for k, v in parse({k: v for k, v in values.items() if k in feeds.FLOORS}).items()
               if k in feeds.FLOORS}
-    return lambda progress: retest_app.scan(cutoff, rules=rules, price_floors=floors, include_wide_base=wide, progress=progress)
+    return lambda progress: retest_app.scan(cutoff, rules=rules, price_floors=floors, include_wide_base=wide, progress=progress, market_store=shared_store())
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -173,6 +180,7 @@ if __name__ == '__main__':
     cli.add_argument('--port', type=int, default=int(os.environ.get('PORT', 8767)))
     args = cli.parse_args()
     bind = '0.0.0.0' if os.environ.get('RAILWAY_ENVIRONMENT_ID') else '127.0.0.1'
+    shared_store()  # fail startup if the configured database cannot be opened
     print(f'Stock Scanner Suite listening on {bind}:{args.port}', flush=True)
     with ThreadingHTTPServer((bind, args.port), Handler) as server:
         server.serve_forever()
