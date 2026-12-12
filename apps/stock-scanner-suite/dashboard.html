@@ -82,6 +82,15 @@ function render(root,r,mode){
    if(x.source_url)add(detail,'a','Source candles').href=x.source_url;
   }
  }
+ if(mode==='retest'&&r.include_structure){
+  add(root,'h3','Structural recognition engine');
+  add(root,'p','Experimental OHLC recognition score, not a probability of profit. Legacy results remain above.');
+  add(root,'p',Object.entries(r.structure_status||{}).map(([k,v])=>k+': '+v).join(' · '));
+  add(root,'p',Object.entries(r.structure_counts||{}).map(([k,v])=>k+': '+v).join(' · '));
+  const structural=r.structure_shortlist||[];
+  if(structural.length)table(root,['Ticker','Setup','Stage','Quality / 100','Trigger','Invalidation'],structural.map(x=>[x.symbol,x.family,x.state,x.score,x.trigger,x.invalidation]));
+  else add(root,'p','No qualifying structures in the evaluated data.');
+ }
  add(root,'h3','Stock Groups to Watch');
  const groups=r.stock_groups||Object.entries(r.groups||{}).map(([group,matches])=>({group,matches}));
  if(groups.length)table(root,['Group','Matches','Pattern tested','Top ticker'],groups.map(g=>[g.group,g.matches,g.evaluated,g.best_symbol]));
@@ -113,6 +122,18 @@ function liveCard(row,mode){
   add(card,'p','Wide base · '+w.entry_state);
   fields([['Base weeks',w.base_weeks],['Close',w.latest_close],['Support',w.support],['Trigger',w.trigger],['Invalidation',w.invalidation]]);
  }
+ const structural=row.structure;
+ if(mode==='retest'&&structural?.matches?.length){
+  add(card,'p','Experimental structural recognition');
+  for(const s of structural.matches){
+   add(card,'strong',s.family+' · '+s.state);
+   fields([['Quality / 100',s.score],['Signal week',s.signal_week],['Close',s.latest_close],['Support',s.support],['Trigger',s.trigger],['Invalidation',s.invalidation],['Relative volume',s.volume_ratio],['Rejection',s.rejection]]);
+  }
+  const ctx=structural.context||{};
+  add(card,'p',['weekly','monthly','quarterly'].map(k=>k+': '+(ctx[k]?.confirmed?'bullish':ctx[k]?.reason?'insufficient history':'not confirmed')).join(' · '));
+  add(card,'small','Scores measure provisional rule agreement, not expected profitability.');
+  if(structural.source_url&&/^https:\/\//.test(structural.source_url)){const a=add(card,'a','Structural source candles');a.href=structural.source_url;a.target='_blank';a.rel='noopener noreferrer';}
+ }
  const exchange={NYSE:'NYSE',NASDAQ:'NASDAQ',NYSEAMERICAN:'AMEX',LON:'LSE',AIM:'LSE',TSX:'TSX',HKG:'HKEX',OTC:'OTC'}[row.venue];
  if(exchange&&row.code){
   const a=add(card,'a','Open chart');a.href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(exchange+':'+row.code);a.target='_blank';a.rel='noopener noreferrer';
@@ -120,7 +141,7 @@ function liveCard(row,mode){
  const source=row.source_url||w?.source_url;
  if(source&&/^https:\/\//.test(source)){const a=add(card,'a','Source data');a.href=source;a.target='_blank';a.rel='noopener noreferrer';}
  const detail=add(card,'details');add(detail,'summary','Scan evidence');
- add(detail,'pre',JSON.stringify({completed_week:row.completed_week,source:row.candle_source,weekly:row.weekly||row.weekly_ohlc,daily:row.daily,wide_base:w?.status==='matched'?w:undefined},null,2));
+ add(detail,'pre',JSON.stringify({completed_week:row.completed_week,source:row.candle_source,weekly:row.weekly||row.weekly_ohlc,daily:row.daily,wide_base:w?.status==='matched'?w:undefined,structure:structural?.matches?.length?structural:undefined},null,2));
  return card;
 }
 async function panel(mode){
