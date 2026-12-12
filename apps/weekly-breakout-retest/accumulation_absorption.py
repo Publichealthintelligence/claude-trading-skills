@@ -41,14 +41,11 @@ def evaluate_asa(daily, volumes, context=None):
         risk=100*(1-stop/latest.close)
         distance=100*(signal.high/latest.close-1)
         crossed=any(x.high>signal.high for x in later)
-        if not crossed and 0<distance<=6 and 0<risk<=12:
-            state,trigger='pending breakout',signal.high
-        elif i==len(bars)-1 and 0<=distance<=6 and risk<=12:
-            state,trigger='confirmed breakout nearby',None
-        elif crossed and 0<=latest.close/signal.high-1<=.04 and risk<=12:
-            state,trigger='confirmed breakout nearby',None
-        else:
-            state,trigger='structure watchlist',None
+        # Owner's entry is confirmation close, not a future break of its high.
+        # The high remains a separate continuation reference in evidence.
+        near_entry=abs(latest.close/signal.close-1)<=.04
+        fresh=i>=len(bars)-2 and near_entry and 0<risk<=12
+        state,trigger=('confirmed reclaim',None) if fresh else ('structure watchlist',None)
         rv=ratio(i)
         points=dict(structure=35, sweep_or_absorption=30, confirmation=25,
                     volume=min(10,5*rv) if rv is not None else 0)
@@ -58,7 +55,8 @@ def evaluate_asa(daily, volumes, context=None):
                   latest_close=latest.close,volume_ratio=rv,
                   rejection='weekly bullish close above preceding bearish open',
                   evidence=dict(evidence, timeframe='weekly',reference_asset=ASSET_ID,
-                                confirmation=candle_data(signal),confirmation_level=signal.high,
+                                confirmation=candle_data(signal),entry_confirmation_close=signal.close,
+                                optional_continuation_high=signal.high,confirmation_level=signal.high,
                                 trigger_crossed=crossed,risk_pct=risk,distance_pct=distance))
         rank=lambda x:(x['trigger'] is not None,x['signal_week'],x['score'])
         if family not in matches or rank(item)>rank(matches[family]):
@@ -69,7 +67,7 @@ def evaluate_asa(daily, volumes, context=None):
     for j in range(max(9,len(bars)-32),len(bars)-1):
         sweep=bars[j]
         green=bars[j+1]
-        if not bullish_reclaim(sweep,green):
+        if not bullish_reclaim(sweep,green) or green.open>sweep.close:
             continue
         for n in (4,6,8,12):
             if j<n+4:
@@ -122,6 +120,11 @@ def evaluate_asa(daily, volumes, context=None):
                 continue
             if green.low<=origin_stop:
                 continue
+            # Require visible lower rejection wick on the confirming green candle.
+            green_width=green.high-green.low
+            rejection_wick=(min(green.open,green.close)-green.low)/green_width
+            if rejection_wick<.20:
+                continue
             # Red open must be near the recovery peak OR the red close must
             # return to a rising EMA support proxy. No future candle is used.
             earlier=bars[:i-1]
@@ -139,6 +142,7 @@ def evaluate_asa(daily, volumes, context=None):
                 resistance=peak.high,resistance_date=peak.day,
                 sell_effort=candle_data(red),sell_effort_body_atr=(red.open-red.close)/atr,
                 sell_effort_volume_ratio=ratio(i-1),ema20_before_effort=ema,
+                confirmation_lower_wick_pct=100*rejection_wick,
                 close_above_bearish_open=green.close-red.open))
     return dict(status='matched' if matches else 'no qualifying ASA',
                 matches=list(matches.values()),origins_found=len(origins))
