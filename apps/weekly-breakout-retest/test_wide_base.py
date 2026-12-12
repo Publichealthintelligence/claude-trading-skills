@@ -10,7 +10,7 @@ def fixture():
     rows = []
     for i in range(104):
         p = floors[min(5, i*6//104)]
-        rows.append(Candle((start+timedelta(weeks=i)).isoformat(),p+2,p+6,p,p+4))
+        rows.append(Candle((start+timedelta(weeks=i)).isoformat(),p+2,p+9,p,p+4+(i%18)*.15))
     rows.append(Candle((start+timedelta(weeks=104)).isoformat(),102,109,97,108))
     return rows
 
