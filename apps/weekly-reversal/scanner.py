@@ -54,6 +54,8 @@ def daily_pattern(bars, low_index, rules=DEFAULTS):
                 gap = 'open below prior low, ranges overlap'
             return Pattern(i, bar.high, min(previous.low, bar.low), 'HIVE sequence, ' + gap,
                            bars[i - 2:i + 1])
+        if rules.get('hive_only', False):
+            continue
         if bar.low <= low * (1 + rules['rejection_proximity'] / 100) and bar.low < previous.low < bar.close and recovery >= rules['sweep_close'] / 100:
             return Pattern(i, bar.high, bar.low, 'daily sweep and reclaim', bars[i - 1:i + 1])
         if (bar.low <= low * (1 + rules['rejection_proximity'] / 100) and bar.close > bar.open and recovery >= rules['rejection_close'] / 100
