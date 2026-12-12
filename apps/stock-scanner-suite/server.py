@@ -32,6 +32,7 @@ def settings(mode):
                       step=1 if unit == 'weeks' else 'any',
                       default=round(getattr(defaults, k) * (100 if unit == '%' else 1), 6))
               for k, (label, lo, hi, unit) in PARAMETERS.items()}
+    result['include_wide_base'] = dict(label='Include wide weekly bases (weekly, monthly and quarterly bullish)', default=True)
     result['require_gap'] = dict(label='Require weekly fair value gap', default=False)
     for currency in feeds.FLOORS:
         label, default, lo, hi, step = FIELDS[currency]
@@ -54,10 +55,13 @@ def prepare(mode, body):
     gap = values.get('require_gap', False)
     if not isinstance(gap, bool):
         raise ValueError('The gap setting must be on or off.')
-    rules = parse_rules({k: v for k, v in values.items() if k not in {*feeds.FLOORS, 'require_gap'}}, gap)
+    wide = values.get('include_wide_base', True)
+    if not isinstance(wide, bool):
+        raise ValueError('Wide base setting must be on or off.')
+    rules = parse_rules({k: v for k, v in values.items() if k not in {*feeds.FLOORS, 'require_gap', 'include_wide_base'}}, gap)
     floors = {k: v for k, v in parse({k: v for k, v in values.items() if k in feeds.FLOORS}).items()
               if k in feeds.FLOORS}
-    return lambda progress: retest_app.scan(cutoff, rules=rules, price_floors=floors, progress=progress)
+    return lambda progress: retest_app.scan(cutoff, rules=rules, price_floors=floors, include_wide_base=wide, progress=progress)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -91,7 +95,19 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond({'error': 'Invalid host.'}, 403)
         if path == '/':
             return self.respond((HERE / 'dashboard.html').read_text(encoding='utf-8'), mime='text/html')
-        mode, _, action = urlsplit(self.path).path.lstrip('/').partition('/')
+        if path == '/references/GTLB-wide-base.jpg':
+            picture = HERE.with_name('weekly-breakout-retest') / 'references' / 'GTLB-wide-base.jpg'
+            if not picture.is_file():
+                return self.respond({'error': 'Reference unavailable.'}, 404)
+            data = picture.read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'image/jpeg')
+            self.send_header('Content-Length', str(len(data)))
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            self.end_headers()
+            return self.wfile.write(data)
+        mode, _, action = path.lstrip('/').partition('/')
         if mode not in NAMES:
             return self.respond({'error': 'Unknown scanner.'}, 404)
         if action == 'settings':

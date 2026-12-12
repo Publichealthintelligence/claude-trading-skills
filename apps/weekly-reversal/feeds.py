@@ -118,13 +118,13 @@ def normalize_currency(value):
     return 'GBX' if value in {'GBp', 'GBX', 'GBx'} else value.upper()
 
 
-def yahoo(venue, code, cutoff, *, volume=False):
+def yahoo(venue, code, cutoff, *, volume=False, history_days=366):
     suffix = {'LON': '.L', 'AIM': '.L', 'TSX': '.TO', 'HKG': '.HK'}.get(venue, '')
     symbol = code.replace('.', '-') + suffix
     from datetime import datetime, timezone
     last = datetime.combine(date.fromisoformat(cutoff) + timedelta(days=2), datetime.min.time(),
                             tzinfo=timezone.utc)
-    query = urlencode(dict(period1=int(last.timestamp()) - 366 * 86400,
+    query = urlencode(dict(period1=int(last.timestamp()) - history_days * 86400,
                            period2=int(last.timestamp()), interval='1d'))
     url = f'https://query1.finance.yahoo.com/v8/finance/chart/{quote(symbol, safe="")}?{query}'
     result = json.loads(request(url))['chart']['result'][0]
@@ -173,10 +173,10 @@ def stock_analysis(venue, code, *, volume=False):
     return 'Stock Analysis', normalize_currency(currency_field[1]), bars, url
 
 
-def exchange_sessions(venue, as_of):
+def exchange_sessions(venue, as_of, *, history_days=390):
     import exchange_calendars as calendars
     supplied = date.fromisoformat(as_of)
-    start = supplied - timedelta(days=390)
+    start = supplied - timedelta(days=history_days)
     end = supplied + timedelta(days=6)
     calendar = calendars.get_calendar(CALENDARS[venue], start=start.isoformat(), end=end.isoformat())
     grouped = {}
@@ -191,6 +191,12 @@ def exchange_sessions(venue, as_of):
     cutoff = max(ends)
     days = [day for part in grouped.values() for day in part if day <= cutoff]
     return cutoff, ends, days
+
+
+def next_exchange_session(venue, cutoff):
+    import exchange_calendars as calendars
+    calendar = calendars.get_calendar(CALENDARS[venue])
+    return calendar.next_session(cutoff).date().isoformat()
 
 
 def verified_bars(raw, cutoff, expected, ends):
