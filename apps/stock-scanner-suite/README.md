@@ -54,3 +54,7 @@ Reference originals and hashes remain unchanged. The replay register maps qualit
 
 ### Eligible results exports
 After a completed scan, choose all eligible results or current filters. Copy tickers produces unique comma-separated symbols. Download CSV contains Ticker, Stock Name and Setup Type, one row per exchange listing, with combined setup families and server completion time in the filename. Existing full evidence exports remain available. Review coverage warnings before using results.
+
+
+## Signal candle OHLCV evidence
+Display and export Open, High, Low, Close and total Volume of each setup's actual completed signal candle, with date, timeframe, currency, relative volume, lower wick and closing position. Use verified daily candles from the same provider as the signal, aggregate weekly/monthly/quarterly periods consistently with the detector, and report missing volume as unavailable rather than zero or a partial total. The OHLCV CSV contains one row per qualifying setup, respects export scope and preserves the original compact three-column CSV. Old saved scans lacking these fields remain restorable and show unavailable evidence until rescanned. No change to trading thresholds, universe or provider request count.
