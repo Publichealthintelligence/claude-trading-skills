@@ -33,7 +33,7 @@ from supply_patterns import evaluate_supply
 TEMPLATE = SHARED / 'stock_groups_template.csv'
 
 
-def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, include_wide_base=True, include_structure=True, include_demand=True, market_store=None, progress=lambda done, total: None, on_result=lambda row: None):
+def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, include_wide_base=True, include_structure=True, include_demand=False, unified_mode=False, market_store=None, progress=lambda done, total: None, on_result=lambda row: None):
     price_floors = feeds.FLOORS if price_floors is None else price_floors
     values = feeds.csv_values(TEMPLATE.read_text(encoding='utf-8-sig'))
     universe = feeds.universe(values)
@@ -154,7 +154,7 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
                     if supply_evidence is None or (supply_evidence['status']!='matched' and supply['status']=='matched'):
                         supply_evidence = supply
                     result['supply'] = supply_evidence
-            if result['status'] == 'volume unverified' and provider == 'Yahoo Finance':
+            if not unified_mode and result['status'] == 'volume unverified' and provider == 'Yahoo Finance':
                 attempts.append('Yahoo Finance: usable OHLC but incomplete confirmation volume')
                 provisional = dict(row, **result, attempts=attempts, candle_source=source,
                                    source_url=url, currency=currency, latest_close=bars[-1].close, last_candle=bars[-1].day,
