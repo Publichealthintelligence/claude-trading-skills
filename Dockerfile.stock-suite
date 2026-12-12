@@ -6,5 +6,5 @@ RUN pip install --no-cache-dir -r requirements.txt && useradd --create-home scan
 COPY apps/weekly-reversal apps/weekly-reversal
 COPY apps/weekly-breakout-retest apps/weekly-breakout-retest
 COPY apps/stock-scanner-suite apps/stock-scanner-suite
-USER scanner
-CMD ["python", "apps/stock-scanner-suite/server.py"]
+USER root
+CMD ["python", "apps/stock-scanner-suite/start.py"]
