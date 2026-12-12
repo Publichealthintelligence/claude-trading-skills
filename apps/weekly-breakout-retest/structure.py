@@ -82,6 +82,10 @@ def evaluate_structure(daily, volume, next_session):
     context=dict(weekly=period_context(w,13,4),
                  monthly=period_context(completed_periods(daily,1,next_session),6,2),
                  quarterly=period_context(completed_periods(daily,3,next_session),3,2))
+    if not next_session:
+        for name in ('monthly','quarterly'):
+            context[name]['confirmed']=False
+            context[name]['reason']='period completion unavailable'
     pos,wick,body=geometry(b)
     if body<=-.5 and pos<=.35:
         return dict(status='bearish latest week', matches=[], context=context)
@@ -206,4 +210,4 @@ def evaluate_structure(daily, volume, next_session):
                     dict(shape='horizontal',base_weeks=n,segment_supports=floors,resistance=ceiling),confirm,23)
     ranked=sorted(matches.values(),key=lambda x:(x['trigger'] is not None,x['score']),reverse=True)
     return dict(status='matched' if ranked else 'no qualifying structure',matches=ranked,context=context,
-                score_version='provisional-v1', volume_ratio=ratio)
+                score_version='provisional-v1', volume_ratio=ratio, verified_weeks=len(w))
