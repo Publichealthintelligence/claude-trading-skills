@@ -18,8 +18,15 @@ from pathlib import Path
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.with_name('weekly-reversal')))
 import feeds
-from scanner import Candle
-from structure import evaluate_structure, FAMILIES
+from scanner import Candle, aggregate
+from structure import evaluate_structure, FAMILIES as STRUCTURAL_FAMILIES, period_context, relative_volume
+from wide_base import completed_periods, evaluate_wide_base
+from retest import evaluate
+from demand_reversal import evaluate_demand, FAMILY
+from supply_patterns import evaluate_supply, SPRING, CONTRACTION
+from unified import setups_for
+
+FAMILIES = (*STRUCTURAL_FAMILIES, FAMILY, SPRING, CONTRACTION)
 
 
 def outcomes(setup, future, entry_sessions=5, holding_sessions=10, cost_pct=.20):
@@ -99,7 +106,23 @@ def replay_case(case,raw):
                 volume[day]=n
         except (TypeError,ValueError):
             pass
-    result=evaluate_structure(bars,volume,feeds.next_exchange_session(venue,cutoff))
+    next_session=feeds.next_exchange_session(venue,cutoff)
+    weekly=aggregate(bars)
+    context=dict(weekly=period_context(weekly,13,4),
+                 monthly=period_context(completed_periods(bars,1,next_session),6,2),
+                 quarterly=period_context(completed_periods(bars,3,next_session),3,2))
+    structural=evaluate_structure(bars,volume,next_session)
+    demand=evaluate_demand(bars,context,relative_volume(bars,volume,weekly))
+    supply=evaluate_supply(bars,volume,context)
+    wide=evaluate_wide_base(bars,volume,next_session)
+    legacy=evaluate([b for b in bars if b.day >= (date.fromisoformat(cutoff)-timedelta(days=364)).isoformat()],volume)
+    row=dict(legacy,completed_week=cutoff,latest_close=bars[-1].close,
+             structure=structural,demand=dict(demand,context=context),
+             supply=dict(supply,context=context),wide_base=wide)
+    setups=setups_for(row)
+    result=dict(status='matched' if setups else 'no qualifying setup',
+                matches=setups,context=context,detectors=dict(structure=structural,
+                demand=demand,supply=supply,wide_base=wide,legacy=legacy))
     detected={x['family'] for x in result['matches']}
     expected=set(case.get('expected_families',[]))
     forbidden=set(case.get('forbidden_families',[]))
