@@ -28,6 +28,7 @@ from structure import evaluate_structure, relative_volume, period_context
 from wide_base import completed_periods
 from scanner import aggregate
 from demand_reversal import evaluate_demand
+from supply_patterns import evaluate_supply
 
 TEMPLATE = SHARED / 'stock_groups_template.csv'
 
@@ -74,6 +75,7 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
         wide_evidence = None
         structure_evidence = None
         demand_evidence = None
+        supply_evidence = None
         history_days = 1461 if (include_wide_base or include_structure or include_demand) and long_sessions else 366
         providers = (
             [('Yahoo Finance', lambda: feeds.yahoo(venue, ticker, cutoff, volume=True, history_days=history_days)),
@@ -147,6 +149,11 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
                     if demand_evidence is None or (demand_evidence['status'] != 'matched' and demand['status']=='matched'):
                         demand_evidence = demand
                     result['demand'] = demand_evidence
+                    supply = evaluate_supply(data,volumes,context)
+                    supply.update(context=context,candle_source=source,source_url=url)
+                    if supply_evidence is None or (supply_evidence['status']!='matched' and supply['status']=='matched'):
+                        supply_evidence = supply
+                    result['supply'] = supply_evidence
             if result['status'] == 'volume unverified' and provider == 'Yahoo Finance':
                 attempts.append('Yahoo Finance: usable OHLC but incomplete confirmation volume')
                 provisional = dict(row, **result, attempts=attempts, candle_source=source,
@@ -160,9 +167,17 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
             return provisional
         return dict(row, status=statuses[-1] if statuses else 'missing data', attempts=attempts)
 
+    def safe_lookup(row):
+        try:
+            return lookup(row)
+        except Exception:
+            import logging
+            logging.exception('Listing evaluation failed: %s:%s', row.get('venue'), row.get('code'))
+            return dict(row, status='evaluation error', reason='Unexpected listing evaluation failure')
+
     rows = [None] * len(universe)
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        pending = {pool.submit(lookup, listing): i for i, listing in enumerate(universe)}
+        pending = {pool.submit(safe_lookup, listing): i for i, listing in enumerate(universe)}
         for done, future in enumerate(as_completed(pending), 1):
             row = future.result()
             rows[pending[future]] = row
@@ -174,7 +189,7 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
         if retry:
             market_store.wait_for_recovery()
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            pending = {pool.submit(lookup, universe[i]): i for i in retry}
+            pending = {pool.submit(safe_lookup, universe[i]): i for i in retry}
             for future in as_completed(pending):
                 i = pending[future]
                 row = future.result()
@@ -195,7 +210,7 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
         row['rank'] = rank
     structure_rows = [dict(symbol=r['symbol'], venue=r['venue'], currency=r['currency'],
                            company=r['company'], **setup)
-                      for r in rows for setup in (r.get('structure',{}).get('matches',[])+r.get('demand',{}).get('matches',[]))]
+                      for r in rows for setup in (r.get('structure',{}).get('matches',[])+r.get('demand',{}).get('matches',[])+r.get('supply',{}).get('matches',[]))]
     structure_rows.sort(key=lambda s:(s['trigger'] is not None,s['score'],s['symbol'],s['family']),reverse=True)
     structure_counts = Counter(s['family'] for s in structure_rows)
     structure_status = Counter(r.get('structure',{}).get('status','not evaluated') for r in rows)
