@@ -17,12 +17,14 @@ class SuiteTests(unittest.TestCase):
         self.assertEqual(first['support_weeks']['default'], 16)
         self.assertEqual(first['cost_pct']['default'], .20)
         self.assertEqual(second['volume_multiple']['default'], 1.04)
-        self.assertEqual({k: value['default'] for k, value in first.items()}, server.parse({}))
+        self.assertEqual({k: value['default'] for k, value in first.items()}, server.parse({'hive_only': True}))
         with patch.object(server.weekly_app, 'run') as scan:
             server.prepare('reversal', {'settings': {'candidate_weeks': 2}})(print)
             self.assertEqual(scan.call_args.kwargs['rules']['candidate_weeks'], 2)
+        self.assertTrue(second['include_wide_base']['default'])
         with patch.object(server.retest_app, 'scan') as scan:
-            server.prepare('retest', {'settings': {'volume_multiple': 1.0, 'USD': 8}})(print)
+            server.prepare('retest', {'settings': {'volume_multiple': 1.0, 'USD': 8, 'include_wide_base': False}})(print)
+            self.assertFalse(scan.call_args.kwargs['include_wide_base'])
             self.assertEqual(scan.call_args.kwargs['rules'].volume_multiple, 1.0)
             self.assertEqual(scan.call_args.kwargs['price_floors']['USD'], 8)
         with self.assertRaises(ValueError):
@@ -45,6 +47,9 @@ class SuiteTests(unittest.TestCase):
                     html = page.read()
                     self.assertIn(b'Original Weekly Reversal', html)
                     self.assertIn(b'Restore defaults', html)
+                with urlopen(base + '/references/GTLB-wide-base.jpg') as picture:
+                    self.assertEqual(picture.headers.get_content_type(), 'image/jpeg')
+                    self.assertTrue(picture.read().startswith(bytes([255,216])))
                 bad = Request(base + '/reversal/scan', b'{}',
                               {'Content-Type': 'application/json', 'Origin': 'https://elsewhere.example'})
                 with self.assertRaises(HTTPError) as error:
