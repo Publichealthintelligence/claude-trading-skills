@@ -43,6 +43,15 @@ function table(parent, headers, rows){
 }
 function render(root,r,mode){
  root.replaceChildren();
+ const cov=r.data_coverage;
+ if(cov){
+  add(root,'h3','Market data verification');
+  add(root,'p',cov.verified+' verified of '+cov.eligible+' eligible listings ('+cov.coverage_pct+'%). '+cov.excluded+' excluded instruments.');
+  add(root,'p',cov.incomplete?'Partial coverage: '+cov.unverified+' eligible listings remain unverified. Do not interpret these as failed trading setups.':'All eligible listings have verified closing candles.');
+  if(Object.keys(cov.failures).length)table(root,['Data issue','Listings'],Object.entries(cov.failures));
+  if(Object.keys(cov.data_access).length)table(root,['Data retrieval','Listings'],Object.entries(cov.data_access));
+  if(cov.wide_evaluated!==null&&cov.wide_evaluated!==undefined)add(root,'p','Wide base history evaluated: '+cov.wide_evaluated+' listings.');
+ }
  add(root,'h3','Shortlist');
  add(root,'p',r.input_listings+' listings · '+Object.entries(r.counts).map(([k,v])=>k+': '+v).join(' · '));
  if(!r.shortlist.length)add(root,'p','No qualifying setups.');
@@ -109,9 +118,9 @@ async function panel(mode){
    const r=await fetch(prefix+'status');if(!r.ok)throw Error('Could not read scan status.');
    const s=await r.json();
    start.disabled=s.running;
-   if(s.running){status.textContent='Scanned '+(s.done||0)+' of '+(s.total||'…');poll=setTimeout(refresh,1500);}
+   if(s.running){status.textContent=s.done===s.total?'Recovering unverified listings and preparing report…':'Processed '+(s.done||0)+' of '+(s.total||'…');poll=setTimeout(refresh,1500);}
    else if(s.error)status.textContent=s.error;
-   else if(s.report){status.textContent='Scan complete · '+s.report.as_of;render(output,s.report,mode);}
+   else if(s.report){status.textContent=(s.report.data_coverage?.incomplete?'Scan finished with incomplete market data':'Scan complete')+' · '+s.report.as_of;render(output,s.report,mode);}
   }catch(e){status.textContent=e.message;start.disabled=false;}
  }
  try{
