@@ -20,7 +20,7 @@ from market_store import default_store
 from functools import lru_cache
 import run as retest_app
 from unified import live_listing, final_report
-from reference_assets import import_reference
+from reference_assets import import_reference, import_schematics, SCHEMATICS
 
 NAMES = {'retest': 'Stock Setup Scanner'}
 TEMPLATE = retest_app.TEMPLATE
@@ -106,6 +106,16 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond({'error': 'Invalid host.'}, 403)
         if path == '/':
             return self.respond((HERE / 'dashboard.html').read_text(encoding='utf-8'), mime='text/html')
+        if path in {'/references/'+name for name in SCHEMATICS}:
+            filename=path.rsplit('/',1)[-1]
+            data=(HERE/'references'/filename).read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type','image/svg+xml')
+            self.send_header('Content-Length',str(len(data)))
+            self.send_header('X-Content-Type-Options','nosniff')
+            self.send_header('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'")
+            self.end_headers()
+            return self.wfile.write(data)
         if path == '/references/GTLB-wide-base.jpg':
             picture = HERE.with_name('weekly-breakout-retest') / 'references' / 'GTLB-wide-base.jpg'
             if not picture.is_file():
@@ -254,6 +264,7 @@ if __name__ == '__main__':
     bind = '0.0.0.0' if os.environ.get('RAILWAY_ENVIRONMENT_ID') else '127.0.0.1'
     shared_store()  # fail startup if the configured database cannot be opened
     import_reference(shared_store())
+    import_schematics(shared_store())
     Handler.restore()
     print(f'Stock Scanner Suite listening on {bind}:{args.port}', flush=True)
     with ThreadingHTTPServer((bind, args.port), Handler) as server:
