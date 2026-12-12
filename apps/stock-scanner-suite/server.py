@@ -1,4 +1,4 @@
-"""Serve both stock scanners through one cross-platform dashboard."""
+"""Serve one unified stock scanner through a cross-platform dashboard."""
 import argparse
 import json
 import os
@@ -45,7 +45,7 @@ def prepare(mode, body):
         raise ValueError('The scan date cannot be in the future.')
     def work(progress, publish=lambda row: None):
         return final_report(retest_app.scan(cutoff, include_wide_base=True,
-            include_structure=True, include_demand=True, progress=progress,
+            include_structure=True, include_demand=True, unified_mode=True, progress=progress,
             market_store=shared_store(), on_result=publish))
     return work
 
@@ -172,7 +172,9 @@ class Handler(BaseHTTPRequestHandler):
                 report = work(progress, publish)
             except Exception as error:
                 with self.lock:
-                    state.update(running=False, error=str(error))
+                    state.update(running=False, error='The scan could not finish. Partial results remain available.')
+                import logging
+                logging.exception('Unified scan failed')
             else:
                 with self.lock:
                     state.update(running=False, report=report)
