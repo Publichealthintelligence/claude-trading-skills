@@ -41,6 +41,7 @@ def settings(mode):
                       step=1 if unit == 'weeks' else 'any',
                       default=round(getattr(defaults, k) * (100 if unit == '%' else 1), 6))
               for k, (label, lo, hi, unit) in PARAMETERS.items()}
+    result['include_structure'] = dict(label='Include experimental structural recognition engine', default=True)
     result['include_wide_base'] = dict(label='Include wide weekly bases (weekly, monthly and quarterly bullish)', default=True)
     result['require_gap'] = dict(label='Require weekly fair value gap', default=False)
     for currency in feeds.FLOORS:
@@ -67,10 +68,13 @@ def prepare(mode, body):
     wide = values.get('include_wide_base', True)
     if not isinstance(wide, bool):
         raise ValueError('Wide base setting must be on or off.')
-    rules = parse_rules({k: v for k, v in values.items() if k not in {*feeds.FLOORS, 'require_gap', 'include_wide_base'}}, gap)
+    structure = values.get('include_structure', True)
+    if not isinstance(structure, bool):
+        raise ValueError('The structural engine setting must be on or off.')
+    rules = parse_rules({k: v for k, v in values.items() if k not in {*feeds.FLOORS, 'require_gap', 'include_wide_base', 'include_structure'}}, gap)
     floors = {k: v for k, v in parse({k: v for k, v in values.items() if k in feeds.FLOORS}).items()
               if k in feeds.FLOORS}
-    return lambda progress, publish=lambda row: None: retest_app.scan(cutoff, rules=rules, price_floors=floors, include_wide_base=wide, progress=progress, market_store=shared_store(), on_result=publish)
+    return lambda progress, publish=lambda row: None: retest_app.scan(cutoff, rules=rules, price_floors=floors, include_wide_base=wide, include_structure=structure, progress=progress, market_store=shared_store(), on_result=publish)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -172,8 +176,9 @@ class Handler(BaseHTTPRequestHandler):
             wide = row.get('wide_base') or {}
             match = row.get('status') == 'matched'
             wide_match = mode == 'retest' and wide.get('status') == 'matched'
+            structure_match = mode == 'retest' and bool(row.get('structure', {}).get('matches'))
             with self.lock:
-                if match or wide_match:
+                if match or wide_match or structure_match:
                     state['live_matches'][key] = deepcopy(row)
                 else:
                     state['live_matches'].pop(key, None)
