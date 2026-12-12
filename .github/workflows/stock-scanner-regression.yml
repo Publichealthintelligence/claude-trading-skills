@@ -1,0 +1,21 @@
+name: Stock scanner regression
+on:
+  pull_request:
+    branches: [stock-scanner-suite]
+  push:
+    branches: [stock-scanner-suite]
+permissions:
+  contents: read
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r apps/weekly-reversal/requirements.txt
+      - run: python -m unittest discover -s apps/weekly-reversal -p 'test*.py' -v
+      - run: python -m unittest discover -s apps/weekly-breakout-retest -p 'test*.py' -v
+      - run: python -m unittest discover -s apps/stock-scanner-suite -p 'test*.py' -v
