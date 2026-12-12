@@ -38,10 +38,67 @@ class SuiteTests(unittest.TestCase):
             self.assertIs(reversal.call_args.kwargs['market_store'], sentinel)
             self.assertIs(retest.call_args.kwargs['market_store'], sentinel)
 
+    def test_matches_available_before_scan_finishes_and_reset(self):
+        server.Handler.states = {mode: {'running': False} for mode in server.NAMES}
+        release = threading.Event()
+        published = threading.Event()
+        def prepare(mode, body):
+            def work(progress, publish):
+                first = dict(symbol='ABC', venue='NYSE', code='ABC', status='matched')
+                publish(first)
+                publish(first)  # retry must not duplicate
+                publish(dict(symbol='BAD', venue='NYSE', code='BAD', status='failed screen'))
+                publish(dict(symbol='WIDE', venue='NYSE', code='WIDE', status='failed screen',
+                             wide_base={'status':'matched','entry_state':'structure watchlist'}))
+                progress(3, 100)
+                published.set()
+                if not release.wait(5):
+                    raise RuntimeError('Test synchronization timeout')
+                return {'counts': {'matched':1}, 'rows':[first], 'as_of':'2026-12-06'}
+            return work
+        with ThreadingHTTPServer(('127.0.0.1',0),server.Handler) as http, patch.object(server,'prepare',prepare):
+            thread=threading.Thread(target=http.serve_forever,daemon=True)
+            thread.start()
+            base=f'http://127.0.0.1:{http.server_port}'
+            def start(mode):
+                with urlopen(Request(base+'/'+mode+'/scan',b'{}',{'Content-Type':'application/json'})) as response:
+                    self.assertEqual(response.status,202)
+            def state(mode):
+                with urlopen(base+'/'+mode+'/status') as response:
+                    return json.load(response)
+            try:
+                start('retest')
+                self.assertTrue(published.wait(3))
+                live=state('retest')
+                self.assertTrue(live['running'])
+                self.assertNotIn('report',live)
+                self.assertEqual([x['symbol'] for x in live['live_matches']],['ABC','WIDE'])
+                self.assertFalse(state('reversal')['running'])
+                release.set()
+                for _ in range(60):
+                    if not state('retest')['running']:
+                        break
+                    time.sleep(.05)
+                final=state('retest')
+                self.assertFalse(final['running'])
+                self.assertEqual(len(final['live_matches']),2)
+                self.assertIn('report',final)
+                start('reversal')
+                for _ in range(60):
+                    if not state('reversal')['running']:
+                        break
+                    time.sleep(.05)
+                self.assertEqual([x['symbol'] for x in state('reversal')['live_matches']],['ABC'])
+                self.assertNotEqual(state('reversal')['scan_id'],final['scan_id'])
+            finally:
+                release.set()
+                http.shutdown()
+                thread.join(timeout=5)
+
     def test_independent_http_runs_and_exports(self):
         server.Handler.states = {mode: {'running': False} for mode in server.NAMES}
         def prepare(mode, body):
-            def run(progress):
+            def run(progress, publish):
                 progress(1, 1)
                 return {'counts': {'matched': 1}, 'rows': [{'symbol': mode}], 'as_of': body['as_of']}
             return run
