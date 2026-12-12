@@ -138,6 +138,8 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
     if market_store is not None:
         retry = [i for i, r in enumerate(rows) if r['status'] in
                  {'rate limited', 'missing data', 'stale data', 'insufficient data'}]
+        if retry:
+            market_store.wait_for_recovery()
         with ThreadPoolExecutor(max_workers=workers) as pool:
             for i, row in zip(retry, pool.map(lookup, [universe[i] for i in retry])):
                 row['attempts'] = rows[i].get('attempts', []) + ['Recovery pass'] + row.get('attempts', [])
