@@ -21,3 +21,7 @@ Owner directive, 12 December 2026: independently improve the stock screening exp
 Compact eligible exports must preserve exchange listing identity, selected scope and ordering, consolidate setup families, and use server completion time. Retain complete evidence exports.
 
 AMR is an independent macro accumulation, breakdown, W recovery, bullish displacement and rejection family. Use causal completed candles and 26–156 week candidate bases where verified history permits. APPN annotated reference is qualitative until exact historical signal dates are verified. Preserve fixed triggers and reject crossed or invalidated entries.
+
+
+## Signal candle OHLCV evidence
+Display and export Open, High, Low, Close and total Volume of each setup's actual completed signal candle, with date, timeframe, currency, relative volume, lower wick and closing position. Use verified daily candles from the same provider as the signal, aggregate weekly/monthly/quarterly periods consistently with the detector, and report missing volume as unavailable rather than zero or a partial total. The OHLCV CSV contains one row per qualifying setup, respects export scope and preserves the original compact three-column CSV. Old saved scans lacking these fields remain restorable and show unavailable evidence until rescanned. No change to trading thresholds, universe or provider request count.
