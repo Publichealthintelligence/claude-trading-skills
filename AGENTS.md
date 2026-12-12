@@ -4,7 +4,7 @@ Owner directive, 12 December 2026: independently improve the stock screening exp
 
 ## Data integrity and universe
 - Evaluate every eligible listing once per scan using the shared verified OHLCV store and exchange-specific completed sessions. Do not turn missing data into a negative signal; report gaps, rate limits, retries and coverage. Never fabricate candles, volume, results or deployment status.
-- Preserve existing stock groups and listing identity (exchange plus code). Audit major US and international listings, explicitly include NVIDIA, Meta, Microsoft, Apple, Amazon, Tesla and both Alphabet classes. The 12 December 2026 top 35 SPY holdings audit used https://www.slickcharts.com/sp500 and identified missing GOOG, BRK.B and INTC; append verified omissions, never replace the original universe. Do not claim full index membership or global coverage based on this limited audit.
+- Preserve existing stock groups and listing identity (exchange plus code). Audit major US and international listings, explicitly include NVIDIA, Meta, Microsoft, Apple, Amazon, Tesla and both Alphabet classes. The 12 December 2026 top 100 SPY holdings audit used https://www.slickcharts.com/sp500 and identified missing GOOG, BRK.B, INTC, LIN and TMUS; append verified omissions, never replace the original universe. Do not claim full index membership or global coverage based on this limited audit.
 - Keep cache, credentials and private market data out of GitHub. Avoid unnecessary paid Railway services. Existing approved chart originals remain binary assets with exact locators and hashes.
 
 ## Recognition
