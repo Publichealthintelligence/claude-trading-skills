@@ -123,6 +123,13 @@ class MarketStore:
                     pass
         return [[*bar, volumes.get(bar.day)] for bar in bars]
 
+    def wait_for_recovery(self):
+        # One bounded cooldown wait shared by the recovery pass, not per ticker.
+        delays = [max(0, gate.blocked_until-gate.clock()) for gate in self.gates.values()]
+        delay = max((d for d in delays if d <= 30), default=0)
+        if delay:
+            time.sleep(delay)
+
     def get(self, provider, venue, code, cutoff, *, volume=False, history_days=366):
         key = (venue, code, provider)
         gate = self.gates[provider]
