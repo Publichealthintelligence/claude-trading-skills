@@ -50,6 +50,7 @@ function render(root,r,mode){
   add(root,'p',cov.incomplete?'Partial coverage: '+cov.unverified+' eligible listings remain unverified. Do not interpret these as failed trading setups.':'All eligible listings have verified closing candles.');
   if(Object.keys(cov.failures).length)table(root,['Data issue','Listings'],Object.entries(cov.failures));
   if(Object.keys(cov.data_access).length)table(root,['Data retrieval','Listings'],Object.entries(cov.data_access));
+  if(cov.volume_unverified)add(root,'p',cov.volume_unverified+' listings have unverified confirmation volume.');
   if(cov.wide_evaluated!==null&&cov.wide_evaluated!==undefined)add(root,'p','Wide base history evaluated: '+cov.wide_evaluated+' listings.');
  }
  add(root,'h3','Shortlist');
