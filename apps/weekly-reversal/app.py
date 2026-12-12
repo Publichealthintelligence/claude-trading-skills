@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 
 import feeds
 import scanner
+from market_store import coverage
 from reversal_settings import DEFAULTS
 
 FILE = Path(__file__).with_name('dashboard.html')
@@ -67,7 +68,7 @@ def group_focus(results, matches):
     return sorted(active, key=lambda g: (-g['matches'], -g['match_pct'], g['group'].casefold()))
 
 
-def run(values, as_of, saved=None, progress=lambda done, total: None, *, rules=DEFAULTS):
+def run(values, as_of, saved=None, progress=lambda done, total: None, *, rules=DEFAULTS, market_store=None):
     listings = feeds.universe(values)
     if not listings:
         raise ValueError('The sheet has no ticker rows.')
@@ -83,7 +84,10 @@ def run(values, as_of, saved=None, progress=lambda done, total: None, *, rules=D
         if not venue or not code:
             return dict(result, status='unresolved listing',
                         reason='A supported exchange and ticker are required.'), [], []
-        cutoff, ends, sessions = feeds.exchange_sessions(venue, as_of)
+        try:
+            cutoff, ends, sessions = feeds.exchange_sessions(venue, as_of)
+        except (KeyError, ValueError) as error:
+            return dict(result, status='unresolved calendar', reason=str(error)), [], []
         result['completed_week'] = cutoff
         attempts = []
         if saved is not None:
@@ -93,16 +97,19 @@ def run(values, as_of, saved=None, progress=lambda done, total: None, *, rules=D
                     raise feeds.FeedError('missing data', 'No saved candles for this sheet listing.')
                 return 'Saved OHLC', *entry, None
             providers = [('Saved OHLC', saved_feed)]
+        elif market_store is not None:
+            providers = [(provider, lambda p=provider: market_store.get(p, venue, code, cutoff))
+                         for provider in ('Yahoo Finance', 'Stock Analysis')]
         else:
             providers = [('Yahoo Finance', lambda: feeds.yahoo(venue, code, cutoff)),
                          ('Stock Analysis', lambda: feeds.stock_analysis(venue, code))]
         failures = []
         for provider, get in providers:
-            if provider == 'Yahoo Finance' and yahoo_limited.is_set():
+            if market_store is None and provider == 'Yahoo Finance' and yahoo_limited.is_set():
                 attempts.append('Yahoo Finance skipped after HTTP 429 in this run.')
                 continue
             try:
-                source, currency, raw, url = get()
+                source, currency, raw, url, *access = get()
                 bars = feeds.verified_bars(raw, cutoff, sessions, ends)
                 if currency not in feeds.FLOORS:
                     raise feeds.FeedError('unresolved currency', f'Unsupported currency {currency!r}')
@@ -123,9 +130,10 @@ def run(values, as_of, saved=None, progress=lambda done, total: None, *, rules=D
             report = dict(result, **setup, candle_source=source, source_url=url,
                           last_candle=bars[-1].day, latest_close=bars[-1].close,
                           currency=currency, price_floor=floor, attempts=attempts,
+                          data_access=access[0] if access else 'direct feed',
                           historical=scanner.summary(h, rules))
             return report, h, c
-        priority = ('stale data', 'insufficient data', 'unresolved currency', 'unresolved listing')
+        priority = ('stale data', 'insufficient data', 'unresolved currency', 'unresolved listing', 'rate limited')
         status = next((status for status in priority if status in failures), 'missing data')
         return dict(result, status=status, attempts=attempts), [], []
 
@@ -135,12 +143,22 @@ def run(values, as_of, saved=None, progress=lambda done, total: None, *, rules=D
             alerts.extend(historical)
             controls.extend(comparison)
             progress(len(results), len(listings))
+    # One bounded recovery pass for unavailable feeds. Keep a single final row per listing.
+    if market_store is not None:
+        retry = [i for i, r in enumerate(results) if r['status'] in
+                 {'rate limited', 'missing data', 'stale data', 'insufficient data'}]
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            for i, (row, h, c) in zip(retry, pool.map(evaluate, [listings[i] for i in retry])):
+                row['attempts'] = results[i].get('attempts', []) + ['Recovery pass'] + row.get('attempts', [])
+                results[i] = row
+                alerts.extend(h)
+                controls.extend(c)
     matches = sorted((r for r in results if r['status'] == 'matched'),
                      key=lambda r: (r['score'], r['symbol'], r['venue']))
     for rank, setup in enumerate(matches, 1):
         setup['rank'] = rank
     counts = dict(Counter(row['status'] for row in results))
-    return dict(input_listings=len(listings), counts=counts,
+    return dict(input_listings=len(listings), counts=counts, data_coverage=coverage(results),
                 evaluated=sum(counts.get(k, 0) for k in SIGNAL_STATUSES | {'below price floor'}),
                 pattern_evaluated=sum(counts.get(k, 0) for k in SIGNAL_STATUSES),
                 shortlist=matches[:10], rows=results, stock_groups=group_focus(results, matches),
