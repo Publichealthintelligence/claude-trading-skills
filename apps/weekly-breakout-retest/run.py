@@ -43,8 +43,13 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
         cutoff, ends, sessions = feeds.exchange_sessions(venue, as_of)
         if not include_wide_base:
             return cutoff, ends, sessions, [], set(), None
-        _, long_ends, long_sessions = feeds.exchange_sessions(venue, as_of, history_days=1500)
-        return cutoff, ends, sessions, long_sessions, long_ends, feeds.next_exchange_session(venue, cutoff)
+        try:
+            _, long_ends, long_sessions = feeds.exchange_sessions(venue, as_of, history_days=1500)
+            next_session = feeds.next_exchange_session(venue, cutoff)
+        except (KeyError, ValueError):
+            # An unavailable extended calendar must not disable the legacy scan.
+            return cutoff, ends, sessions, [], set(), None
+        return cutoff, ends, sessions, long_sessions, long_ends, next_session
 
     def lookup(row):
         if (row['instrument'].casefold() not in {'stock', 'adr'}
@@ -63,7 +68,7 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
         provisional = None
         wide_evidence = None
         for provider, load in (
-                ('Yahoo Finance', lambda: feeds.yahoo(venue, ticker, cutoff, volume=True, history_days=1461 if include_wide_base else 366)),
+                ('Yahoo Finance', lambda: feeds.yahoo(venue, ticker, cutoff, volume=True, history_days=1461 if include_wide_base and long_sessions else 366)),
                 ('Stock Analysis', lambda: feeds.stock_analysis(venue, ticker, volume=True))):
             if provider == 'Yahoo Finance' and limited.is_set():
                 attempts.append('Yahoo Finance skipped after rate limit')
@@ -94,6 +99,8 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
                       else {'status': 'below price floor'})
             if include_wide_base and bars[-1].close >= floor:
                 try:
+                    if not long_sessions or not next_session:
+                        raise feeds.FeedError('unresolved extended calendar', 'Wide base period completion unavailable')
                     long_bars = feeds.verified_bars([item[:5] for item in records], cutoff, long_sessions, long_ends)
                     wide = evaluate_wide_base(long_bars, volumes, next_session)
                 except feeds.FeedError as error:
@@ -109,7 +116,7 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
                                    source_url=url, currency=currency, latest_close=bars[-1].close, last_candle=bars[-1].day)
                 continue
             return dict(row, **result, attempts=attempts, candle_source=source, source_url=url,
-                        currency=currency, latest_close=bars[-1].close)
+                        currency=currency, latest_close=bars[-1].close, last_candle=bars[-1].day)
         if provisional is not None:
             return provisional
         return dict(row, status=statuses[-1] if statuses else 'missing data', attempts=attempts)
