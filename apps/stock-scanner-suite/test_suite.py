@@ -6,171 +6,126 @@ import tempfile
 from pathlib import Path
 from http.server import ThreadingHTTPServer
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from urllib.request import Request,urlopen
 from unittest.mock import patch
-
 import server
 
 
+def example(symbol='ABC',family='weekly demand reversal'):
+    return dict(symbol=symbol,venue='NYSE',code=symbol,company=symbol,
+        currency='USD',latest_close=10,completed_week='2026-12-04',
+        demand=dict(status='matched',matches=[dict(family=family,state='pending breakout',
+            score=75,support=9.5,trigger=10.1,invalidation=9.5,latest_close=10)]),
+        status='failed screen')
+
+
 class SuiteTests(unittest.TestCase):
-    def test_approved_defaults_and_overrides(self):
-        first = server.settings('reversal')
-        second = server.settings('retest')
-        self.assertEqual(first['support_weeks']['default'], 16)
-        self.assertEqual(first['cost_pct']['default'], .20)
-        self.assertEqual(second['volume_multiple']['default'], 1.04)
-        self.assertEqual({k: value['default'] for k, value in first.items()}, server.parse({'hive_only': True}))
-        with patch.object(server.weekly_app, 'run') as scan:
-            server.prepare('reversal', {'settings': {'candidate_weeks': 2}})(print)
-            self.assertEqual(scan.call_args.kwargs['rules']['candidate_weeks'], 2)
-        self.assertTrue(second['include_wide_base']['default'])
-        with patch.object(server.retest_app, 'scan') as scan:
-            server.prepare('retest', {'settings': {'volume_multiple': 1.0, 'USD': 8, 'include_wide_base': False}})(print)
-            self.assertFalse(scan.call_args.kwargs['include_wide_base'])
-            self.assertEqual(scan.call_args.kwargs['rules'].volume_multiple, 1.0)
-            self.assertEqual(scan.call_args.kwargs['price_floors']['USD'], 8)
+    def test_single_scan_wiring(self):
+        self.assertEqual(list(server.NAMES),['retest'])
+        self.assertEqual(server.settings('retest'),{})
+        sentinel=object()
+        publish=lambda row:None
+        with patch.object(server,'shared_store',return_value=sentinel), patch.object(server.retest_app,'scan',return_value={'rows':[]}) as scan:
+            server.prepare('retest',{'as_of':'2026-12-06'})(print,publish)
+            self.assertEqual(scan.call_count,1)
+            for option in ('include_wide_base','include_structure','include_demand','unified_mode'):
+                self.assertTrue(scan.call_args.kwargs[option])
+            self.assertIs(scan.call_args.kwargs['market_store'],sentinel)
+            self.assertIs(scan.call_args.kwargs['on_result'],publish)
         with self.assertRaises(ValueError):
-            server.prepare('reversal', {'settings': {'candidate_weeks': 0}})
+            server.prepare('retest',{'settings':{'hive_only':True}})
 
-    def test_both_scanners_receive_same_store(self):
-        sentinel = object()
-        publisher = lambda row: None
-        with patch.object(server, 'shared_store', return_value=sentinel), patch.object(server.weekly_app,'run') as reversal, patch.object(server.retest_app,'scan') as retest:
-            server.prepare('reversal', {})(print, publisher)
-            server.prepare('retest', {})(print, publisher)
-            self.assertIs(reversal.call_args.kwargs['market_store'], sentinel)
-            self.assertIs(retest.call_args.kwargs['market_store'], sentinel)
-            self.assertIs(reversal.call_args.kwargs['on_result'], publisher)
-            self.assertIs(retest.call_args.kwargs['on_result'], publisher)
+    def test_major_listings_present(self):
+        rows=server.feeds.universe(server.feeds.csv_values(server.TEMPLATE.read_text(encoding='utf-8-sig')))
+        expected=set('AAPL NVDA MSFT AMZN GOOGL GOOG TSLA META AVGO LLY BRK.B WMT JPM MU V AMD XOM JNJ MA ABBV COST PLTR CVX KO PG CSCO HD MRK GE BAC ORCL PANW UNH INTC PM RTX MS CAT AMAT AMGN TXN TMO ANET LRCX NFLX CRWD WFC GS LIN IBM DELL DIS GEV GILD AXP APH VZ C MCD PEP KLAC TMUS ABT NEE UNP BLK WELL QCOM DE ADI COP PFE DHR SCHW CRM T TJX ISRG CB LMT APP ACN MRVL BA VRTX ETN SPGI UBER LOW STX PGR BMY MO SBUX ADP MCK PLD WDC MDT PH'.split())
+        found={r['code'].replace('-','.') for r in rows if r['venue'] in ('NYSE','NASDAQ','NYSEAMERICAN') and r['instrument'].casefold() in ('stock','adr')}
+        self.assertFalse(expected-found,expected-found)
 
-    def test_fast_listing_publishes_before_slow_earlier_listing(self):
-        sheet = [['Stock Name','Ticker','Group','Instrument Type','Exchange / Currency'],
-                 ['Slow','SLOW','Test','Stock','NYSE:SLOW'],
-                 ['Fast','FAST','Test','Stock','NYSE:FAST']]
-        cutoff, ends, days = server.feeds.exchange_sessions('NYSE','2026-12-06')
-        raw = [[day,8,9,7,8] for day in days[-90:]]
-        for mode in server.NAMES:
-            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
-                release = threading.Event()
-                published = []
-                def yahoo(venue, code, cutoff, **kwargs):
-                    if code=='SLOW' and not release.wait(3):
-                        raise AssertionError('Fast result blocked by earlier slow stock')
-                    records = [row+[100] for row in raw] if kwargs.get('volume') else raw
-                    return 'Yahoo Finance','USD',records,'https://example.test'
-                def publish(row):
-                    published.append(row['symbol'])
-                    if row['symbol']=='FAST':
-                        release.set()
-                path=Path(tmp)/'universe.csv'
-                path.write_text('\n'.join(','.join(row) for row in sheet),encoding='utf-8')
-                with patch.object(server.feeds,'yahoo',side_effect=yahoo), patch.object(server.retest_app,'TEMPLATE',path):
-                    if mode=='reversal':
-                        report=server.weekly_app.run(sheet,'2026-12-06',on_result=publish)
-                    else:
-                        report=server.retest_app.scan('2026-12-06',include_wide_base=False,on_result=publish)
-                self.assertEqual(published,['FAST','SLOW'])
-                self.assertEqual([r['symbol'] for r in report['rows']],['SLOW','FAST'])
+    def test_fast_listing_publishes_before_slow_one(self):
+        cutoff,ends,days=server.feeds.exchange_sessions('NYSE','2026-12-06')
+        raw=[[day,8,9,7,8,100] for day in days[-90:]]
+        release=threading.Event();published=[];calls=[]
+        def yahoo(venue,code,cutoff,**kwargs):
+            calls.append(code)
+            if code=='SLOW' and not release.wait(3):
+                raise AssertionError('Earlier slow listing blocked a completed listing')
+            return 'Yahoo Finance','USD',raw,'https://example.test'
+        def publish(row):
+            published.append(row['symbol'])
+            if row['symbol']=='FAST':
+                release.set()
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'universe.csv'
+            path.write_text('Stock Name,Ticker,Group,Instrument Type,Exchange / Currency\nSlow,SLOW,Test,Stock,NYSE:SLOW\nFast,FAST,Test,Stock,NYSE:FAST\n',encoding='utf-8')
+            with patch.object(server.feeds,'yahoo',side_effect=yahoo),patch.object(server.retest_app,'TEMPLATE',path):
+                report=server.retest_app.scan('2026-12-06',include_wide_base=False,
+                    include_structure=False,include_demand=False,unified_mode=True,on_result=publish)
+        self.assertEqual(published,['FAST','SLOW'])
+        self.assertEqual([r['symbol'] for r in report['rows']],['SLOW','FAST'])
+        self.assertCountEqual(calls,['SLOW','FAST'])
 
-    def test_matches_available_before_scan_finishes_and_reset(self):
-        server.Handler.states = {mode: {'running': False} for mode in server.NAMES}
-        release = threading.Event()
-        published = threading.Event()
-        def prepare(mode, body):
-            def work(progress, publish):
-                first = dict(symbol='ABC', venue='NYSE', code='ABC', status='matched')
-                publish(first)
-                publish(first)  # retry must not duplicate
-                publish(dict(symbol='BAD', venue='NYSE', code='BAD', status='failed screen'))
-                publish(dict(symbol='WIDE', venue='NYSE', code='WIDE', status='failed screen',
-                             wide_base={'status':'matched','entry_state':'structure watchlist'}))
-                progress(3, 100)
-                published.set()
-                if not release.wait(5):
-                    raise RuntimeError('Test synchronization timeout')
-                return {'counts': {'matched':1}, 'rows':[first], 'as_of':'2026-12-06'}
+    def test_single_http_scan_live_results_retry_and_exports(self):
+        server.Handler.states={'retest':{'running':False}}
+        release=threading.Event();published=threading.Event()
+        def prepare(mode,body):
+            def work(progress,publish):
+                first=example()
+                publish(first);publish(first)
+                publish(dict(symbol='BAD',venue='NYSE',code='BAD',status='missing data'))
+                publish(example('WIDE','wide accumulation'))
+                progress(3,100);published.set()
+                if not release.wait(5):raise RuntimeError('synchronization timeout')
+                publish(example('BAD'))
+                return server.final_report({'rows':[first,example('WIDE','wide accumulation'),example('BAD')],
+                    'counts':{'matched':3},'as_of':'2026-12-06'})
             return work
-        with ThreadingHTTPServer(('127.0.0.1',0),server.Handler) as http, patch.object(server,'prepare',prepare):
-            thread=threading.Thread(target=http.serve_forever,daemon=True)
-            thread.start()
+        with ThreadingHTTPServer(('127.0.0.1',0),server.Handler) as http,patch.object(server,'prepare',prepare):
+            thread=threading.Thread(target=http.serve_forever,daemon=True);thread.start()
             base=f'http://127.0.0.1:{http.server_port}'
-            def start(mode):
-                with urlopen(Request(base+'/'+mode+'/scan',b'{}',{'Content-Type':'application/json'})) as response:
-                    self.assertEqual(response.status,202)
-            def state(mode):
-                with urlopen(base+'/'+mode+'/status') as response:
-                    return json.load(response)
+            def start(path='/scan'):
+                return urlopen(Request(base+path,b'{}',{'Content-Type':'application/json'}),timeout=5)
+            def state():
+                with urlopen(base+'/status',timeout=5) as response:return json.load(response)
             try:
-                start('retest')
+                with urlopen(base,timeout=5) as page:
+                    html=page.read()
+                    self.assertEqual(html.count(b'<button'),1)
+                    self.assertIn(b'Stock Setup Scanner',html)
+                    self.assertNotIn(b'Original Weekly Reversal',html)
+                with self.assertRaises(HTTPError) as old:
+                    start('/reversal/scan')
+                self.assertEqual(old.exception.code,404)
+                with self.assertRaises(HTTPError) as bad:
+                    urlopen(Request(base+'/scan',b'{}',{'Content-Type':'application/json','Origin':'https://elsewhere.example'}))
+                self.assertEqual(bad.exception.code,403)
+                with start() as response:self.assertEqual(response.status,202)
                 self.assertTrue(published.wait(3))
-                live=state('retest')
-                self.assertTrue(live['running'])
-                self.assertNotIn('report',live)
-                self.assertEqual([x['symbol'] for x in live['live_matches']],['ABC','WIDE'])
-                self.assertFalse(state('reversal')['running'])
+                live=state()
+                self.assertTrue(live['running']);self.assertNotIn('report',live)
+                self.assertEqual([r['symbol'] for r in live['live_matches']],['ABC','WIDE'])
+                self.assertEqual(live['outcome_counts'],{'qualifying':2,'missing data':1})
+                with self.assertRaises(HTTPError) as duplicate:start('/retest/scan')
+                self.assertEqual(duplicate.exception.code,409)
                 release.set()
-                for _ in range(60):
-                    if not state('retest')['running']:
-                        break
+                for _ in range(100):
+                    if not state()['running']:break
                     time.sleep(.05)
-                final=state('retest')
-                self.assertFalse(final['running'])
-                self.assertEqual(len(final['live_matches']),2)
-                self.assertIn('report',final)
-                start('reversal')
-                for _ in range(60):
-                    if not state('reversal')['running']:
-                        break
-                    time.sleep(.05)
-                self.assertEqual([x['symbol'] for x in state('reversal')['live_matches']],['ABC'])
-                self.assertNotEqual(state('reversal')['scan_id'],final['scan_id'])
-            finally:
-                release.set()
-                http.shutdown()
-                thread.join(timeout=5)
-
-    def test_independent_http_runs_and_exports(self):
-        server.Handler.states = {mode: {'running': False} for mode in server.NAMES}
-        def prepare(mode, body):
-            def run(progress, publish):
-                progress(1, 1)
-                return {'counts': {'matched': 1}, 'rows': [{'symbol': mode}], 'as_of': body['as_of']}
-            return run
-
-        with ThreadingHTTPServer(('127.0.0.1', 0), server.Handler) as http, patch.object(server, 'prepare', prepare):
-            thread = threading.Thread(target=http.serve_forever, daemon=True)
-            thread.start()
-            base = f'http://127.0.0.1:{http.server_port}'
-            try:
-                with urlopen(base + '/') as page:
-                    html = page.read()
-                    self.assertIn(b'Original Weekly Reversal', html)
-                    self.assertIn(b'Restore defaults', html)
-                with urlopen(base + '/references/GTLB-wide-base.jpg') as picture:
-                    self.assertEqual(picture.headers.get_content_type(), 'image/jpeg')
+                final=state()
+                self.assertEqual(final['outcome_counts'],{'qualifying':3})
+                self.assertEqual(final['report']['qualified_listings'],3)
+                self.assertEqual(len(final['live_matches']),3)
+                with urlopen(base+'/results.json',timeout=5) as response:
+                    self.assertEqual(len(json.load(response)['rows']),3)
+                with urlopen(base+'/results.csv',timeout=5) as response:
+                    self.assertIn(b'ABC',response.read())
+                with urlopen(base+'/references/GTLB-wide-base.jpg',timeout=5) as picture:
+                    self.assertEqual(picture.headers.get_content_type(),'image/jpeg')
                     self.assertTrue(picture.read().startswith(bytes([255,216])))
-                bad = Request(base + '/reversal/scan', b'{}',
-                              {'Content-Type': 'application/json', 'Origin': 'https://elsewhere.example'})
-                with self.assertRaises(HTTPError) as error:
-                    urlopen(bad)
-                self.assertEqual(error.exception.code, 403)
-                for mode in server.NAMES:
-                    request = Request(base + '/' + mode + '/scan', b'{"as_of":"2026-12-06"}',
-                                      {'Content-Type': 'application/json'})
-                    with urlopen(request) as response:
-                        self.assertEqual(response.status, 202)
-                for mode in server.NAMES:
-                    for _ in range(30):
-                        with urlopen(base + '/' + mode + '/status') as response:
-                            state = json.load(response)
-                        if not state['running']:
-                            break
-                        time.sleep(.1)
-                    self.assertEqual(state['report']['counts'], {'matched': 1})
-                    with urlopen(base + '/' + mode + '/results.json') as response:
-                        self.assertEqual(json.load(response)['rows'], [{'symbol': mode}])
-                    with urlopen(base + '/' + mode + '/results.csv') as response:
-                        self.assertIn(mode.encode(), response.read())
+                with start() as response:self.assertEqual(response.status,202)
+                self.assertNotEqual(state()['scan_id'],final['scan_id'])
             finally:
-                http.shutdown()
-                thread.join(timeout=5)
+                release.set();http.shutdown();thread.join(timeout=5)
+
+
+if __name__=='__main__':
+    unittest.main()

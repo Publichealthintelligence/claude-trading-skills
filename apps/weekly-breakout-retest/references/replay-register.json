@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "notes": "Candidate family mappings are qualitative hypotheses, not verified expectations. Exact signal dates and provider OHLCV must be established before promotion into the dated replay cases. Negative labels apply to the pictured historical weeks, not the ticker forever. Daily/monthly/Fibonacci examples may require separate detectors; do not force them into a weekly engine.",
+  "cases": [
+    {
+      "asset_id": "KB-bearish-week",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/KB-bearish-week.webp",
+      "sha256": "279b1342cbca68229e26c9af416acb6915c3c419272e82781c0df4507036dca2",
+      "classification": "negative",
+      "candidate_families": [],
+      "signal_week": null,
+      "validation_status": "awaiting exact candle date and verified OHLCV"
+    },
+    {
+      "asset_id": "APA-bearish-week",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/APA-bearish-week.webp",
+      "sha256": "6200f2175ea3574d879b7b2c00648a2a9b7fcc9980a56831f10a05b6940f79d2",
+      "classification": "negative",
+      "candidate_families": [],
+      "signal_week": null,
+      "validation_status": "awaiting exact candle date and verified OHLCV"
+    },
+    {
+      "asset_id": "Hyperliquid-resistance-reclaim",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/Hyperliquid-resistance-reclaim.webp",
+      "sha256": "d96d47b924fae191777ea0159b7499ca0513bd7111df402e1f2fc3a1f4aab9b3",
+      "classification": "positive",
+      "candidate_families": [
+        "consolidation retest"
+      ],
+      "signal_week": null,
+      "validation_status": "awaiting exact candle date and verified OHLCV"
+    },
+    {
+      "asset_id": "PRME-moving-average-retest",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/PRME-moving-average-retest.webp",
+      "sha256": "6dda1fd10535b78f3496bcf74da2aead1ec8486691bbee777a8504cb0320454a",
+      "classification": "positive",
+      "candidate_families": [
+        "moving average retest"
+      ],
+      "signal_week": null,
+      "validation_status": "awaiting exact candle date and verified OHLCV"
+    },
+    {
+      "asset_id": "FIGS-weekly-higher-low",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/FIGS-weekly-higher-low.webp",
+      "sha256": "21ecd093f6e7d849eec73ca2579617744a7bcc2441e1fe28c717b7240cce6833",
+      "classification": "positive",
+      "candidate_families": [
+        "structure break retest"
+      ],
+      "signal_week": null,
+      "validation_status": "awaiting exact candle date and verified OHLCV"
+    },
+    {
+      "asset_id": "TEAM-secondary-base",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/TEAM-secondary-base.webp",
+      "sha256": "29fae283230925dbad1467bc4f91ab7851ab0adad84e482e5918842ae4d24f98",
+      "classification": "positive",
+      "candidate_families": [
+        "consolidation retest",
+        "structure break retest"
+      ],
+      "signal_week": null,
+      "validation_status": "awaiting exact candle date and verified OHLCV"
+    },
+    {
+      "asset_id": "MNDY-daily-flip-zone",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/MNDY-daily-flip-zone.webp",
+      "sha256": "c0a95694c6d632b95f1b0057de3b627f97d538b9cb91747b5ce10ae39a22341d",
+      "classification": "positive",
+      "candidate_families": [
+        "structure break retest"
+      ],
+      "signal_week": null,
+      "validation_status": "awaiting exact candle date and verified OHLCV"
+    },
+    {
+      "asset_id": "MNDY-weekly-fibonacci",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/MNDY-weekly-fibonacci.webp",
+      "sha256": "d00a6482fb7cd5b2fd303d313b75dbcd9399d25f575a389afd0b595c12c6c1ab",
+      "classification": "positive",
+      "candidate_families": [
+        "structure break retest"
+      ],
+      "signal_week": null,
+      "validation_status": "awaiting exact candle date and verified OHLCV"
+    },
+    {
+      "asset_id": "CCC-first-higher-low",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/CCC-first-higher-low.webp",
+      "sha256": "2ca262b6ff498577da2ce796fd0532e816655c707624505e11a318a4cfdc557f",
+      "classification": "positive",
+      "candidate_families": [
+        "structure break retest"
+      ],
+      "signal_week": null,
+      "validation_status": "awaiting exact candle date and verified OHLCV"
+    },
+    {
+      "asset_id": "ZS-monthly-stress",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/ZS-monthly-stress.webp",
+      "sha256": "4aa325f0c394c7983666efade5e66a19e3c447b2923ebbffc8ac12439c494f13",
+      "classification": "positive",
+      "candidate_families": [],
+      "signal_week": null,
+      "validation_status": "awaiting exact candle date and verified OHLCV"
+    },
+    {
+      "asset_id": "Genmab-fibonacci",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/Genmab-fibonacci.webp",
+      "sha256": "0d5f46e83cf494977ae3263ae6dfd4f14b7e882ad670d24b9fca286c42bb49f6",
+      "classification": "projection",
+      "candidate_families": [],
+      "signal_week": null,
+      "validation_status": "awaiting exact candle date and verified OHLCV"
+    },
+    {
+      "asset_id": "WAT-structural-retest",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/WAT-structural-retest.webp",
+      "sha256": "4385982aafdf67fa8a9fff3a4faa142d325d407ead7b3e54c1b01d336887cd7a",
+      "classification": "positive",
+      "candidate_families": [
+        "consolidation retest",
+        "structure break retest",
+        "moving average retest"
+      ],
+      "signal_week": null,
+      "validation_status": "awaiting exact candle date and verified OHLCV"
+    },
+    {
+      "asset_id": "GTLB-wide-base",
+      "asset_locator": "apps/weekly-breakout-retest/references/originals/GTLB-wide-base.webp",
+      "sha256": "7f62472701ef9bf72d9042e390565656bd1d945bbb22b5eb07070ed74f446171",
+      "classification": "positive",
+      "candidate_families": [
+        "wide accumulation"
+      ],
+      "signal_week": null,
+      "validation_status": "awaiting exact candle date and verified OHLCV"
+    }
+  ]
+}

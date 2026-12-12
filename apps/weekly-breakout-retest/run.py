@@ -24,11 +24,16 @@ import feeds
 from market_store import coverage
 from retest import PARAMETERS, Rules, evaluate, parse_rules
 from wide_base import evaluate_wide_base
+from structure import evaluate_structure, relative_volume, period_context
+from wide_base import completed_periods
+from scanner import aggregate
+from demand_reversal import evaluate_demand
+from supply_patterns import evaluate_supply
 
 TEMPLATE = SHARED / 'stock_groups_template.csv'
 
 
-def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, include_wide_base=True, market_store=None, progress=lambda done, total: None, on_result=lambda row: None):
+def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, include_wide_base=True, include_structure=True, include_demand=False, unified_mode=False, market_store=None, progress=lambda done, total: None, on_result=lambda row: None):
     price_floors = feeds.FLOORS if price_floors is None else price_floors
     values = feeds.csv_values(TEMPLATE.read_text(encoding='utf-8-sig'))
     universe = feeds.universe(values)
@@ -42,7 +47,7 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
     @lru_cache(maxsize=32)
     def calendar_context(venue):
         cutoff, ends, sessions = feeds.exchange_sessions(venue, as_of)
-        if not include_wide_base:
+        if not (include_wide_base or include_structure or include_demand):
             return cutoff, ends, sessions, [], set(), None
         try:
             _, long_ends, long_sessions = feeds.exchange_sessions(venue, as_of, history_days=1500)
@@ -68,7 +73,10 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
         statuses = []
         provisional = None
         wide_evidence = None
-        history_days = 1461 if include_wide_base and long_sessions else 366
+        structure_evidence = None
+        demand_evidence = None
+        supply_evidence = None
+        history_days = 1461 if (include_wide_base or include_structure or include_demand) and long_sessions else 366
         providers = (
             [('Yahoo Finance', lambda: feeds.yahoo(venue, ticker, cutoff, volume=True, history_days=history_days)),
              ('Stock Analysis', lambda: feeds.stock_analysis(venue, ticker, volume=True))]
@@ -104,20 +112,49 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
                     continue
             result = (evaluate(bars, volumes, rules) if bars[-1].close >= floor
                       else {'status': 'below price floor'})
-            if include_wide_base and bars[-1].close >= floor:
+            if (include_wide_base or include_structure or include_demand) and bars[-1].close >= floor:
                 try:
                     if not long_sessions or not next_session:
                         raise feeds.FeedError('unresolved extended calendar', 'Wide base period completion unavailable')
                     long_bars = feeds.verified_bars([item[:5] for item in records], cutoff, long_sessions, long_ends)
-                    wide = evaluate_wide_base(long_bars, volumes, next_session)
                 except feeds.FeedError as error:
-                    wide = dict(status=error.status, reason=str(error))
-                wide['candle_source'] = source
-                wide['source_url'] = url
-                if wide_evidence is None or (wide_evidence['status'] != 'matched' and wide['status'] == 'matched'):
-                    wide_evidence = wide
-                result['wide_base'] = wide_evidence
-            if result['status'] == 'volume unverified' and provider == 'Yahoo Finance':
+                    long_bars = None
+                    history_error = dict(status=error.status, reason=str(error))
+                if include_wide_base:
+                    wide = evaluate_wide_base(long_bars, volumes, next_session) if long_bars is not None else dict(history_error)
+                    wide.update(candle_source=source, source_url=url)
+                    if wide_evidence is None or (wide_evidence['status'] != 'matched' and wide['status'] == 'matched'):
+                        wide_evidence = wide
+                    result['wide_base'] = wide_evidence
+                if include_structure:
+                    # Short verified history may support shorter patterns, but never
+                    # pretend incomplete monthly or quarterly history is bullish.
+                    structural = evaluate_structure(long_bars if long_bars is not None else bars, volumes, next_session)
+                    structural.update(candle_source=source, source_url=url,
+                                      history_scope='extended' if long_bars is not None else 'recent only')
+                    if structure_evidence is None or (structure_evidence['status'] != 'matched' and structural['status'] == 'matched'):
+                        structure_evidence = structural
+                    result['structure'] = structure_evidence
+                if include_demand:
+                    data = long_bars if long_bars is not None else bars
+                    weeks = aggregate(data)
+                    context = dict(weekly=period_context(weeks,13,4),
+                        monthly=period_context(completed_periods(data,1,next_session),6,2),
+                        quarterly=period_context(completed_periods(data,3,next_session),3,2))
+                    if not next_session:
+                        for period in ('monthly','quarterly'):
+                            context[period]['confirmed'] = False
+                    demand = evaluate_demand(data, context, relative_volume(data,volumes,weeks))
+                    demand.update(context=context,candle_source=source,source_url=url)
+                    if demand_evidence is None or (demand_evidence['status'] != 'matched' and demand['status']=='matched'):
+                        demand_evidence = demand
+                    result['demand'] = demand_evidence
+                    supply = evaluate_supply(data,volumes,context)
+                    supply.update(context=context,candle_source=source,source_url=url)
+                    if supply_evidence is None or (supply_evidence['status']!='matched' and supply['status']=='matched'):
+                        supply_evidence = supply
+                    result['supply'] = supply_evidence
+            if not unified_mode and result['status'] == 'volume unverified' and provider == 'Yahoo Finance':
                 attempts.append('Yahoo Finance: usable OHLC but incomplete confirmation volume')
                 provisional = dict(row, **result, attempts=attempts, candle_source=source,
                                    source_url=url, currency=currency, latest_close=bars[-1].close, last_candle=bars[-1].day,
@@ -130,9 +167,17 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
             return provisional
         return dict(row, status=statuses[-1] if statuses else 'missing data', attempts=attempts)
 
+    def safe_lookup(row):
+        try:
+            return lookup(row)
+        except Exception:
+            import logging
+            logging.exception('Listing evaluation failed: %s:%s', row.get('venue'), row.get('code'))
+            return dict(row, status='evaluation error', reason='Unexpected listing evaluation failure')
+
     rows = [None] * len(universe)
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        pending = {pool.submit(lookup, listing): i for i, listing in enumerate(universe)}
+        pending = {pool.submit(safe_lookup, listing): i for i, listing in enumerate(universe)}
         for done, future in enumerate(as_completed(pending), 1):
             row = future.result()
             rows[pending[future]] = row
@@ -144,7 +189,7 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
         if retry:
             market_store.wait_for_recovery()
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            pending = {pool.submit(lookup, universe[i]): i for i in retry}
+            pending = {pool.submit(safe_lookup, universe[i]): i for i in retry}
             for future in as_completed(pending):
                 i = pending[future]
                 row = future.result()
@@ -163,9 +208,18 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
     wide_counts = Counter(r['wide_base']['status'] for r in rows if 'wide_base' in r)
     for rank, row in enumerate(wide_rows, 1):
         row['rank'] = rank
+    structure_rows = [dict(symbol=r['symbol'], venue=r['venue'], currency=r['currency'],
+                           company=r['company'], **setup)
+                      for r in rows for setup in (r.get('structure',{}).get('matches',[])+r.get('demand',{}).get('matches',[])+r.get('supply',{}).get('matches',[]))]
+    structure_rows.sort(key=lambda s:(s['trigger'] is not None,s['score'],s['symbol'],s['family']),reverse=True)
+    structure_counts = Counter(s['family'] for s in structure_rows)
+    structure_status = Counter(r.get('structure',{}).get('status','not evaluated') for r in rows)
     groups = Counter(group for row in matches for group in row['groups'])
     return dict(as_of=as_of, input_listings=len(universe), counts=dict(counts), data_coverage=coverage(rows, wide=include_wide_base),
-                shortlist=matches[:10], wide_base_shortlist=wide_rows[:10], wide_base_counts=dict(wide_counts), include_wide_base=include_wide_base, groups=dict(groups.most_common()), rows=rows, rules=asdict(rules), price_floors=price_floors)
+                shortlist=matches[:10], wide_base_shortlist=wide_rows[:10], wide_base_counts=dict(wide_counts), include_wide_base=include_wide_base, include_structure=include_structure,
+                structure_shortlist=structure_rows[:20], structure_counts=dict(structure_counts),
+                structure_status=dict(structure_status), include_demand=include_demand,
+                demand_counts=dict(Counter(r.get('demand',{}).get('status','not evaluated') for r in rows)), groups=dict(groups.most_common()), rows=rows, rules=asdict(rules), price_floors=price_floors)
 
 
 class RetestDashboard(Dashboard):

@@ -1,10 +1,9 @@
-"""Serve both stock scanners through one cross-platform dashboard."""
+"""Serve one unified stock scanner through a cross-platform dashboard."""
 import argparse
 import json
 import os
 import sys
 import threading
-from copy import deepcopy
 from uuid import uuid4
 from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -20,10 +19,9 @@ import feeds
 from market_store import default_store
 from functools import lru_cache
 import run as retest_app
-from retest import PARAMETERS, Rules, parse_rules
-from reversal_settings import FIELDS, parse
+from unified import live_listing, final_report
 
-NAMES = {'reversal': 'Original Weekly Reversal', 'retest': 'Weekly Breakout Retest'}
+NAMES = {'retest': 'Stock Setup Scanner'}
 TEMPLATE = retest_app.TEMPLATE
 
 
@@ -33,44 +31,23 @@ def shared_store():
 
 
 def settings(mode):
-    if mode == 'reversal':
-        return {k: dict(label=label, default=True if k == 'hive_only' else default, min=lo, max=hi, step=step)
-                for k, (label, default, lo, hi, step) in FIELDS.items()}
-    defaults = Rules()
-    result = {k: dict(label=f'{label} ({unit})', min=lo, max=hi,
-                      step=1 if unit == 'weeks' else 'any',
-                      default=round(getattr(defaults, k) * (100 if unit == '%' else 1), 6))
-              for k, (label, lo, hi, unit) in PARAMETERS.items()}
-    result['include_wide_base'] = dict(label='Include wide weekly bases (weekly, monthly and quarterly bullish)', default=True)
-    result['require_gap'] = dict(label='Require weekly fair value gap', default=False)
-    for currency in feeds.FLOORS:
-        label, default, lo, hi, step = FIELDS[currency]
-        result[currency] = dict(label=label, default=default, min=lo, max=hi, step=step)
-    return result
+    # Deliberately expose no competing mode or obsolete candle sequence settings.
+    return {}
 
 
 def prepare(mode, body):
+    if not isinstance(body, dict) or set(body)-{'as_of','settings'}:
+        raise ValueError('Invalid scan request.')
+    if body.get('settings', {}) != {}:
+        raise ValueError('The scanner has been redesigned. Refresh the page and start a unified scan.')
     cutoff = date.fromisoformat(body.get('as_of') or weekly_app.today()).isoformat()
     if cutoff > weekly_app.today():
         raise ValueError('The scan date cannot be in the future.')
-    values = body.get('settings', {})
-    if not isinstance(values, dict):
-        raise ValueError('Scanner settings must be an object.')
-    if mode == 'reversal':
-        rules = parse({'hive_only': True, **values})
-        return lambda progress, publish=lambda row: None: weekly_app.run(
-            feeds.csv_values(TEMPLATE.read_text(encoding='utf-8-sig')), cutoff, rules=rules,
-            progress=progress, market_store=shared_store(), on_result=publish)
-    gap = values.get('require_gap', False)
-    if not isinstance(gap, bool):
-        raise ValueError('The gap setting must be on or off.')
-    wide = values.get('include_wide_base', True)
-    if not isinstance(wide, bool):
-        raise ValueError('Wide base setting must be on or off.')
-    rules = parse_rules({k: v for k, v in values.items() if k not in {*feeds.FLOORS, 'require_gap', 'include_wide_base'}}, gap)
-    floors = {k: v for k, v in parse({k: v for k, v in values.items() if k in feeds.FLOORS}).items()
-              if k in feeds.FLOORS}
-    return lambda progress, publish=lambda row: None: retest_app.scan(cutoff, rules=rules, price_floors=floors, include_wide_base=wide, progress=progress, market_store=shared_store(), on_result=publish)
+    def work(progress, publish=lambda row: None):
+        return final_report(retest_app.scan(cutoff, include_wide_base=True,
+            include_structure=True, include_demand=True, unified_mode=True, progress=progress,
+            market_store=shared_store(), on_result=publish))
+    return work
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -117,6 +94,8 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             return self.wfile.write(data)
         mode, _, action = path.lstrip('/').partition('/')
+        if path in {'/status','/results.csv','/results.json','/settings'}:
+            mode, action = 'retest', path.lstrip('/')
         if mode not in NAMES:
             return self.respond({'error': 'Unknown scanner.'}, 404)
         if action == 'settings':
@@ -125,6 +104,8 @@ class Handler(BaseHTTPRequestHandler):
             state = self.states[mode].copy()
             if 'live_matches' in state:
                 state['live_matches'] = list(state['live_matches'].values())
+                state['outcome_counts'] = state['outcome_counts'].copy()
+                state.pop('evaluated', None)
         if action == 'status':
             if 'report' in state:
                 state['report'] = {key: val for key, val in state['report'].items() if key != 'rows'}
@@ -139,7 +120,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.allowed_host():
             return self.respond({'error': 'Invalid host.'}, 403)
-        mode, _, action = urlsplit(self.path).path.lstrip('/').partition('/')
+        path = urlsplit(self.path).path
+        mode, _, action = path.lstrip('/').partition('/')
+        if path == '/scan':
+            mode, action = 'retest', 'scan'
         if mode not in NAMES or action != 'scan':
             return self.respond({'error': 'Unknown scanner.'}, 404)
         host, origin = self.headers.get('Host'), self.headers.get('Origin')
@@ -159,31 +143,38 @@ class Handler(BaseHTTPRequestHandler):
             if state['running']:
                 return self.respond({'error': 'This scanner is already running.'}, 409)
             state.clear()
-            state.update(running=True, done=0, scan_id=uuid4().hex, live_matches={})
+            state.update(running=True, done=0, scan_id=uuid4().hex, live_matches={}, outcome_counts={}, evaluated={})
 
         def progress(done, total):
             with self.lock:
                 state.update(done=done, total=total)
 
         def publish(row):
-            # Store only qualifying results, independently of data acquisition order.
-            # Copy before ranking mutates report rows at the end of the scan.
             key = (row.get('venue'), row.get('code'), row.get('symbol'))
-            wide = row.get('wide_base') or {}
-            match = row.get('status') == 'matched'
-            wide_match = mode == 'retest' and wide.get('status') == 'matched'
+            item = live_listing(row)
             with self.lock:
-                if match or wide_match:
-                    state['live_matches'][key] = deepcopy(row)
+                previous = state['evaluated'].get(key)
+                current = 'qualifying' if item else row.get('status','unknown')
+                counts = state['outcome_counts']
+                if previous:
+                    counts[previous] -= 1
+                    if not counts[previous]:
+                        del counts[previous]
+                counts[current] = counts.get(current,0)+1
+                state['evaluated'][key] = current
+                if item:
+                    state['live_matches'][key] = item
                 else:
-                    state['live_matches'].pop(key, None)
+                    state['live_matches'].pop(key,None)
 
         def execute():
             try:
                 report = work(progress, publish)
             except Exception as error:
                 with self.lock:
-                    state.update(running=False, error=str(error))
+                    state.update(running=False, error='The scan could not finish. Partial results remain available.')
+                import logging
+                logging.exception('Unified scan failed')
             else:
                 with self.lock:
                     state.update(running=False, report=report)

@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [stock-scanner-suite]
   push:
-    branches: [stock-scanner-suite, feat/shared-verified-ohlcv]
+    branches: [stock-scanner-suite, feat/shared-verified-ohlcv, feat/structural-recognition-engine]
     paths: ['apps/**', 'Dockerfile.stock-suite', '.github/workflows/stock-scanner-suite.yml']
 permissions:
   contents: read

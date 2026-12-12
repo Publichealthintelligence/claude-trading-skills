@@ -1,218 +1,40 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Stock Scanner Suite</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stock Setup Scanner</title>
 <style>
-:root{color-scheme:dark;--bg:#111919;--panel:#192323;--line:#364744;--text:#eef4ee;--muted:#b0c0b8;--green:#b2efcc}*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:clamp(18px,4vw,54px)}
-h1{font-size:clamp(2rem,6vw,4rem);letter-spacing:-.065em;line-height:1;margin:0 0 12px}h2{letter-spacing:-.03em;margin-top:0}
-p,small,label{color:var(--muted)}nav{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}button,input{font:inherit}
-button{background:var(--green);color:#14241b;border:0;border-radius:7px;font-weight:700;padding:8px 15px;cursor:pointer}
-button[aria-selected=false],.subtle{background:transparent;border:1px solid var(--line);color:var(--text)}
-button:disabled{opacity:.5;cursor:wait}section{border:1px solid var(--line);background:var(--panel);padding:clamp(14px,3vw,28px);border-radius:14px}
-label{display:block}input:not([type=checkbox]){display:block;width:100%;border:1px solid var(--line);background:var(--bg);border-radius:5px;padding:6px;margin:4px 0 10px;color:var(--text)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px;padding:12px 0}details{margin:10px 0}summary{cursor:pointer;font-weight:650}
-a{color:var(--green)}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;margin:10px 0}td,th{padding:7px;text-align:left;border-bottom:1px solid var(--line)}
-.live-match{border:1px solid var(--line);border-radius:9px;padding:12px;margin:8px 0;overflow-wrap:anywhere}.live-match strong{color:var(--green)}.live-match p{margin:4px 0}.live-match a{display:inline-block;margin-right:14px}.live-match dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:6px;margin:8px 0}.live-match dd{margin:0;font-weight:600}.live-match dt{font-size:12px;color:var(--muted)}
-pre{white-space:pre-wrap;overflow-wrap:anywhere}#panels>section[hidden]{display:none}
-</style>
-<main>
-<h1>Stock Scanner Suite</h1>
-<p>Two scans using the same included Stock Groups list.</p>
-<nav role="tablist" aria-label="Stock scanner" id="tabs"></nav>
-<div id="panels"></div>
-</main>
+:root{color-scheme:dark;--bg:#10141b;--panel:#191f29;--line:#333d4e;--text:#eef2f8;--muted:#aebbd0;--accent:#6de0b0}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--text);background:var(--bg)}main{max-width:1000px;margin:auto;padding:18px}h1{font-size:clamp(23px,5vw,32px);margin:0 0 5px}h2{font-size:19px}h3{font-size:16px;margin:0}p{margin:6px 0}a{color:#89c8ff;overflow-wrap:anywhere}.muted,small{color:var(--muted)}section,article{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel);margin:12px 0;min-width:0}form,.filters,.links{display:flex;flex-wrap:wrap;gap:12px;align-items:end}label{display:grid;gap:5px;min-width:0}input,select,button{font:inherit;color:var(--text);background:#101720;border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0;max-width:100%}button{font-weight:700;background:var(--accent);color:#09271c;cursor:pointer;border:0;flex:1;min-height:44px}button:disabled{opacity:.55;cursor:wait}progress{width:100%;height:12px;accent-color:var(--accent)}.metrics,.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:8px;margin:12px 0}.metric{border:1px solid var(--line);border-radius:8px;padding:10px;overflow-wrap:anywhere}.metric strong{display:block;font-size:21px}.setup{border-top:1px solid var(--line);padding:12px 0}.stage{font-weight:650;color:var(--accent)}.watch{color:#d8c28e}.fields div{min-width:0;overflow-wrap:anywhere}.fields dt{font-size:12px;color:var(--muted)}dd{margin:0;font-weight:600}details{margin:8px 0}summary{cursor:pointer;color:#c7dbf6}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.filters label{flex:1 1 160px}.links{align-items:center}#notice{color:#e9b978;overflow-wrap:anywhere}[hidden]{display:none!important}.headline{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.score{color:var(--accent);font-weight:700}@media(max-width:480px){main{padding:12px}form label,form button{flex:1 1 100%}section,article{padding:11px}}
+</style></head>
+<body><main><header><h1>Stock Setup Scanner</h1><p class="muted">One scan. Every setup family. Verified completed market data.</p></header>
+<section><form id="scanForm"><label>Historical date (optional)<input id="asof" type="date"></label><button id="run" type="submit" disabled>Run scan</button></form><p class="muted">Leave the date blank for the latest completed exchange week.</p><p id="status" role="status" aria-live="polite">Connecting…</p><progress id="progress" max="1" value="0"></progress><p id="notice" role="alert"></p><div class="metrics" id="metrics"></div></section>
+<section><h2>Qualifying stocks <span id="matchCount"></span></h2><div class="filters"><label>Search<input id="query" type="search" placeholder="Ticker or company"></label><label>Setup<select id="family"><option value="">All setups</option></select></label><label>Stage<select id="stage"><option value="">All stages</option><option value="pending breakout">Pending breakout</option><option value="confirmed breakout nearby">Confirmed nearby</option><option value="breakout confirmed">Breakout confirmed</option><option value="structure watchlist">Structure watchlist</option></select></label><label>Order<select id="sort"><option value="live">Arrival order</option><option value="quality">Pending first, then quality</option></select></label></div><p id="empty" class="muted">Run a scan to begin.</p><div id="cards"></div></section>
+<section id="report" hidden><h2>Scan report</h2><p id="coverage"></p><p id="families"></p><details><summary>Complete outcome counts</summary><pre id="outcomes"></pre></details><div class="links"><a href="/results.csv">Download all CSV results</a><a href="/results.json">Download complete JSON evidence</a></div></section>
+<p class="muted">Scores measure provisional rule agreement, not probability of profit. Watchlists are not entry signals. <a href="/references/GTLB-wide-base.jpg" target="_blank" rel="noopener">Reference chart</a></p></main>
 <script>
-const modes={reversal:'Original Weekly Reversal',retest:'Weekly Breakout Retest'};
-function add(p,t,s=''){const e=document.createElement(t);e.textContent=s;p.append(e);return e;}
-const tabs={};
-const panels={};
-function select(mode){
- for(const key of Object.keys(modes)){
-  panels[key].hidden=key!==mode;
-  tabs[key].setAttribute('aria-selected',String(key===mode));
- }
-}
-const num=v=>typeof v==='number'?Number(v.toFixed(4)).toLocaleString('en-GB'):(v??'—');
-function table(parent, headers, rows){
- const wrap=add(parent,'div');wrap.className='scroll';
- const t=add(wrap,'table'),head=add(t,'thead'),tr=add(head,'tr');
- headers.forEach(x=>add(tr,'th',x));
- const body=add(t,'tbody');
- for(const row of rows){const line=add(body,'tr');row.forEach(v=>add(line,'td',num(v)));}
-}
-function render(root,r,mode){
- root.replaceChildren();
- const cov=r.data_coverage;
- if(cov){
-  add(root,'h3','Market data verification');
-  add(root,'p',cov.verified+' verified of '+cov.eligible+' eligible listings ('+cov.coverage_pct+'%). '+cov.excluded+' excluded instruments.');
-  add(root,'p',cov.incomplete?'Partial coverage: '+cov.unverified+' eligible listings remain unverified. Do not interpret these as failed trading setups.':'All eligible listings have verified closing candles.');
-  if(Object.keys(cov.failures).length)table(root,['Data issue','Listings'],Object.entries(cov.failures));
-  if(Object.keys(cov.data_access).length)table(root,['Data retrieval','Listings'],Object.entries(cov.data_access));
-  if(cov.volume_unverified)add(root,'p',cov.volume_unverified+' listings have unverified confirmation volume.');
-  if(cov.wide_evaluated!==null&&cov.wide_evaluated!==undefined)add(root,'p','Wide base history evaluated: '+cov.wide_evaluated+' listings.');
- }
- add(root,'h3','Shortlist');
- add(root,'p',r.input_listings+' listings · '+Object.entries(r.counts).map(([k,v])=>k+': '+v).join(' · '));
- if(!r.shortlist.length)add(root,'p','No qualifying setups.');
- else table(root,mode==='reversal'?['Ticker','Setup','Close','Breakout trigger','Weekly invalidation']:
- ['Ticker','Rejection week','Support','Volume ratio','Weekly invalidation'],
- r.shortlist.map(x=>mode==='reversal'?[x.symbol,x.pattern,x.latest_close,x.trigger,x.weekly_invalidation]:
- [x.symbol,x.rejection_week,x.support,x.volume_ratio,x.invalidation]));
- for(const x of r.shortlist){
-  const details=add(root,'details');add(details,'summary',x.symbol+' scan evidence');
-  add(details,'p',x.company+' · '+x.groups.join(', ')+' · '+x.candle_source);
-  const facts=mode==='reversal'?{weekly:x.weekly,support:x.support,trigger_date:x.trigger_identifiable,daily:x.daily,historical:x.historical}:
-  {breakout:x.breakout_week,resistance:x.resistance,weekly:x.weekly_ohlc,support_week:x.support_week,volume:x.volume_ratio,wick_pct:x.wick_pct};
-  add(details,'pre',JSON.stringify(facts,null,2));
-  if(x.source_url)add(details,'a','Source candles').href=x.source_url;
- }
- if(mode==='retest'&&r.include_wide_base){
-  add(root,'h3','Wide weekly base and higher timeframe alignment');
-  add(root,'p','Independent structural watchlist. A confirmed breakout is not an instruction to chase price.');
-  add(root,'p',Object.entries(r.wide_base_counts||{}).map(([k,v])=>k+': '+v).join(' · '));
-  const wide=r.wide_base_shortlist||[];
-  if(!wide.length)add(root,'p','No verified wide base structures.');
-  else table(root,['Ticker','Structure','Base weeks','Close','Support','Trigger','Invalidation'],wide.map(x=>[x.symbol,x.entry_state,x.base_weeks,x.latest_close,x.support,x.trigger,x.invalidation]));
-  for(const x of wide){
-   const detail=add(root,'details');add(detail,'summary',x.symbol+' wide base evidence');
-   add(detail,'pre',JSON.stringify({support_curve:x.segment_supports,periods:x.context,volume_ratio:x.volume_ratio,weekly:x.weekly_ohlc},null,2));
-   if(x.source_url)add(detail,'a','Source candles').href=x.source_url;
-  }
- }
- add(root,'h3','Stock Groups to Watch');
- const groups=r.stock_groups||Object.entries(r.groups||{}).map(([group,matches])=>({group,matches}));
- if(groups.length)table(root,['Group','Matches','Pattern tested','Top ticker'],groups.map(g=>[g.group,g.matches,g.evaluated,g.best_symbol]));
- if(r.chart_setups){
-  add(root,'h3','Historical results');
-  const d=r.daily_only_comparison;
-  table(root,['Model','Alerts','Triggered','Profitable %','Mean net %'],[[ 'Combined setup',...['alerts','triggered','profitable_pct','net_mean_pct'].map(k=>r.chart_setups[k])],['Daily comparison',...['alerts','triggered','profitable_pct','net_mean_pct'].map(k=>d[k])]]);
- }
- const links=add(root,'p');
- add(links,'a','Download CSV').href='/'+mode+'/results.csv';
- add(links,'span',' · ');
- add(links,'a','Download JSON and settings').href='/'+mode+'/results.json';
-}
-function liveCard(row,mode){
- const card=document.createElement('article');card.className='live-match';
- const heading=add(card,'strong',row.symbol+' · '+(row.venue||''));
- add(card,'p',row.company||'');
- const fields=(values)=>{
-  const dl=add(card,'dl');
-  for(const [label,value] of values){const block=add(dl,'div');add(block,'dt',label);add(block,'dd',num(value));}
- };
- if(row.status==='matched'){
-  add(card,'p',mode==='reversal'?(row.pattern||'HIVE reversal'):'Weekly breakout retest');
-  fields(mode==='reversal'?[['Close',row.latest_close],['Trigger',row.trigger],['Weekly invalidation',row.weekly_invalidation],['Currency',row.currency]]:
-   [['Close',row.latest_close],['Support',row.support],['Volume ratio',row.volume_ratio],['Invalidation',row.invalidation],['Rejection week',row.rejection_week]]);
- }
- const w=row.wide_base;
- if(mode==='retest'&&w?.status==='matched'){
-  add(card,'p','Wide base · '+w.entry_state);
-  fields([['Base weeks',w.base_weeks],['Close',w.latest_close],['Support',w.support],['Trigger',w.trigger],['Invalidation',w.invalidation]]);
- }
- const exchange={NYSE:'NYSE',NASDAQ:'NASDAQ',NYSEAMERICAN:'AMEX',LON:'LSE',AIM:'LSE',TSX:'TSX',HKG:'HKEX',OTC:'OTC'}[row.venue];
- if(exchange&&row.code){
-  const a=add(card,'a','Open chart');a.href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(exchange+':'+row.code);a.target='_blank';a.rel='noopener noreferrer';
- }
- const source=row.source_url||w?.source_url;
- if(source&&/^https:\/\//.test(source)){const a=add(card,'a','Source data');a.href=source;a.target='_blank';a.rel='noopener noreferrer';}
- const detail=add(card,'details');add(detail,'summary','Scan evidence');
- add(detail,'pre',JSON.stringify({completed_week:row.completed_week,source:row.candle_source,weekly:row.weekly||row.weekly_ohlc,daily:row.daily,wide_base:w?.status==='matched'?w:undefined},null,2));
- return card;
-}
-async function panel(mode){
- const root=panels[mode];
- add(root,'h2',modes[mode]);
- if(mode==='retest')add(root,'a','GTLB wide base reference chart').href='/references/GTLB-wide-base.jpg';
- const form=add(root,'form');
- const label=add(form,'label','Scan date (blank uses latest completed exchange week)');
- const date=add(label,'input');date.type='date';
- const section=add(form,'details');add(section,'summary','Scanner settings');
- const grid=add(section,'div');grid.className='grid';
- const reset=add(section,'button','Restore defaults');reset.type='button';reset.className='subtle';
- const start=add(form,'button','Run scan');start.disabled=true;
- const status=add(root,'p');status.setAttribute('role','status');
- const live=add(root,'section');live.hidden=true;
- const liveTitle=add(live,'h3','Qualifying stocks');
- const liveNote=add(live,'p');
- const liveList=add(live,'div');
- const cards=new Map();
- let scanId;
- function renderLive(s){
-  if(!s.scan_id)return;
-  if(scanId!==s.scan_id){scanId=s.scan_id;cards.clear();liveList.replaceChildren();output.replaceChildren();}
-  live.hidden=false;
-  const matches=s.live_matches||[];
-  liveTitle.textContent='Qualifying stocks ('+matches.length+')';
-  liveNote.textContent=s.running?'Results appear as each stock is verified. Final ranking follows at completion.':s.error?'Scan interrupted. These are partial matches only.':'All qualifying listings found during this scan. See the final ranked shortlist below.';
-  const active=new Set();
-  for(const row of matches){
-   const key=JSON.stringify([row.venue,row.code,row.symbol]);active.add(key);
-   const signature=JSON.stringify(row);
-   const existing=cards.get(key);
-   if(!existing||existing.signature!==signature){
-    const element=liveCard(row,mode);
-    if(existing){const open=existing.element.querySelector('details')?.open;element.querySelector('details').open=Boolean(open);existing.element.replaceWith(element);}
-    else liveList.append(element);
-    cards.set(key,{element,signature});
-   }
-  }
-  for(const [key,entry] of cards)if(!active.has(key)){entry.element.remove();cards.delete(key);}
-  if(!matches.length)liveNote.textContent=s.running?'Waiting for the first qualifying stock…':s.error?'Scan interrupted before any matches were published.':'No qualifying stocks found in the evaluated data.';
- }
- const output=add(root,'div');
- const inputs={};
- const prefix='/'+mode+'/';
- let defaults,saved={},poll;
- const key='stockScannerSuite:'+mode;
- try{saved=JSON.parse(localStorage.getItem(key)||'{}');}catch{}
- function set(e,value){if(e.type==='checkbox')e.checked=value===true;else e.value=value;}
- async function refresh(){
-  clearTimeout(poll);
-  try{
-   const r=await fetch(prefix+'status');if(!r.ok)throw Error('Could not read scan status.');
-   const s=await r.json();
-   start.disabled=s.running;
-   renderLive(s);
-   if(s.running){status.textContent=s.done===s.total?'Recovering unverified listings and preparing report…':'Processed '+(s.done||0)+' of '+(s.total||'…');poll=setTimeout(refresh,1000);}
-   else if(s.error)status.textContent=s.error;
-   else if(s.report){status.textContent=(s.report.data_coverage?.incomplete?'Scan finished with incomplete market data':'Scan complete')+' · '+s.report.as_of;render(output,s.report,mode);}
-  }catch(e){status.textContent=e.message+' Retrying connection…';poll=setTimeout(refresh,3000);}
- }
- try{
-  const r=await fetch(prefix+'settings');if(!r.ok)throw Error('Could not load settings.');
-  defaults=await r.json();
-  for(const [name,f] of Object.entries(defaults)){
-   const l=add(grid,'label',f.label+' ');
-   const e=add(l,'input');inputs[name]=e;
-   e.type=typeof f.default==='boolean'?'checkbox':'number';
-   if(e.type==='number'){e.required=true;e.min=f.min;e.max=f.max;e.step=f.step;}
-   set(e,saved[name]??f.default);
-  }
-  reset.onclick=()=>{for(const [name,f] of Object.entries(defaults))set(inputs[name],f.default);try{localStorage.removeItem(key);}catch{}};
-  form.onsubmit=async e=>{
-   e.preventDefault();start.disabled=true;
-   const values=Object.fromEntries(Object.entries(inputs).map(([k,i])=>[k,i.type==='checkbox'?i.checked:i.valueAsNumber]));
-   try{
-    const r=await fetch(prefix+'scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({as_of:date.value,settings:values})});
-    if(!r.ok)throw Error((await r.json()).error);
-    try{localStorage.setItem(key,JSON.stringify(values));}catch{}
-    output.replaceChildren();await refresh();
-   }catch(error){status.textContent=error.message;start.disabled=false;}
-  };
-  await refresh();
- }catch(e){status.textContent=e.message;}
-}
-for(const [mode,title] of Object.entries(modes)){
- const tab=add(document.getElementById('tabs'),'button',title);tabs[mode]=tab;
- tab.setAttribute('role','tab');tab.id='tab-'+mode;tab.setAttribute('aria-controls','panel-'+mode);
- tab.onclick=()=>select(mode);
- const root=add(document.getElementById('panels'),'section');panels[mode]=root;
- root.id='panel-'+mode;root.setAttribute('role','tabpanel');root.setAttribute('aria-labelledby',tab.id);
- panel(mode);
-}
-select('reversal');
-</script>
+'use strict';
+const el=id=>document.getElementById(id);
+const add=(p,t,v)=>{const n=document.createElement(t);if(v!==undefined&&v!==null)n.textContent=v;p.append(n);return n};
+const fmt=v=>typeof v==='number'?Number(v.toFixed(4)).toLocaleString('en-GB'):(v??'Not available');
+const pct=v=>typeof v==='number'?v.toFixed(2)+'%':'Not available';
+const nodes=new Map();let currentId,rows=[],timer,loading=false,hasRun=false;
+function metrics(s){const p=el('metrics');p.replaceChildren();for(const [name,value] of [['Processed',fmt(s.done||0)+' / '+fmt(s.total||0)],['Qualifying listings',fmt(rows.length)],['Pending entries',fmt(rows.filter(r=>r.setups.some(x=>x.trigger!=null)).length)],['Coverage',s.report?.data_coverage?fmt(s.report.data_coverage.coverage_pct)+'%':'Pending']]){const b=add(p,'div');b.className='metric';add(b,'strong',value);add(b,'small',name)}}
+function link(p,label,url){if(!url||!/^https:\/\//.test(url))return;const a=add(p,'a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer'}
+function makeCard(row){const card=document.createElement('article');const head=add(card,'div');head.className='headline';add(head,'h3',row.symbol+' · '+(row.venue||''));add(head,'strong',fmt(row.latest_close)+' '+(row.currency||''));add(card,'p',row.company||'');const links=add(card,'div');links.className='links';
+ const exchange={NYSE:'NYSE',NASDAQ:'NASDAQ',NYSEAMERICAN:'AMEX',NYSEARCA:'AMEX',BATS:'CBOE',LON:'LSE',AIM:'LSE',TSX:'TSX',HKG:'HKEX',OTC:'OTC'}[row.venue];if(exchange&&row.code)link(links,'Open TradingView chart','https://www.tradingview.com/chart/?symbol='+encodeURIComponent(exchange+':'+row.code.replace('.','_')));link(links,'Source candles',row.source_url);
+ for(const s of row.setups){const box=add(card,'div');box.className='setup';box.dataset.family=s.family;box.dataset.stage=s.state;const h=add(box,'div');h.className='headline';add(h,'h3',s.family);const score=add(h,'span',s.score==null?'Legacy evidence':fmt(s.score)+' / 100');score.className='score';const state=add(box,'p',s.state);state.className=s.trigger==null?'watch':'stage';const fields=add(box,'dl');fields.className='fields';
+ for(const [label,value] of [['Trigger',fmt(s.trigger)],['Invalidation',fmt(s.invalidation)],['Risk',pct(s.risk_pct)],['Support',fmt(s.support)],['Distance',pct(s.distance_to_trigger_pct)],['Volume ratio',fmt(s.volume_ratio)],['Confirmation',s.rejection||'Structural evidence'],['Signal week',s.signal_week||row.completed_week]]){const d=add(fields,'div');add(d,'dt',label);add(d,'dd',value)}
+ const context=s.context||{};add(box,'small',['weekly','monthly','quarterly'].map(k=>k+': '+(context[k]?.confirmed?'bullish':context[k]?.reason?'unverified':'not confirmed')).join(' · '));const detail=add(box,'details');add(detail,'summary','Why this qualified');add(detail,'pre',JSON.stringify({evidence:s.evidence,score:s.score_components,context:s.context,source:s.candle_source},null,2))}
+ return card}
+function applyFilters(){const q=el('query').value.trim().toLowerCase(),f=el('family').value,s=el('stage').value;let count=0;const ordered=rows.slice();if(el('sort').value==='quality')ordered.sort((a,b)=>Number(b.setups.some(x=>x.trigger!=null))-Number(a.setups.some(x=>x.trigger!=null))||Math.max(...b.setups.map(x=>x.score||0))-Math.max(...a.setups.map(x=>x.score||0)));for(const row of ordered){const key=JSON.stringify([row.venue,row.code,row.symbol]),item=nodes.get(key);if(!item)continue;const match=(!q||(row.symbol+' '+row.company).toLowerCase().includes(q));let visible=0;for(const section of item.node.querySelectorAll('.setup')){section.hidden=!(match&&(!f||section.dataset.family===f)&&(!s||section.dataset.stage===s));if(!section.hidden)visible++}item.node.hidden=!visible;if(visible)count++;const target=el('cards').children[ordered.indexOf(row)];if(target!==item.node)el('cards').insertBefore(item.node,target||null)}el('matchCount').textContent='('+count+' of '+rows.length+')';el('empty').hidden=count>0;if(!count)el('empty').textContent=rows.length?'No results match these filters.':hasRun?'No qualifying setups in the evaluated data yet.':'Run a scan to begin.'}
+function update(s){if(currentId!==s.scan_id){currentId=s.scan_id;nodes.clear();el('cards').replaceChildren();el('report').hidden=true}hasRun=Boolean(s.scan_id);rows=s.live_matches||[];const active=new Set(),categories=new Set();for(const row of rows){const key=JSON.stringify([row.venue,row.code,row.symbol]);active.add(key);for(const item of row.setups)categories.add(item.family);const signature=JSON.stringify(row),old=nodes.get(key);if(!old||old.signature!==signature){const node=makeCard(row);if(old){const opened=Array.from(old.node.querySelectorAll('details')).map(x=>x.open);node.querySelectorAll('details').forEach((x,i)=>x.open=Boolean(opened[i]));old.node.replaceWith(node)}else el('cards').append(node);nodes.set(key,{node,signature})}}
+ for(const [key,item] of nodes)if(!active.has(key)){item.node.remove();nodes.delete(key)}
+ const select=el('family'),chosen=select.value,options=[...categories].sort();if(JSON.stringify(options)!==select.dataset.options){select.dataset.options=JSON.stringify(options);select.replaceChildren();add(select,'option','All setups').value='';for(const f of options)add(select,'option',f).value=f;select.value=categories.has(chosen)?chosen:'';}
+ el('run').disabled=!!s.running||loading;el('progress').max=s.total||1;el('progress').value=s.done||0;el('status').textContent=s.running?(s.total&&s.done===s.total?'Recovering unresolved listings and finalising report…':'Scanning · '+fmt(s.done||0)+' of '+fmt(s.total||0)):s.error?'Scan interrupted':s.report?'Scan finished · '+s.report.as_of:'Ready to scan';el('notice').textContent=s.error?'Partial results only: '+s.error:'';
+ if(s.running&&s.outcome_counts){const failures=Object.entries(s.outcome_counts).filter(([k])=>['rate limited','missing data','stale data','insufficient data','evaluation error','unresolved calendar','unresolved listing'].includes(k)).reduce((n,[,v])=>n+v,0);if(failures)el('notice').textContent=failures+' listings currently have unresolved data or evaluation issues. Recovery may follow.'}
+ if(s.report){const cov=s.report.data_coverage||{};el('report').hidden=false;el('coverage').textContent=fmt(cov.verified)+' verified of '+fmt(cov.eligible)+' eligible listings. '+fmt(cov.unverified)+' unverified; '+fmt(cov.excluded)+' excluded.';if(cov.incomplete)el('notice').textContent='Incomplete market data coverage. Unverified listings are not failed trading patterns.';el('families').textContent=Object.entries(s.report.family_counts||{}).map(([k,v])=>k+': '+v).join(' · ');el('outcomes').textContent=JSON.stringify({outcomes:s.outcome_counts,coverage:cov,stages:s.report.stage_counts},null,2)}
+ metrics(s);applyFilters()}
+async function refresh(){clearTimeout(timer);try{const res=await fetch('/status',{cache:'no-store'});if(!res.ok)throw Error('Could not retrieve scan status.');update(await res.json());timer=setTimeout(refresh,1000)}catch(e){el('notice').textContent=e.message+' Reconnecting…';el('run').disabled=true;timer=setTimeout(refresh,3000)}}
+el('scanForm').addEventListener('submit',async e=>{e.preventDefault();if(loading)return;loading=true;el('run').disabled=true;el('notice').textContent='';try{const res=await fetch('/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({as_of:el('asof').value})});if(!res.ok)throw Error((await res.json()).error||'Could not start scan.')}catch(err){el('notice').textContent=err.message}finally{loading=false;refresh()}});
+for(const id of ['query','family','stage','sort'])el(id).addEventListener(id==='query'?'input':'change',applyFilters);
+refresh();
+</script></body></html>
