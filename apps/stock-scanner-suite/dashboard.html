@@ -14,6 +14,7 @@ button:disabled{opacity:.5;cursor:wait}section{border:1px solid var(--line);back
 label{display:block}input:not([type=checkbox]){display:block;width:100%;border:1px solid var(--line);background:var(--bg);border-radius:5px;padding:6px;margin:4px 0 10px;color:var(--text)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px;padding:12px 0}details{margin:10px 0}summary{cursor:pointer;font-weight:650}
 a{color:var(--green)}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;margin:10px 0}td,th{padding:7px;text-align:left;border-bottom:1px solid var(--line)}
+.live-match{border:1px solid var(--line);border-radius:9px;padding:12px;margin:8px 0;overflow-wrap:anywhere}.live-match strong{color:var(--green)}.live-match p{margin:4px 0}.live-match a{display:inline-block;margin-right:14px}.live-match dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:6px;margin:8px 0}.live-match dd{margin:0;font-weight:600}.live-match dt{font-size:12px;color:var(--muted)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere}#panels>section[hidden]{display:none}
 </style>
 <main>
@@ -94,6 +95,34 @@ function render(root,r,mode){
  add(links,'span',' · ');
  add(links,'a','Download JSON and settings').href='/'+mode+'/results.json';
 }
+function liveCard(row,mode){
+ const card=document.createElement('article');card.className='live-match';
+ const heading=add(card,'strong',row.symbol+' · '+(row.venue||''));
+ add(card,'p',row.company||'');
+ const fields=(values)=>{
+  const dl=add(card,'dl');
+  for(const [label,value] of values){const block=add(dl,'div');add(block,'dt',label);add(block,'dd',num(value));}
+ };
+ if(row.status==='matched'){
+  add(card,'p',mode==='reversal'?(row.pattern||'HIVE reversal'):'Weekly breakout retest');
+  fields(mode==='reversal'?[['Close',row.latest_close],['Trigger',row.trigger],['Weekly invalidation',row.weekly_invalidation],['Currency',row.currency]]:
+   [['Close',row.latest_close],['Support',row.support],['Volume ratio',row.volume_ratio],['Invalidation',row.invalidation],['Rejection week',row.rejection_week]]);
+ }
+ const w=row.wide_base;
+ if(mode==='retest'&&w?.status==='matched'){
+  add(card,'p','Wide base · '+w.entry_state);
+  fields([['Base weeks',w.base_weeks],['Close',w.latest_close],['Support',w.support],['Trigger',w.trigger],['Invalidation',w.invalidation]]);
+ }
+ const exchange={NYSE:'NYSE',NASDAQ:'NASDAQ',NYSEAMERICAN:'AMEX',LON:'LSE',AIM:'LSE',TSX:'TSX',HKG:'HKEX',OTC:'OTC'}[row.venue];
+ if(exchange&&row.code){
+  const a=add(card,'a','Open chart');a.href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(exchange+':'+row.code);a.target='_blank';a.rel='noopener noreferrer';
+ }
+ const source=row.source_url||w?.source_url;
+ if(source&&/^https:\/\//.test(source)){const a=add(card,'a','Source data');a.href=source;a.target='_blank';a.rel='noopener noreferrer';}
+ const detail=add(card,'details');add(detail,'summary','Scan evidence');
+ add(detail,'pre',JSON.stringify({completed_week:row.completed_week,source:row.candle_source,weekly:row.weekly||row.weekly_ohlc,daily:row.daily,wide_base:w?.status==='matched'?w:undefined},null,2));
+ return card;
+}
 async function panel(mode){
  const root=panels[mode];
  add(root,'h2',modes[mode]);
@@ -106,6 +135,34 @@ async function panel(mode){
  const reset=add(section,'button','Restore defaults');reset.type='button';reset.className='subtle';
  const start=add(form,'button','Run scan');start.disabled=true;
  const status=add(root,'p');status.setAttribute('role','status');
+ const live=add(root,'section');live.hidden=true;
+ const liveTitle=add(live,'h3','Qualifying stocks');
+ const liveNote=add(live,'p');
+ const liveList=add(live,'div');
+ const cards=new Map();
+ let scanId;
+ function renderLive(s){
+  if(!s.scan_id)return;
+  if(scanId!==s.scan_id){scanId=s.scan_id;cards.clear();liveList.replaceChildren();output.replaceChildren();}
+  live.hidden=false;
+  const matches=s.live_matches||[];
+  liveTitle.textContent='Qualifying stocks ('+matches.length+')';
+  liveNote.textContent=s.running?'Results appear as each stock is verified. Final ranking follows at completion.':s.error?'Scan interrupted. These are partial matches only.':'All qualifying listings found during this scan. See the final ranked shortlist below.';
+  const active=new Set();
+  for(const row of matches){
+   const key=JSON.stringify([row.venue,row.code,row.symbol]);active.add(key);
+   const signature=JSON.stringify(row);
+   const existing=cards.get(key);
+   if(!existing||existing.signature!==signature){
+    const element=liveCard(row,mode);
+    if(existing){const open=existing.element.querySelector('details')?.open;element.querySelector('details').open=Boolean(open);existing.element.replaceWith(element);}
+    else liveList.append(element);
+    cards.set(key,{element,signature});
+   }
+  }
+  for(const [key,entry] of cards)if(!active.has(key)){entry.element.remove();cards.delete(key);}
+  if(!matches.length)liveNote.textContent=s.running?'Waiting for the first qualifying stock…':s.error?'Scan interrupted before any matches were published.':'No qualifying stocks found in the evaluated data.';
+ }
  const output=add(root,'div');
  const inputs={};
  const prefix='/'+mode+'/';
@@ -119,10 +176,11 @@ async function panel(mode){
    const r=await fetch(prefix+'status');if(!r.ok)throw Error('Could not read scan status.');
    const s=await r.json();
    start.disabled=s.running;
-   if(s.running){status.textContent=s.done===s.total?'Recovering unverified listings and preparing report…':'Processed '+(s.done||0)+' of '+(s.total||'…');poll=setTimeout(refresh,1500);}
+   renderLive(s);
+   if(s.running){status.textContent=s.done===s.total?'Recovering unverified listings and preparing report…':'Processed '+(s.done||0)+' of '+(s.total||'…');poll=setTimeout(refresh,1000);}
    else if(s.error)status.textContent=s.error;
    else if(s.report){status.textContent=(s.report.data_coverage?.incomplete?'Scan finished with incomplete market data':'Scan complete')+' · '+s.report.as_of;render(output,s.report,mode);}
-  }catch(e){status.textContent=e.message;start.disabled=false;}
+  }catch(e){status.textContent=e.message+' Retrying connection…';poll=setTimeout(refresh,3000);}
  }
  try{
   const r=await fetch(prefix+'settings');if(!r.ok)throw Error('Could not load settings.');
