@@ -10,6 +10,7 @@ FIELDS = {
     'weekly_close': ('Minimum weekly close position (%)', 55, 0, 100, .1),
     'next_week': ('Allow confirmation on the following weekly close', True, 0, 1, 1),
     'daily_window': ('Daily confirmation window after rejection in sessions', 12, 3, 35, 1),
+    'hive_only': ('HIVE sequence only (exclude generic daily setups)', False, 0, 1, 1),
     'hive_proximity': ('HIVE maximum distance above rejection low (%)', 3.5, 0, 30, .1),
     'rejection_proximity': ('Sweep and rejection maximum distance above low (%)', 2.5, 0, 30, .1),
     'sweep_close': ('Minimum daily sweep close position (%)', 60, 0, 100, .1),

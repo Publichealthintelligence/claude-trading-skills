@@ -25,7 +25,7 @@ TEMPLATE = retest_app.TEMPLATE
 
 def settings(mode):
     if mode == 'reversal':
-        return {k: dict(label=label, default=default, min=lo, max=hi, step=step)
+        return {k: dict(label=label, default=True if k == 'hive_only' else default, min=lo, max=hi, step=step)
                 for k, (label, default, lo, hi, step) in FIELDS.items()}
     defaults = Rules()
     result = {k: dict(label=f'{label} ({unit})', min=lo, max=hi,
@@ -47,7 +47,7 @@ def prepare(mode, body):
     if not isinstance(values, dict):
         raise ValueError('Scanner settings must be an object.')
     if mode == 'reversal':
-        rules = parse(values)
+        rules = parse({'hive_only': True, **values})
         return lambda progress: weekly_app.run(
             feeds.csv_values(TEMPLATE.read_text(encoding='utf-8-sig')), cutoff, rules=rules,
             progress=progress)

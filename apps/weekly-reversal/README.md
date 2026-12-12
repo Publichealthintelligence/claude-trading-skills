@@ -20,13 +20,17 @@ No finance API key is required. The app tries Yahoo Finance's chart endpoint, th
 ticker,exchange,currency,date,open,high,low,close
 ```
 
-Use exchange session dates in ISO format, with the sheet's listing exchange and ticker code. Prices should use a consistent split adjustment across the entire OHLC series. The live feeds can cover different lookbacks. The supplied scan date is exclusive so it never treats that date's unfinished session as complete. To include a Friday's close, use Saturday or later.
+Use exchange session dates in ISO format, with the sheet's listing exchange and ticker code. Prices should use a consistent split adjustment across the entire OHLC series. The live feeds can cover different lookbacks. The selected exchange week's final session is included on the selected date only after its official close. Unfinished weekly sessions are excluded.
 
 ```powershell
 .\.venv\Scripts\python.exe app.py --cli --sheet-csv stock-groups.csv --candles-csv prices.csv --as-of 2026-12-06 --output report.json
 ```
 
 Omit `--candles-csv` for live market data, or `--sheet-csv` to read the configured sheet. For CSV output use a `.csv` output path. Keep personal inputs outside the public repository. The output reports charts and modeled outcomes separately.
+
+## HIVE preference in the Stock Scanner Suite
+
+The hosted Weekly Reversal scanner defaults to HIVE-only daily confirmation. It searches for the first qualifying HIVE sequence in the original 12-session window rather than letting an earlier generic sweep or rejection consume the signal. The original weekly support and confirmation rules, HIVE geometry, gap classifications, fixed trigger, ranking and invalidation are retained. Turn off HIVE sequence only in Scanner settings to restore the original mixed-pattern behavior. The standalone scanner keeps its original mixed-pattern default. The second Weekly Breakout Retest strategy remains independent and uses its original rules.
 
 ## Audit of the 4 December 2026 run
 

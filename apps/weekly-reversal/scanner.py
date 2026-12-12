@@ -54,6 +54,8 @@ def daily_pattern(bars, low_index, rules=DEFAULTS):
                 gap = 'open below prior low, ranges overlap'
             return Pattern(i, bar.high, min(previous.low, bar.low), 'HIVE sequence, ' + gap,
                            bars[i - 2:i + 1])
+        if rules.get('hive_only', False):
+            continue
         if bar.low <= low * (1 + rules['rejection_proximity'] / 100) and bar.low < previous.low < bar.close and recovery >= rules['sweep_close'] / 100:
             return Pattern(i, bar.high, bar.low, 'daily sweep and reclaim', bars[i - 1:i + 1])
         if (bar.low <= low * (1 + rules['rejection_proximity'] / 100) and bar.close > bar.open and recovery >= rules['rejection_close'] / 100
@@ -67,20 +69,9 @@ def daily_pattern(bars, low_index, rules=DEFAULTS):
     return None
 
 
-def bearish_week(bar):
-    """Reject decisive selling, not every red candle."""
-    span = bar.high - bar.low
-    return (span > 0 and bar.open - bar.close >= .50 * span
-            and (bar.close - bar.low) / span <= .35)
-
-
 def screen(bars, rules=DEFAULTS):
     """Screen dated daily candles through an already verified exchange week end."""
     weekly = aggregate(bars)
-    if not weekly:
-        return {'status': 'insufficient data'}
-    if bearish_week(weekly[-1]):
-        return {'status': 'failed screen', 'reason': 'Latest weekly candle shows decisive bearish selling'}
     for j in range(len(weekly) - 1, max(rules['weekly_min_history'] - 1, len(weekly) - rules['candidate_weeks'] - 1), -1):
         bar = weekly[j]
         prior = weekly[max(0, j - rules['support_weeks']):j]
@@ -107,8 +98,7 @@ def screen(bars, rules=DEFAULTS):
         result = dict(weekly=bar, support=base, support_method=method, weekly_confirmed=confirmed,
                       kind='sweep and reclaim' if bar.low < base.low else 'support held',
                       weekly_invalidation=bar.low)
-        primary_broken = (any(x.low < bar.low for x in bars[low_index + 1:])
-                          or weekly[-1].close <= base.low)
+        primary_broken = any(x.low < bar.low for x in bars[low_index + 1:])
         pattern = daily_pattern(bars, low_index, rules)
         if pattern is None:
             return dict(result, status='invalidated' if primary_broken else 'awaiting daily')
