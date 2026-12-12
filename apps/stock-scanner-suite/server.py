@@ -70,7 +70,7 @@ def prepare(mode, body):
     rules = parse_rules({k: v for k, v in values.items() if k not in {*feeds.FLOORS, 'require_gap', 'include_wide_base'}}, gap)
     floors = {k: v for k, v in parse({k: v for k, v in values.items() if k in feeds.FLOORS}).items()
               if k in feeds.FLOORS}
-    return lambda progress, publish=lambda row: None: retest_app.scan(cutoff, rules=rules, price_floors=floors, include_wide_base=wide, progress=progress, market_store=shared_store())
+    return lambda progress, publish=lambda row: None: retest_app.scan(cutoff, rules=rules, price_floors=floors, include_wide_base=wide, progress=progress, market_store=shared_store(), on_result=publish)
 
 
 class Handler(BaseHTTPRequestHandler):
