@@ -124,7 +124,8 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
                                    data_access=access[0] if access else 'direct feed')
                 continue
             return dict(row, **result, attempts=attempts, candle_source=source, source_url=url,
-                        currency=currency, latest_close=bars[-1].close, last_candle=bars[-1].day)
+                        currency=currency, latest_close=bars[-1].close, last_candle=bars[-1].day,
+                        data_access=access[0] if access else 'direct feed')
         if provisional is not None:
             return provisional
         return dict(row, status=statuses[-1] if statuses else 'missing data', attempts=attempts)
