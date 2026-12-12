@@ -67,10 +67,10 @@ def live_listing(row):
 
 
 def final_report(report):
-    rows=report['rows']
+    rows=[dict(row, setups=setups_for(row)) for row in report['rows']]
     listings=[item for row in rows if (item:=live_listing(row)) is not None]
     listings.sort(key=lambda r:max((s.get('trigger') is not None,s.get('score') or 0) for s in r['setups']),reverse=True)
     family_counts=Counter(s['family'] for r in listings for s in r['setups'])
     stage_counts=Counter(s['state'] for r in listings for s in r['setups'])
-    return dict(report,qualified_listings=len(listings),family_counts=dict(family_counts),
+    return dict(report,rows=rows,qualified_listings=len(listings),family_counts=dict(family_counts),
                 stage_counts=dict(stage_counts),unified_shortlist=listings[:20])
