@@ -123,6 +123,16 @@ class MarketStore:
                     pass
         return [[*bar, volumes.get(bar.day)] for bar in bars]
 
+    def clean_snapshot(self, records, cutoff, sessions, ends):
+        # An older gap must not invalidate an otherwise complete legacy window.
+        # Never bridge or interpolate gaps: the wide-base scanner gets only verified history.
+        try:
+            return self.clean(records, cutoff, sessions, ends)
+        except feeds.FeedError:
+            start = (date.fromisoformat(cutoff)-timedelta(days=364)).isoformat()
+            recent = [r for r in records if r[0] >= start]
+            return self.clean(recent, cutoff, sessions, ends)
+
     def wait_for_recovery(self):
         # One bounded cooldown wait shared by the recovery pass, not per ticker.
         delays = [max(0, gate.blocked_until-gate.clock()) for gate in self.gates.values()]
@@ -182,14 +192,14 @@ class MarketStore:
                         full_time, access = old[4], 'incremental update'
                     except feeds.FeedError:
                         _,currency,new,url = full()
-                        rows = self.clean(new,cutoff,sessions,ends)
+                        rows = self.clean_snapshot(new,cutoff,sessions,ends)
                 else:
                     # Price revisions and splits invalidate the earlier snapshot.
                     _,currency,new,url = full()
-                    rows = self.clean(new,cutoff,sessions,ends)
+                    rows = self.clean_snapshot(new,cutoff,sessions,ends)
             else:
                 _,currency,new,url = full()
-                rows = self.clean(new,cutoff,sessions,ends)
+                rows = self.clean_snapshot(new,cutoff,sessions,ends)
             if currency not in feeds.FLOORS:
                 raise feeds.FeedError('unresolved currency', f'Unsupported currency {currency!r}')
             self.save(key,cutoff,currency,url,now,full_time,rows)
@@ -211,6 +221,7 @@ def coverage(rows, *, wide=False):
                 r.get('last_candle') and r.get('last_candle') == r.get('completed_week')):
             counts[r['status']] = counts.get(r['status'],0)+1
     return dict(total=len(rows), excluded=excluded, eligible=len(rows)-excluded,
+                volume_unverified=sum(r['status']=='volume unverified' for r in rows),
                 verified=verified, unverified=unresolved,
                 coverage_pct=round(100*verified/max(1,len(rows)-excluded),2),
                 incomplete=bool(unresolved), failures=counts, data_access=access,
