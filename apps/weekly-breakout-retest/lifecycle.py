@@ -67,6 +67,8 @@ def classify(item,daily,volumes,*,as_of=None):
             secondary=('retest' in x.get('family','') or 'absorption' in x.get('family',''))
             state='valid retest or secondary entry' if secondary else 'entry confirmed and actionable'
             reason='Dated confirmation, intact stop and price within frozen entry zone'
+        elif not first_cross and len(later)>20:
+            state,reason='developing setup','Untriggered confirmation older than 20 completed sessions; require new confirmation'
         elif latest.close>=zone_low:
             state,reason='awaiting confirmation','Entry zone reached; breakout trigger not yet touched'
         elif entry-latest.close<=min(.06*entry,2*atr):
@@ -100,7 +102,7 @@ def classify(item,daily,volumes,*,as_of=None):
             'alignment':5*align/3}
     x.update(state=state,previous_state=x.get('state'),lifecycle_version=VERSION,
         opportunity_score=round(sum(points.values()),2),opportunity_components=points,
-        actionable=state in ELIGIBLE,entry_trigger=entry if confirmed else None,
+        eligible=state in ELIGIBLE,actionable=state in ('entry confirmed and actionable','valid retest or secondary entry'),entry_trigger=entry if confirmed else None,
         entry_mode=mode if confirmed else None,entry_zone_low=zone_low,entry_zone_high=zone_high,
         confirmation_date=known if confirmed else None,market_date=latest.day,latest_close=latest.close,
         sessions_since_confirmation=len(later) if confirmed else None,
