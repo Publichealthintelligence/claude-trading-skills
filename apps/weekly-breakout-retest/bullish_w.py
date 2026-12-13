@@ -52,5 +52,6 @@ def evaluate_bwr(daily, volumes, context, next_session, weekly_cutoff=None):
                         matches.append(dict(family=FAMILY+' ('+timeframe+')',state='pending breakout',score=sum(points.values()),score_components=points,origin_week=bars[a].day,signal_week=ret.day,latest_close=close,support=neck,trigger=trigger,invalidation=stop,volume_ratio=None,rejection='neckline retest lower wick',evidence=dict(timeframe=timeframe,w_lows=[bars[a].day,bars[z].day],neckline=neck,breakout=breakout.day,rejection=ret.day)))
     best={}
     for item in matches:
-        best.setdefault(item['family'],item)
+        key=(item['family'],item['signal_week'],item['trigger'],item['invalidation']) if weekly_cutoff is not None else item['family']
+        best.setdefault(key,item)
     return dict(status='matched' if best else 'no qualifying BWR',matches=list(best.values()))
