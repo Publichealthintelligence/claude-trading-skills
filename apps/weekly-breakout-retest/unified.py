@@ -73,8 +73,13 @@ def live_listing(row):
 def final_report(report):
     rows=[dict(row, setups=setups_for(row)) for row in report['rows']]
     listings=[item for row in rows if (item:=live_listing(row)) is not None]
-    listings.sort(key=lambda r:max(ranking(s) for s in r['setups']),reverse=True)
+    lifecycle_mode=any('lifecycle_setups' in row for row in rows)
+    if lifecycle_mode:
+        listings.sort(key=lambda r:max(ranking(s) for s in r['setups']),reverse=True)
+    else:
+        listings.sort(key=lambda r:max((s.get('trigger') is not None,s.get('score') or 0) for s in r['setups']),reverse=True)
+    qualified=sum(any(s.get('state') in ELIGIBLE for s in r['setups']) for r in listings) if lifecycle_mode else len(listings)
     family_counts=Counter(s['family'] for r in listings for s in r['setups'])
     stage_counts=Counter(s['state'] for r in listings for s in r['setups'])
-    return dict(report,rows=rows,qualified_listings=sum(any(s.get('state') in ELIGIBLE for s in r['setups']) for r in listings), historical_or_developing_listings=sum(not any(s.get('state') in ELIGIBLE for s in r['setups']) for r in listings), family_counts=dict(family_counts),
+    return dict(report,rows=rows,qualified_listings=qualified, historical_or_developing_listings=len(listings)-qualified, family_counts=dict(family_counts),
                 stage_counts=dict(stage_counts),unified_shortlist=listings[:20])
