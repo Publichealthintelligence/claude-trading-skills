@@ -29,8 +29,9 @@ def setups_for(row, *, raw=False):
             x['state']='pending breakout'
         # Retain independently identified families, prefer a pending valid setup.
         rank=lambda y:(y.get('trigger') is not None,y.get('score') or 0)
-        if family not in choices or rank(x)>rank(choices[family]):
-            choices[family]=x
+        key=(family,x.get('signal_week'),trigger,stop) if raw else family
+        if key not in choices or rank(x)>rank(choices[key]):
+            choices[key]=x
 
     for name in ('structure','demand','supply','amr','bwr','asa'):
         section=row.get(name) or {}
@@ -40,7 +41,7 @@ def setups_for(row, *, raw=False):
     # Older detector evidence remains in the full export. It must not
     # generate a duplicate family or claim a fresh entry from an older week.
     if row.get('status')=='matched' and row.get('rejection_week')==row.get('completed_week'):
-        if not {'consolidation retest','structure break retest'} & choices.keys():
+        if not {'consolidation retest','structure break retest'} & {x['family'] for x in choices.values()}:
             bar=row['weekly_ohlc']
             accept(dict(family='consolidation retest',state='pending breakout',
                 score=None,signal_week=row['rejection_week'],origin_week=row.get('breakout_week'),
