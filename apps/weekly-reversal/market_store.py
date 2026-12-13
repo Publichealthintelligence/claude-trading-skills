@@ -13,7 +13,7 @@ from urllib.error import HTTPError, URLError
 
 import feeds
 
-HISTORY = 1461
+HISTORY = 2922
 OVERLAP = 21
 FULL_REFRESH_SECONDS = 7 * 86400
 SAME_SESSION_TTL = 6 * 3600
@@ -85,7 +85,7 @@ class MarketStore:
     @lru_cache(maxsize=64)
     def calendar(self, venue, cutoff, completed_daily=False):
         try:
-            return feeds.exchange_sessions(venue, cutoff, history_days=1500, completed_daily=completed_daily)
+            return feeds.exchange_sessions(venue, cutoff, history_days=3000 if completed_daily else 1500, completed_daily=completed_daily)
         except (KeyError, ValueError):
             return feeds.exchange_sessions(venue, cutoff, completed_daily=completed_daily)
 
