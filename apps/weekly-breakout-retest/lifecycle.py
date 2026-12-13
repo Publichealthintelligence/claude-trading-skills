@@ -1,6 +1,7 @@
 """Causal lifecycle for long-side opportunities. Not a return forecast."""
 from statistics import median
 from math import isfinite
+from hashlib import sha256
 
 VERSION='lifecycle-v1'
 PRIORITY={'entry confirmed and actionable':6,'valid retest or secondary entry':5,
@@ -49,14 +50,18 @@ def classify(item,daily,volumes,*,as_of=None):
         zone_low=max(stop,entry-tolerance)
         zone_high=entry+tolerance
         crossed=[b for b in later if b.high>=entry]
-        first_cross=known if mode=='confirmation close' else (crossed[0].day if crossed else None)
+        observed=ev.get('first_crossing')
+        first_cross=known if mode=='confirmation close' else min([d for d in (observed, crossed[0].day if crossed else None) if d and d<=latest.day],default=None)
         excursion=max([b.high for b in later]+[entry])
         breached=any(b.low<=stop for b in later) or latest.close<=stop
         risk=(latest.close-stop)/latest.close
         if breached:
             state,reason='setup invalidated','Structural stop reached after confirmation'
+        elif first_cross and first_cross<known:
+            state,reason='entry missed','Trigger reached before all required confirmations were available'
         elif excursion>zone_high and first_cross:
-            state,reason='overextended','Original entry zone exceeded; require a genuinely new retest'
+            state='overextended' if latest.close>zone_high else 'entry missed'
+            reason='Original entry zone exceeded; require a genuinely new retest'
         elif latest.close>zone_high:
             state,reason='overextended','Latest close above frozen entry zone'
         elif first_cross and (latest.close<zone_low or len(later)>5):
@@ -81,7 +86,8 @@ def classify(item,daily,volumes,*,as_of=None):
         reason='Missing or inconsistent stop or volatility evidence'
     # A target is a prior observable swing high above current price, not a
     # promised return. No target is invented for stocks in price discovery.
-    pivots=[b.high for i,b in enumerate(history[:-2]) if i>=2 and b.high>=max(t.high for t in history[i-2:i+3])]
+    recent=history[-252:]
+    pivots=[b.high for i,b in enumerate(recent[:-2]) if i>=2 and b.high>=max(t.high for t in recent[i-2:i+3])]
     resistance=min((h for h in pivots if h>latest.close),default=None)
     risk_amount=latest.close-stop if positive(stop) and latest.close>stop else None
     upside=resistance-latest.close if resistance else None
@@ -100,7 +106,9 @@ def classify(item,daily,volumes,*,as_of=None):
             'reward':min(10,5*rr) if rr is not None else 0,
             'volume':min(5,2.5*rv) if isinstance(rv,(int,float)) and isfinite(rv) and rv>=0 else 0,
             'alignment':5*align/3}
-    x.update(state=state,previous_state=x.get('state'),lifecycle_version=VERSION,
+    zone_distance=max(zone_low-latest.close,latest.close-zone_high,0) if zone_low is not None else None
+    identity=sha256(repr((x.get('family'),x.get('origin_week'),known,entry,stop)).encode()).hexdigest()[:24] if confirmed else None
+    x.update(opportunity_id=identity,state=state,previous_state=x.get('state'),lifecycle_version=VERSION,
         opportunity_score=round(sum(points.values()),2),opportunity_components=points,
         eligible=state in ELIGIBLE,actionable=state in ('entry confirmed and actionable','valid retest or secondary entry'),entry_trigger=entry if confirmed else None,
         entry_mode=mode if confirmed else None,entry_zone_low=zone_low,entry_zone_high=zone_high,
@@ -108,7 +116,58 @@ def classify(item,daily,volumes,*,as_of=None):
         sessions_since_confirmation=len(later) if confirmed else None,
         first_trigger_date=first_cross,maximum_high_since_confirmation=excursion,
         confirmation_atr=atr,distance_from_entry_pct=distance,distance_atr=distance_atr,
+        distance_from_zone_pct=100*zone_distance/latest.close if zone_distance is not None else None,
+        distance_from_zone_atr=zone_distance/atr if zone_distance is not None and positive(atr) else None,
         risk_pct=100*risk_amount/latest.close if risk_amount else None,
         nearest_resistance=resistance,remaining_upside_pct=100*upside/latest.close if upside is not None else None,
         reward_risk=rr,median_daily_turnover=turnover,lifecycle_reason=reason)
     return x
+
+
+def secondary_retest(original,daily,volumes):
+    """A fresh daily support reclaim following a previously exceeded entry zone.
+    No renewal merely because price returns; require an intervening advance,
+    distinct completed bullish rejection, and intact original structure.
+    """
+    if original.get('state') not in ('entry missed','overextended'):
+        return None
+    entry=original.get('entry_trigger')
+    upper=original.get('entry_zone_high')
+    lower=original.get('entry_zone_low')
+    stop=original.get('invalidation')
+    first=original.get('first_trigger_date')
+    if not all(positive(x) for x in (entry,upper,lower,stop)) or not first:
+        return None
+    after=[b for b in daily if b.day>first]
+    if len(after)<4 or any(b.low<=stop for b in after):
+        return None
+    for i in range(max(3,len(after)-5),len(after)):
+        green,red=after[i],after[i-1]
+        advance=after[:i-1]
+        if len(advance)<2 or max(b.high for b in advance)<=upper or not any(b.close>upper for b in advance):
+            continue
+        if not lower<=green.low<=upper or green.close<=max(entry,green.open):
+            continue
+        span=green.high-green.low
+        if span<=0 or (green.close-green.low)/span<.60:
+            continue
+        engulf=red.close<red.open and green.close>red.open
+        wick=(green.open-green.low)/span>=.30
+        if not (engulf or wick):
+            continue
+        new_stop=min(red.low,green.low) if engulf else green.low
+        if new_stop<=stop:
+            continue
+        candidate=dict(family=original['family']+' secondary daily retest',state='confirmed reclaim',
+            score=original.get('score'),signal_week=green.day,origin_week=original.get('origin_week'),
+            support=entry,invalidation=new_stop,trigger=None,context=original.get('context'),
+            candle_source=original.get('candle_source'),rejection='independent daily support reclaim',
+            evidence=dict(timeframe='daily',entry_confirmation_close=green.close,
+                original_opportunity_id=original.get('opportunity_id'),
+                original_confirmation_date=original.get('confirmation_date'),
+                original_trigger=entry,original_invalidation=stop,
+                retest_date=green.day,intervening_high=max(b.high for b in advance)))
+        result=classify(candidate,daily,volumes)
+        if result and result['state']=='valid retest or secondary entry':
+            return result
+    return None
