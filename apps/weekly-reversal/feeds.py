@@ -177,7 +177,7 @@ def stock_analysis(venue, code, *, volume=False):
     return 'Stock Analysis', normalize_currency(currency_field[1]), bars, url
 
 
-def exchange_sessions(venue, as_of, *, history_days=390):
+def exchange_sessions(venue, as_of, *, history_days=390, completed_daily=False):
     import exchange_calendars as calendars
     supplied = date.fromisoformat(as_of)
     start = supplied - timedelta(days=history_days)
@@ -193,6 +193,10 @@ def exchange_sessions(venue, as_of, *, history_days=390):
     if not ends:
         raise ValueError('No completed exchange week before the requested date.')
     cutoff = max(ends)
+    if completed_daily:
+        completed = [day for part in grouped.values() for day in part if day < as_of or (day == as_of and calendar.session_close(day).to_pydatetime() <= now)]
+        if completed:
+            cutoff = max(completed)
     days = [day for part in grouped.values() for day in part if day <= cutoff]
     return cutoff, ends, days
 
