@@ -4,6 +4,8 @@ from scanner import Candle
 from lifecycle import classify,ranking,ELIGIBLE,secondary_retest
 from unified import setups_for,final_report
 from accumulation_absorption import evaluate_asa
+from validation_replay import evaluate_forward
+from unittest.mock import patch
 import feeds
 
 def candle(i,o,h,l,c):
@@ -97,6 +99,29 @@ class LifecycleTests(unittest.TestCase):
         r=classify(x,b,{})
         self.assertIsNone(r['nearest_resistance'])
         self.assertIsNone(r['reward_risk'])
+
+    def test_same_bar_entry_and_stop_is_conservative(self):
+        b=history()
+        x=classify(candidate(b),b,{})
+        outcome=evaluate_forward(x,[candle(25,99,102,94,101)])
+        self.assertIsNotNone(outcome)
+        self.assertTrue(outcome['ambiguous_entry_stop'])
+        self.assertLess(outcome['net_return_pct'],0)
+
+    def test_scan_integrates_latest_daily_data(self):
+        from run import scan
+        cutoff,ends,sessions=feeds.exchange_sessions('NYSE','2026-12-09',history_days=3000,completed_daily=True)
+        records=[[d,100,102,98,100,1000] for d in sessions[-800:]]
+        listing=dict(symbol='TEST',venue='NYSE',code='TEST',company='Test',
+                     instrument='stock',groups=[])
+        with patch.object(feeds,'universe',return_value=[listing]),patch.object(feeds,'yahoo',return_value=('Yahoo Finance','USD',records,'https://example.test/chart')):
+            report=scan('2026-12-09',symbols=['TEST'],workers=1,include_demand=True,unified_mode=True)
+        row=report['rows'][0]
+        self.assertEqual(row.get('market_cutoff'),'2026-12-09',row)
+        self.assertEqual(row.get('completed_week'),'2026-12-04',row)
+        self.assertEqual(row.get('last_candle'),cutoff,row)
+        self.assertIn('lifecycle_setups',row)
+        self.assertEqual(report['data_coverage']['verified'],1)
 
     def test_daily_cutoff_not_weekly(self):
         weekly,_,_=feeds.exchange_sessions('NYSE','2026-12-09')
