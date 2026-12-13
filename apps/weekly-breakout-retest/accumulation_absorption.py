@@ -4,26 +4,32 @@ A deterministic, causal weekly OHLCV heuristic; not order-flow measurement.
 from statistics import median
 from math import isfinite
 from scanner import aggregate, week
+from wide_base import completed_periods
+from bisect import bisect_right
 
 ASSET_ID = 'HEI-W-20261212-001'
 EARLY = 'accumulation sweep bullish reclaim'
 LATE = 'post-recovery selling pressure absorption'
 
 
-def evaluate_asa(daily, volumes, context=None):
-    bars = aggregate(daily)
-    if len(bars) < 16:
+def _evaluate_asa(daily, volumes, context, bars, timeframe, audit=False):
+    if len(bars) < (12 if timeframe=='quarterly' else 16):
         return dict(status='insufficient history', matches=[])
-    latest = bars[-1]
-    weekly_volume = {}
-    for b in daily:
-        weekly_volume.setdefault(week(b.day), []).append(volumes.get(b.day))
+    latest = daily[-1]
+    dates=[x.day for x in bars]
+    period_volume={}
+    for bar in daily:
+        i=bisect_right(dates,bar.day)
+        if i and dates[i-1]==bar.day:
+            i-=1
+        if i<len(dates):
+            period_volume.setdefault(dates[i],[]).append(volumes.get(bar.day))
     def average(b):
-        v = weekly_volume.get(week(b.day), [])
+        v=period_volume.get(b.day,[])
         return sum(v)/len(v) if v and all(isinstance(x,(int,float)) and isfinite(x) and x>=0 for x in v) else None
     def ratio(i):
-        current = average(bars[i])
-        prior = [average(x) for x in bars[max(0,i-10):i]]
+        current=average(bars[i])
+        prior=[average(x) for x in bars[max(0,i-10):i]]
         return current/median(prior) if current is not None and len(prior)==10 and None not in prior and median(prior)>0 else None
     def bullish_reclaim(red, green):
         width = green.high-green.low
@@ -36,7 +42,7 @@ def evaluate_asa(daily, volumes, context=None):
     def emit(family, i, floor, stop, origin, evidence):
         signal = bars[i]
         later = [x for x in daily if x.day>signal.day]
-        if latest.close<=stop or any(x.low<=stop for x in later):
+        if not audit and (latest.close<=stop or any(x.low<=stop for x in later)):
             return
         risk=100*(1-stop/latest.close)
         distance=100*(signal.high/latest.close-1)
@@ -49,12 +55,12 @@ def evaluate_asa(daily, volumes, context=None):
         rv=ratio(i)
         points=dict(structure=35, sweep_or_absorption=30, confirmation=25,
                     volume=min(10,5*rv) if rv is not None else 0)
-        item=dict(family=family,state=state,score=round(sum(points.values()),2),
+        item=dict(family=family if timeframe=='weekly' else family+' ('+timeframe+')',state=state,score=round(sum(points.values()),2),
                   score_components=points,signal_week=signal.day,origin_week=origin,
                   support=floor,trigger=trigger,invalidation=stop,
                   latest_close=latest.close,volume_ratio=rv,
                   rejection='weekly bullish close above preceding bearish open',
-                  evidence=dict(evidence, timeframe='weekly',reference_asset=ASSET_ID,
+                  evidence=dict(evidence, timeframe=timeframe,reference_asset=ASSET_ID,
                                 confirmation=candle_data(signal),entry_confirmation_close=signal.close,
                                 optional_continuation_high=signal.high,confirmation_level=signal.high,
                                 trigger_crossed=crossed,risk_pct=risk,distance_pct=distance))
@@ -146,3 +152,19 @@ def evaluate_asa(daily, volumes, context=None):
                 close_above_bearish_open=green.close-red.open))
     return dict(status='matched' if matches else 'no qualifying ASA',
                 matches=list(matches.values()),origins_found=len(origins))
+
+
+def evaluate_asa(daily, volumes, context=None, next_session=None, weekly_cutoff=None):
+    weekly=aggregate([b for b in daily if not weekly_cutoff or b.day<=weekly_cutoff])
+    periods=[('weekly',weekly)]
+    if weekly_cutoff is not None:
+        periods.append(('daily',daily))
+        if next_session:
+            periods.extend([('monthly',completed_periods(daily,1,next_session)),('quarterly',completed_periods(daily,3,next_session))])
+    matches=[]
+    statuses={}
+    for timeframe,bars in periods:
+        result=_evaluate_asa(daily,volumes,context,bars,timeframe,audit=weekly_cutoff is not None)
+        statuses[timeframe]=result['status']
+        matches.extend(result['matches'])
+    return dict(status='matched' if matches else 'no qualifying ASA',matches=matches,timeframe_status=statuses)
