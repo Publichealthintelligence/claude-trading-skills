@@ -1,5 +1,6 @@
 import unittest
 from datetime import date,timedelta
+from calendar import monthrange
 from scanner import Candle
 from accumulation_absorption import evaluate_asa,EARLY,LATE
 
@@ -59,6 +60,26 @@ class ASATests(unittest.TestCase):
         b=self.fixture()
         b.append(Candle((date.fromisoformat(b[-1].day)+timedelta(weeks=1)).isoformat(),123,124,110,112))
         self.assertNotIn(LATE,self.families(b))
+    def test_multitimeframe_schematic_replay(self):
+        source=self.fixture()
+        # One representative candle per completed period, solely to exercise
+        # aggregation/recognition; production requires full exchange sessions.
+        for months,tf in ((1,'monthly'),(3,'quarterly')):
+            rows=[]
+            for i,b in enumerate(source):
+                offset=i*months+months-1
+                y,m=2018+offset//12,offset%12+1
+                day=date(y,m,monthrange(y,m)[1]).isoformat()
+                rows.append(b._replace(day=day))
+            next_day=(date.fromisoformat(rows[-1].day)+timedelta(days=1)).isoformat()
+            result=evaluate_asa(rows,{},next_session=next_day,weekly_cutoff=rows[-1].day)
+            match=next(x for x in result['matches'] if x['family']==LATE+' ('+tf+')')
+            self.assertEqual(match['signal_week'],rows[-1].day)
+            self.assertEqual(match['evidence']['timeframe'],tf)
+            self.assertEqual(match['evidence']['entry_confirmation_close'],123)
+        result=evaluate_asa(source,{},next_session='2024-06-17',weekly_cutoff=source[-1].day)
+        self.assertIn(LATE+' (daily)',{x['family'] for x in result['matches']})
+
     def test_volume_is_evidence_not_gate(self):
         b=self.fixture()
         r=self.families(b,{x.day:100 for x in b})

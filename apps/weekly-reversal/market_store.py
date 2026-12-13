@@ -13,7 +13,7 @@ from urllib.error import HTTPError, URLError
 
 import feeds
 
-HISTORY = 1461
+HISTORY = 2922
 OVERLAP = 21
 FULL_REFRESH_SECONDS = 7 * 86400
 SAME_SESSION_TTL = 6 * 3600
@@ -83,11 +83,11 @@ class MarketStore:
             yield db
 
     @lru_cache(maxsize=64)
-    def calendar(self, venue, cutoff):
+    def calendar(self, venue, cutoff, completed_daily=False):
         try:
-            return feeds.exchange_sessions(venue, cutoff, history_days=1500)
+            return feeds.exchange_sessions(venue, cutoff, history_days=3000 if completed_daily else 1500, completed_daily=completed_daily)
         except (KeyError, ValueError):
-            return feeds.exchange_sessions(venue, cutoff)
+            return feeds.exchange_sessions(venue, cutoff, completed_daily=completed_daily)
 
     def get_saved(self, key):
         with self.connect() as db:
@@ -140,11 +140,11 @@ class MarketStore:
         if delay:
             time.sleep(delay)
 
-    def get(self, provider, venue, code, cutoff, *, volume=False, history_days=366):
+    def get(self, provider, venue, code, cutoff, *, volume=False, history_days=366, completed_daily=False):
         key = (venue, code, provider)
         gate = self.gates[provider]
         with self.locks[hash(key) % len(self.locks)]:
-            _, ends, sessions = self.calendar(venue, cutoff)
+            _, ends, sessions = self.calendar(venue, cutoff, completed_daily)
             now = self.clock()
             old = self.get_saved(key)
             def result(currency, url, rows, access):
@@ -209,7 +209,7 @@ class MarketStore:
 def coverage(rows, *, wide=False):
     """Account for every listing, never confuse a failed pattern with missing OHLC."""
     excluded = sum(r['status'] == 'excluded instrument' for r in rows)
-    verified = sum(bool(r.get('last_candle')) and r.get('last_candle') == r.get('completed_week') for r in rows)
+    verified = sum(bool(r.get('last_candle')) and r.get('last_candle') == r.get('market_cutoff',r.get('completed_week')) for r in rows)
     unresolved = len(rows)-excluded-verified
     counts = {}
     access = {}
@@ -218,7 +218,7 @@ def coverage(rows, *, wide=False):
         if mode:
             access[mode] = access.get(mode,0)+1
         if r['status'] != 'excluded instrument' and not (
-                r.get('last_candle') and r.get('last_candle') == r.get('completed_week')):
+                r.get('last_candle') and r.get('last_candle') == r.get('market_cutoff',r.get('completed_week'))):
             counts[r['status']] = counts.get(r['status'],0)+1
     return dict(total=len(rows), excluded=excluded, eligible=len(rows)-excluded,
                 volume_unverified=sum(r['status']=='volume unverified' for r in rows),

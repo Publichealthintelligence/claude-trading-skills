@@ -8,5 +8,6 @@ COPY apps/weekly-breakout-retest apps/weekly-breakout-retest
 COPY apps/stock-scanner-suite apps/stock-scanner-suite
 RUN PYTHONPATH=/app/apps/weekly-reversal:/app/apps/weekly-breakout-retest python -m unittest discover -s apps/weekly-reversal -p 'test_*.py' && \
     PYTHONPATH=/app/apps/weekly-reversal:/app/apps/weekly-breakout-retest python -m unittest discover -s apps/weekly-breakout-retest -p 'test_*.py'
+RUN PYTHONPATH=/app/apps/weekly-reversal:/app/apps/weekly-breakout-retest python apps/weekly-breakout-retest/validation_replay.py
 USER root
 CMD ["python", "apps/stock-scanner-suite/start.py"]

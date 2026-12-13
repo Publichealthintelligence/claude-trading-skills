@@ -32,6 +32,8 @@ from supply_patterns import evaluate_supply
 from macro_amr import evaluate_amr
 from bullish_w import evaluate_bwr
 from signal_ohlcv import SignalCandles
+from lifecycle import classify, ranking, secondary_retest
+from unified import setups_for
 from accumulation_absorption import evaluate_asa
 
 TEMPLATE = SHARED / 'stock_groups_template.csv'
@@ -65,6 +67,10 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
             return cutoff, ends, sessions, [], set(), None
         return cutoff, ends, sessions, long_sessions, long_ends, next_session
 
+    @lru_cache(maxsize=32)
+    def daily_context(venue):
+        return feeds.exchange_sessions(venue, as_of, history_days=3000, completed_daily=True)
+
     def check_cancel():
         if cancel_event is not None and cancel_event.is_set():
             raise ScanCancelled()
@@ -81,7 +87,12 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
             cutoff, ends, sessions, long_sessions, long_ends, next_session = calendar_context(venue)
         except (KeyError, ValueError) as error:
             return dict(row, status='unresolved calendar', reason=str(error))
-        row = dict(row, completed_week=cutoff)
+        try:
+            market_cutoff, daily_ends, daily_sessions = daily_context(venue) if unified_mode else (cutoff,ends,sessions)
+            daily_next = feeds.next_exchange_session(venue,market_cutoff) if unified_mode else next_session
+        except (KeyError,ValueError) as error:
+            return dict(row,status='unresolved calendar',reason=str(error))
+        row = dict(row, completed_week=cutoff, market_cutoff=market_cutoff)
         attempts = []
         statuses = []
         provisional = None
@@ -89,13 +100,13 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
         structure_evidence = None
         demand_evidence = None
         supply_evidence = None
-        history_days = 1461 if (include_wide_base or include_structure or include_demand) and long_sessions else 366
+        history_days = 2922 if unified_mode else 1461 if (include_wide_base or include_structure or include_demand) and long_sessions else 366
         providers = (
-            [('Yahoo Finance', lambda: feeds.yahoo(venue, ticker, cutoff, volume=True, history_days=history_days)),
+            [('Yahoo Finance', lambda: feeds.yahoo(venue, ticker, market_cutoff, volume=True, history_days=history_days)),
              ('Stock Analysis', lambda: feeds.stock_analysis(venue, ticker, volume=True))]
             if market_store is None else
-            [(p, lambda provider=p: market_store.get(provider, venue, ticker, cutoff,
-                                                      volume=True, history_days=history_days))
+            [(p, lambda provider=p: market_store.get(provider, venue, ticker, market_cutoff,
+                                                      volume=True, history_days=history_days, completed_daily=True) if unified_mode else market_store.get(provider, venue, ticker, cutoff, volume=True, history_days=history_days))
              for p in ('Yahoo Finance', 'Stock Analysis')])
         for provider, load in providers:
             check_cancel()
@@ -107,6 +118,7 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
                 check_cancel()
                 legacy_start = (date.fromisoformat(cutoff) - timedelta(days=364)).isoformat()
                 bars = feeds.verified_bars([item[:5] for item in records if item[0] >= legacy_start], cutoff, sessions, ends)
+                current_bars = feeds.verified_bars([item[:5] for item in records],market_cutoff,daily_sessions,daily_ends) if unified_mode else bars
                 floor = price_floors[currency]
             except feeds.FeedError as error:
                 attempts.append(f'{provider}: {error}')
@@ -125,13 +137,13 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
                         volumes[day] = value
                 except (ValueError, TypeError):
                     continue
-            result = (evaluate(bars, volumes, rules) if bars[-1].close >= floor
+            result = (evaluate(bars, volumes, rules) if current_bars[-1].close >= floor
                       else {'status': 'below price floor'})
             if unified_mode:
                 recent_evidence = SignalCandles(bars, volumes)
                 result['latest_week_ohlcv'] = recent_evidence.get(bars[-1].day)
                 result['signal_ohlcv'] = recent_evidence.get(result.get('rejection_week'))
-            if (include_wide_base or include_structure or include_demand) and bars[-1].close >= floor:
+            if (include_wide_base or include_structure or include_demand) and current_bars[-1].close >= floor:
                 try:
                     if not long_sessions or not next_session:
                         raise feeds.FeedError('unresolved extended calendar', 'Wide base period completion unavailable')
@@ -188,15 +200,16 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
                         if evidence_index:
                             evidence_index.attach(amr)
                         result['amr'] = amr
-                        bwr = evaluate_bwr(data, volumes, context, next_session)
+                        bwr = evaluate_bwr(current_bars, volumes, context, daily_next, weekly_cutoff=cutoff)
                         bwr.update(context=context,candle_source=source,source_url=url)
                         if evidence_index:
-                            evidence_index.attach(bwr)
+                            current_evidence=SignalCandles(current_bars,volumes,daily_next,weekly_cutoff=cutoff)
+                            current_evidence.attach(bwr)
                         result['bwr'] = bwr
-                        asa = evaluate_asa(data, volumes, context)
+                        asa = evaluate_asa(current_bars, volumes, context, next_session=daily_next, weekly_cutoff=cutoff)
                         asa.update(context=context,candle_source=source,source_url=url)
                         if evidence_index:
-                            evidence_index.attach(asa)
+                            current_evidence.attach(asa)
                         result['asa'] = asa
             if not unified_mode and result['status'] == 'volume unverified' and provider == 'Yahoo Finance':
                 attempts.append('Yahoo Finance: usable OHLC but incomplete confirmation volume')
@@ -204,9 +217,25 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
                                    source_url=url, currency=currency, latest_close=bars[-1].close, last_candle=bars[-1].day,
                                    data_access=access[0] if access else 'direct feed')
                 continue
-            return dict(row, **result, attempts=attempts, candle_source=source, source_url=url,
-                        currency=currency, latest_close=bars[-1].close, last_candle=bars[-1].day,
+            final=dict(row, **result, attempts=attempts, candle_source=source, source_url=url,
+                        currency=currency, latest_close=current_bars[-1].close, last_candle=current_bars[-1].day,
                         data_access=access[0] if access else 'direct feed')
+            if unified_mode:
+                candidates=setups_for(final,raw=True)
+                classified=[x for item in candidates if (x:=classify(item,current_bars,volumes,as_of=market_cutoff)) is not None]
+                if classified:
+                    index=SignalCandles(current_bars,volumes,daily_next,weekly_cutoff=cutoff)
+                    for original in tuple(classified):
+                        secondary=secondary_retest(original,current_bars,volumes)
+                        if secondary:
+                            secondary['signal_ohlcv']=index.get(secondary['confirmation_date'],'daily')
+                            classified.append(secondary)
+                unique={}
+                for item in sorted(classified,key=ranking,reverse=True):
+                    key=item.get('opportunity_id') or (item['family'],item.get('signal_week'))
+                    unique.setdefault(key,item)
+                final['lifecycle_setups']=list(unique.values())
+            return final
         if provisional is not None:
             return provisional
         return dict(row, status=statuses[-1] if statuses else 'missing data', attempts=attempts)

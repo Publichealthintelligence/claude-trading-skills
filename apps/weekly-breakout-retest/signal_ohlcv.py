@@ -6,11 +6,11 @@ from wide_base import completed_periods, period_key
 
 
 class SignalCandles:
-    def __init__(self, daily, volumes, next_session=None):
+    def __init__(self, daily, volumes, next_session=None, weekly_cutoff=None):
         self.volumes = volumes
         self.periods = {
             'daily': {b.day: b for b in daily},
-            'weekly': {b.day: b for b in aggregate(daily)},
+            'weekly': {b.day: b for b in aggregate([x for x in daily if not weekly_cutoff or x.day<=weekly_cutoff])},
         }
         if next_session:
             for name, months in (('monthly', 1), ('quarterly', 3)):
