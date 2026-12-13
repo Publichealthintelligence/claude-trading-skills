@@ -5,9 +5,9 @@ from wide_base import completed_periods, ema
 
 FAMILY='bullish W breakout rejection retest'
 
-def evaluate_bwr(daily, volumes, context, next_session):
+def evaluate_bwr(daily, volumes, context, next_session, weekly_cutoff=None):
     matches=[]
-    periods=[('daily',daily),('weekly',aggregate(daily))]
+    periods=[('daily',daily),('weekly',aggregate([x for x in daily if not weekly_cutoff or x.day<=weekly_cutoff]))]
     if next_session:
         periods.extend([('monthly',completed_periods(daily,1,next_session)),('quarterly',completed_periods(daily,3,next_session))])
     for timeframe,bars in periods:
@@ -46,7 +46,7 @@ def evaluate_bwr(daily, volumes, context, next_session):
                         trigger,stop=ret.high,ret.low
                         later=[x for x in daily if x.day>ret.day]
                         close=daily[-1].close
-                        if any(x.low<=stop or x.high>trigger for x in later) or not stop<close<=trigger or 1-stop/close>.12 or trigger/close-1>.06:
+                        if weekly_cutoff is None and (any(x.low<=stop or x.high>trigger for x in later) or not stop<close<=trigger or 1-stop/close>.12 or trigger/close-1>.06):
                             continue
                         points=dict(trend=25,w_structure=25,breakout=20,retest=15,rejection=15)
                         matches.append(dict(family=FAMILY+' ('+timeframe+')',state='pending breakout',score=sum(points.values()),score_components=points,origin_week=bars[a].day,signal_week=ret.day,latest_close=close,support=neck,trigger=trigger,invalidation=stop,volume_ratio=None,rejection='neckline retest lower wick',evidence=dict(timeframe=timeframe,w_lows=[bars[a].day,bars[z].day],neckline=neck,breakout=breakout.day,rejection=ret.day)))
