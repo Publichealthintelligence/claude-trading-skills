@@ -1,0 +1,104 @@
+import unittest
+from datetime import date,timedelta
+from scanner import Candle
+from lifecycle import classify,ranking,ELIGIBLE
+from unified import setups_for,final_report
+from accumulation_absorption import evaluate_asa
+import feeds
+
+def candle(i,o,h,l,c):
+    return Candle((date(2024,1,1)+timedelta(days=i)).isoformat(),o,h,l,c)
+
+def history():
+    return [candle(i,99,101,97,100) for i in range(25)]
+
+def candidate(bars,close=False,family='accumulation sweep bullish reclaim'):
+    return dict(family=family,state='confirmed reclaim' if close else 'pending breakout',
+        score=85,signal_week=bars[-1].day,origin_week=bars[0].day,
+        support=95,invalidation=95,trigger=None if close else 100,
+        evidence={'entry_confirmation_close':100} if close else {})
+
+class LifecycleTests(unittest.TestCase):
+    def test_close_confirmation_and_new_secondary(self):
+        b=history()
+        self.assertEqual(classify(candidate(b,True),b,{})['state'],'entry confirmed and actionable')
+        self.assertEqual(classify(candidate(b,True,'post-recovery selling pressure absorption'),b,{})['state'],'valid retest or secondary entry')
+
+    def test_crossed_then_returned_cannot_be_fresh(self):
+        b=history(); x=candidate(b)
+        later=b+[candle(25,100,110,99,108),candle(26,108,109,99,100)]
+        r=classify(x,later,{})
+        self.assertEqual(r['state'],'overextended')
+        self.assertFalse(r['actionable'])
+        self.assertEqual(r['first_trigger_date'],later[-2].day)
+
+    def test_stop_hit_even_if_close_recovers(self):
+        b=history();x=candidate(b,True)
+        r=classify(x,b+[candle(25,100,102,94,101)],{})
+        self.assertEqual(r['state'],'setup invalidated')
+
+    def test_age_does_not_reset_trigger(self):
+        b=history();x=candidate(b,True)
+        later=b+[candle(i,100,101,99,100) for i in range(25,32)]
+        r=classify(x,later,{})
+        self.assertEqual(r['state'],'entry missed')
+        self.assertEqual(r['confirmation_date'],b[-1].day)
+        self.assertEqual(r['sessions_since_confirmation'],7)
+
+    def test_pending_and_approaching(self):
+        b=history();x=candidate(b)
+        b[-1]=b[-1]._replace(close=99)
+        self.assertEqual(classify(x,b,{})['state'],'awaiting confirmation')
+        b[-1]=b[-1]._replace(low=95.5,close=96)
+        self.assertEqual(classify(x,b,{})['state'],'approaching entry zone')
+
+    def test_no_trigger_no_current_opportunity(self):
+        b=history();x=candidate(b)
+        x['trigger']=None
+        self.assertNotIn(classify(x,b,{})['state'],ELIGIBLE)
+
+    def test_future_data_cannot_change_past_classification(self):
+        b=history();x=candidate(b,True)
+        future=b+[candle(25,100,120,90,115)]
+        self.assertEqual(classify(x,b,{}),classify(x,future,{},as_of=b[-1].day))
+
+    def test_frozen_zone_not_widened_by_future_volatility(self):
+        b=history();x=candidate(b,True)
+        r=classify(x,b,{})
+        later=classify(x,b+[candle(25,100,120,96,118)],{})
+        self.assertEqual(r['entry_zone_high'],later['entry_zone_high'])
+        self.assertEqual(r['confirmation_atr'],later['confirmation_atr'])
+
+    def test_no_invented_resistance(self):
+        b=history();b[-1]=b[-1]._replace(high=106,close=105)
+        x=candidate(b,True);x['evidence']['entry_confirmation_close']=105
+        r=classify(x,b,{})
+        self.assertIsNone(r['nearest_resistance'])
+        self.assertIsNone(r['reward_risk'])
+
+    def test_daily_cutoff_not_weekly(self):
+        weekly,_,_=feeds.exchange_sessions('NYSE','2026-12-09')
+        daily,ends,sessions=feeds.exchange_sessions('NYSE','2026-12-09',completed_daily=True)
+        self.assertEqual(weekly,'2026-12-04')
+        self.assertEqual(daily,'2026-12-09')
+        self.assertIn(weekly,ends)
+        self.assertEqual(sessions[-1],daily)
+
+    def test_lifecycle_priority_over_pattern_score(self):
+        b=history()
+        live=classify(candidate(b,True),b,{})
+        stale=classify(candidate(b,True),b+[candle(25,100,110,99,109)],{})
+        stale['opportunity_score']=100
+        self.assertGreater(ranking(live),ranking(stale))
+
+    def test_complete_audit_retains_missed_without_qualifying(self):
+        b=history();x=candidate(b,True)
+        expired=classify(x,b+[candle(25,100,110,99,109)],{})
+        row=dict(symbol='TEST',venue='NYSE',code='TEST',status='matched',lifecycle_setups=[expired])
+        result=final_report({'rows':[row]})
+        self.assertEqual(result['qualified_listings'],0)
+        self.assertEqual(result['historical_or_developing_listings'],1)
+        self.assertEqual(result['rows'][0]['setups'][0]['state'],'overextended')
+
+if __name__=='__main__':
+    unittest.main()
