@@ -31,6 +31,14 @@ def shared_store():
     return default_store()
 
 
+@lru_cache(maxsize=128)
+def current_market_cutoff(venue, minute):
+    try:
+        return feeds.exchange_sessions(venue,datetime.now(timezone.utc).date().isoformat(),completed_daily=True)[0]
+    except (KeyError,ValueError):
+        return None
+
+
 def settings(mode):
     # Deliberately expose no competing mode or obsolete candle sequence settings.
     return {}
@@ -145,6 +153,11 @@ class Handler(BaseHTTPRequestHandler):
         if action == 'status':
             if 'report' in state:
                 state['report'] = {key: val for key, val in state['report'].items() if key != 'rows'}
+            # Rechecking exchange calendars is cheap and does not fetch prices.
+            # Never present an archived or mid-scan older snapshot as current.
+            minute=int(datetime.now(timezone.utc).timestamp()//60)
+            venues={r.get('venue') for r in state.get('live_matches',[]) if r.get('venue')}
+            state['current_market_cutoffs']={v:current_market_cutoff(v,minute) for v in venues}
             return self.respond(state)
         if action in {'results.csv', 'results.json'} and 'report' in state:
             if action.endswith('.csv'):
