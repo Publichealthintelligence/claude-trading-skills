@@ -69,7 +69,7 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
 
     @lru_cache(maxsize=32)
     def daily_context(venue):
-        return feeds.exchange_sessions(venue, as_of, history_days=1500, completed_daily=True)
+        return feeds.exchange_sessions(venue, as_of, history_days=3000, completed_daily=True)
 
     def check_cancel():
         if cancel_event is not None and cancel_event.is_set():
@@ -100,7 +100,7 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
         structure_evidence = None
         demand_evidence = None
         supply_evidence = None
-        history_days = 1461 if (include_wide_base or include_structure or include_demand) and long_sessions else 366
+        history_days = 2922 if unified_mode else 1461 if (include_wide_base or include_structure or include_demand) and long_sessions else 366
         providers = (
             [('Yahoo Finance', lambda: feeds.yahoo(venue, ticker, market_cutoff, volume=True, history_days=history_days)),
              ('Stock Analysis', lambda: feeds.stock_analysis(venue, ticker, volume=True))]
