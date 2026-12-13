@@ -72,7 +72,10 @@ def replay(bars,volumes):
     counts=Counter()
     states=Counter()
     outcomes=[]
+    legacy_outcomes=[]
     seen=set()
+    legacy_seen=set()
+    completed_week_ends={d for d in expected if week(cal.next_session(d).date().isoformat())!=week(d)}
     # Observe each completed daily close; weekly detector cutoff never includes
     # unfinished weekly candles. Future bars are used only for evaluation.
     for i in range(65,len(bars)-10):
@@ -80,7 +83,7 @@ def replay(bars,volumes):
         vol={b.day:volumes[b.day] for b in data}
         day=data[-1].day
         next_session=cal.next_session(day).date().isoformat()
-        weekly_cutoff=max((d for d in expected[:i+1] if week(cal.next_session(d).date().isoformat())!=week(d)),default=None)
+        weekly_cutoff=max((d for d in expected[:i+1] if d in completed_week_ends),default=None)
         if not weekly_cutoff:
             continue
         weekly=[b for b in data if b.day<=weekly_cutoff]
@@ -113,8 +116,18 @@ def replay(bars,volumes):
                 counts['legacy_candidates_still_eligible']+=1
             else:
                 counts['legacy_candidates_excluded_by_lifecycle']+=1
+            if r and r['opportunity_id'] and r['opportunity_id'] not in legacy_seen:
+                legacy_seen.add(r['opportunity_id'])
+                if x.get('trigger') is not None or x.get('state')=='confirmed reclaim':
+                    trial=dict(r,actionable=x.get('state')=='confirmed reclaim')
+                    out=evaluate_forward(trial,bars[i+1:])
+                    if out:
+                        legacy_outcomes.append(out)
     return dict(sample='AAPL 2015-02-17 to 2017-02-16',sessions=len(bars),
-        counts=dict(counts),states=dict(states),forward_simulated_fills=len(outcomes),
+        counts=dict(counts),states=dict(states),forward_simulated_fills=len(outcomes),legacy_forward_simulated_fills=len(legacy_outcomes),
+        legacy_mean_net_return_pct=round(mean(x['net_return_pct'] for x in legacy_outcomes),4) if legacy_outcomes else None,
+        legacy_mean_mfe_pct=round(mean(x['mfe_pct'] for x in legacy_outcomes),4) if legacy_outcomes else None,
+        legacy_mean_mae_pct=round(mean(x['mae_pct'] for x in legacy_outcomes),4) if legacy_outcomes else None,
         mean_net_return_pct=round(mean(x['net_return_pct'] for x in outcomes),4) if outcomes else None,
         mean_mfe_pct=round(mean(x['mfe_pct'] for x in outcomes),4) if outcomes else None,
         mean_mae_pct=round(mean(x['mae_pct'] for x in outcomes),4) if outcomes else None,
