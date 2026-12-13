@@ -32,7 +32,7 @@ from supply_patterns import evaluate_supply
 from macro_amr import evaluate_amr
 from bullish_w import evaluate_bwr
 from signal_ohlcv import SignalCandles
-from lifecycle import classify, ranking
+from lifecycle import classify, ranking, secondary_retest
 from unified import setups_for
 from accumulation_absorption import evaluate_asa
 
@@ -222,7 +222,19 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
                         data_access=access[0] if access else 'direct feed')
             if unified_mode:
                 candidates=setups_for(final,raw=True)
-                final['lifecycle_setups']=sorted((x for item in candidates if (x:=classify(item,current_bars,volumes,as_of=market_cutoff)) is not None),key=ranking,reverse=True)
+                classified=[x for item in candidates if (x:=classify(item,current_bars,volumes,as_of=market_cutoff)) is not None]
+                if classified:
+                    index=SignalCandles(current_bars,volumes,daily_next,weekly_cutoff=cutoff)
+                    for original in tuple(classified):
+                        secondary=secondary_retest(original,current_bars,volumes)
+                        if secondary:
+                            secondary['signal_ohlcv']=index.get(secondary['confirmation_date'],'daily')
+                            classified.append(secondary)
+                unique={}
+                for item in sorted(classified,key=ranking,reverse=True):
+                    key=item.get('opportunity_id') or (item['family'],item.get('signal_week'))
+                    unique.setdefault(key,item)
+                final['lifecycle_setups']=list(unique.values())
             return final
         if provisional is not None:
             return provisional
