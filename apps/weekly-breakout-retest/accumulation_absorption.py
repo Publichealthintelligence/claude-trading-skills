@@ -4,8 +4,7 @@ A deterministic, causal weekly OHLCV heuristic; not order-flow measurement.
 from statistics import median
 from math import isfinite
 from scanner import aggregate, week
-from wide_base import completed_periods
-from bisect import bisect_right
+from wide_base import completed_periods, period_key
 
 ASSET_ID = 'HEI-W-20261212-001'
 EARLY = 'accumulation sweep bullish reclaim'
@@ -16,16 +15,13 @@ def _evaluate_asa(daily, volumes, context, bars, timeframe, audit=False):
     if len(bars) < (12 if timeframe=='quarterly' else 16):
         return dict(status='insufficient history', matches=[])
     latest = daily[-1]
-    dates=[x.day for x in bars]
+    def key(day):
+        return day if timeframe=='daily' else week(day) if timeframe=='weekly' else period_key(day,1 if timeframe=='monthly' else 3)
     period_volume={}
     for bar in daily:
-        i=bisect_right(dates,bar.day)
-        if i and dates[i-1]==bar.day:
-            i-=1
-        if i<len(dates):
-            period_volume.setdefault(dates[i],[]).append(volumes.get(bar.day))
+        period_volume.setdefault(key(bar.day),[]).append(volumes.get(bar.day))
     def average(b):
-        v=period_volume.get(b.day,[])
+        v=period_volume.get(key(b.day),[])
         return sum(v)/len(v) if v and all(isinstance(x,(int,float)) and isfinite(x) and x>=0 for x in v) else None
     def ratio(i):
         current=average(bars[i])
@@ -65,8 +61,9 @@ def _evaluate_asa(daily, volumes, context, bars, timeframe, audit=False):
                                 optional_continuation_high=signal.high,confirmation_level=signal.high,
                                 trigger_crossed=crossed,risk_pct=risk,distance_pct=distance))
         rank=lambda x:(x['trigger'] is not None,x['signal_week'],x['score'])
-        if family not in matches or rank(item)>rank(matches[family]):
-            matches[family]=item
+        identity=(family,signal.day) if audit else family
+        if identity not in matches or rank(item)>rank(matches[identity]):
+            matches[identity]=item
     # Historical origins are identified before evaluating the later reaction.
     # Base contains only weeks BEFORE the stop hunt. No future pivot is used.
     origins=[]
