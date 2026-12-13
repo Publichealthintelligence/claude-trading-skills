@@ -45,6 +45,9 @@ def classify(item,daily,volumes,*,as_of=None):
     zone_low=zone_high=None
     first_cross=None
     excursion=None
+    since_trigger=None
+    timeframe=(x.get('signal_ohlcv') or {}).get('timeframe') or ev.get('timeframe','weekly')
+    pending_horizon={'daily':10,'weekly':20,'monthly':40,'quarterly':60}.get(timeframe,20)
     if confirmed and positive(stop) and entry>stop and positive(atr):
         tolerance=min(.04*entry,max(.005*entry,.75*atr))
         zone_low=max(stop,entry-tolerance)
@@ -52,11 +55,15 @@ def classify(item,daily,volumes,*,as_of=None):
         crossed=[b for b in later if b.high>=entry]
         observed=ev.get('first_crossing')
         first_cross=known if mode=='confirmation close' else min([d for d in (observed, crossed[0].day if crossed else None) if d and d<=latest.day],default=None)
+        since_trigger=sum(b.day>first_cross for b in later) if first_cross else None
+        trigger_delay=sum(b.day<=first_cross for b in later) if first_cross else None
         excursion=max([b.high for b in later]+[entry])
         breached=any(b.low<=stop for b in later) or latest.close<=stop
         risk=(latest.close-stop)/latest.close
         if breached:
             state,reason='setup invalidated','Structural stop reached after confirmation'
+        elif first_cross and trigger_delay>pending_horizon:
+            state,reason='entry missed','Trigger reached after the original confirmation expired'
         elif first_cross and first_cross<known:
             state,reason='entry missed','Trigger reached before all required confirmations were available'
         elif excursion>zone_high and first_cross:
@@ -64,7 +71,7 @@ def classify(item,daily,volumes,*,as_of=None):
             reason='Original entry zone exceeded; require a genuinely new retest'
         elif latest.close>zone_high:
             state,reason='overextended','Latest close above frozen entry zone'
-        elif first_cross and (latest.close<zone_low or len(later)>5):
+        elif first_cross and (latest.close<zone_low or since_trigger>5):
             state,reason='entry missed','Entry reached but no longer fresh within the original zone'
         elif risk>.12:
             state,reason='developing setup','Current structural risk exceeds provisional 12% cap'
@@ -72,8 +79,8 @@ def classify(item,daily,volumes,*,as_of=None):
             secondary=('retest' in x.get('family','') or 'absorption' in x.get('family',''))
             state='valid retest or secondary entry' if secondary else 'entry confirmed and actionable'
             reason='Dated confirmation, intact stop and price within frozen entry zone'
-        elif not first_cross and len(later)>20:
-            state,reason='developing setup','Untriggered confirmation older than 20 completed sessions; require new confirmation'
+        elif not first_cross and len(later)>pending_horizon:
+            state,reason='developing setup','Untriggered confirmation outside its timeframe-specific lifetime; require new confirmation'
         elif latest.close>=zone_low:
             state,reason='awaiting confirmation','Entry zone reached; breakout trigger not yet touched'
         elif entry-latest.close<=min(.06*entry,2*atr):
@@ -101,7 +108,7 @@ def classify(item,daily,volumes,*,as_of=None):
     align=sum(1 for p in ('weekly','monthly','quarterly') if (x.get('context') or {}).get(p,{}).get('confirmed'))
     points={'structure':min(25,max(0,quality/4)),
             'proximity':max(0,25-10*distance_atr) if distance_atr is not None else 0,
-            'freshness':max(0,15-2*len(later)) if confirmed else 0,
+            'freshness':max(0,15-2*(since_trigger if since_trigger is not None else len(later)/max(1,pending_horizon/10))) if confirmed else 0,
             'risk':max(0,15-100*risk_amount/latest.close) if risk_amount else 0,
             'reward':min(10,5*rr) if rr is not None else 0,
             'volume':min(5,2.5*rv) if isinstance(rv,(int,float)) and isfinite(rv) and rv>=0 else 0,
@@ -114,7 +121,7 @@ def classify(item,daily,volumes,*,as_of=None):
         entry_mode=mode if confirmed else None,entry_zone_low=zone_low,entry_zone_high=zone_high,
         confirmation_date=known if confirmed else None,market_date=latest.day,latest_close=latest.close,
         sessions_since_confirmation=len(later) if confirmed else None,
-        first_trigger_date=first_cross,maximum_high_since_confirmation=excursion,
+        first_trigger_date=first_cross,sessions_since_trigger=since_trigger,pending_horizon_sessions=pending_horizon,maximum_high_since_confirmation=excursion,
         confirmation_atr=atr,distance_from_entry_pct=distance,distance_atr=distance_atr,
         distance_from_zone_pct=100*zone_distance/latest.close if zone_distance is not None else None,
         distance_from_zone_atr=zone_distance/atr if zone_distance is not None and positive(atr) else None,
@@ -138,7 +145,7 @@ def secondary_retest(original,daily,volumes):
     first=original.get('first_trigger_date')
     if not all(positive(x) for x in (entry,upper,lower,stop)) or not first:
         return None
-    after=[b for b in daily if b.day>first]
+    after=[b for b in daily if b.day>max(first,original.get('confirmation_date') or first)]
     if len(after)<4 or any(b.low<=stop for b in after):
         return None
     for i in range(max(3,len(after)-5),len(after)):
