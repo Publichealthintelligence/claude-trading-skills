@@ -1,7 +1,7 @@
 import unittest
 from datetime import date,timedelta
 from scanner import Candle
-from lifecycle import classify,ranking,ELIGIBLE
+from lifecycle import classify,ranking,ELIGIBLE,secondary_retest
 from unified import setups_for,final_report
 from accumulation_absorption import evaluate_asa
 import feeds
@@ -28,9 +28,31 @@ class LifecycleTests(unittest.TestCase):
         b=history(); x=candidate(b)
         later=b+[candle(25,100,110,99,108),candle(26,108,109,99,100)]
         r=classify(x,later,{})
-        self.assertEqual(r['state'],'overextended')
+        self.assertEqual(r['state'],'entry missed')
         self.assertFalse(r['actionable'])
         self.assertEqual(r['first_trigger_date'],later[-2].day)
+
+    def test_independent_retest_after_old_entry_missed(self):
+        b=history()
+        x=candidate(b,True)
+        later=b+[candle(25,100,110,99,108),candle(26,108,112,105,110),
+                 candle(27,110,111,98,99),candle(28,101,104,98,103)]
+        old=classify(x,later,{})
+        self.assertEqual(old['state'],'entry missed')
+        fresh=secondary_retest(old,later,{})
+        self.assertIsNotNone(fresh)
+        self.assertEqual(fresh['state'],'valid retest or secondary entry')
+        self.assertEqual(fresh['entry_trigger'],103)
+        self.assertNotEqual(old['opportunity_id'],fresh['opportunity_id'])
+        self.assertEqual(fresh['evidence']['original_confirmation_date'],b[-1].day)
+        later[-1]=later[-1]._replace(open=100,low=99.9,high=104,close=103)
+        self.assertIsNone(secondary_retest(classify(x,later,{}),later,{}))
+
+    def test_early_daily_trigger_before_weekly_confirmation_is_missed(self):
+        b=history()
+        x=candidate(b)
+        x['evidence']['first_crossing']=b[-2].day
+        self.assertEqual(classify(x,b,{})['state'],'entry missed')
 
     def test_stop_hit_even_if_close_recovers(self):
         b=history();x=candidate(b,True)
