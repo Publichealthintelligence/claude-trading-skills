@@ -1,10 +1,13 @@
 """One listing, multiple independent setup families; no duplicate scan jobs."""
 from collections import Counter
 from copy import deepcopy
+from lifecycle import ranking, ELIGIBLE
 
 
-def setups_for(row):
+def setups_for(row, *, raw=False):
     """Never turn an old, invalidated or extended setup into a fresh entry."""
+    if not raw and 'lifecycle_setups' in row:
+        return sorted(row['lifecycle_setups'],key=ranking,reverse=True)
     choices={}
     def accept(item, source=None, context=None):
         x=deepcopy(item)
@@ -12,17 +15,17 @@ def setups_for(row):
         close=x.get('latest_close',row.get('latest_close'))
         trigger=x.get('trigger')
         stop=x.get('invalidation')
-        if close is None or stop is None or not 0<stop<close:
+        if close is None or stop is None or not 0<stop or (not raw and stop>=close):
             return
         risk=100*(1-stop/close)
         distance=100*(trigger/close-1) if trigger is not None else None
         x.update(risk_pct=risk,distance_to_trigger_pct=distance,
                  candle_source=source,context=context or {},latest_close=close)
-        if trigger is not None and (distance is None or distance<0 or distance>6 or risk>12):
+        if not raw and trigger is not None and (distance is None or distance<0 or distance>6 or risk>12):
             x['evidence']=dict(x.get('evidence') or {},original_trigger=trigger,
                 watchlist_reason='Outside fresh entry distance or risk limits')
             x.update(state='structure watchlist',trigger=None)
-        elif trigger is not None:
+        elif not raw and trigger is not None:
             x['state']='pending breakout'
         # Retain independently identified families, prefer a pending valid setup.
         rank=lambda y:(y.get('trigger') is not None,y.get('score') or 0)
@@ -63,14 +66,14 @@ def live_listing(row):
     return dict(symbol=row['symbol'],venue=row.get('venue'),code=row.get('code'),
                 company=row.get('company'),currency=row.get('currency'),
                 groups=row.get('groups',[]),latest_close=row.get('latest_close'),
-                completed_week=row.get('completed_week'),source_url=row.get('source_url'),setups=setups)
+                completed_week=row.get('completed_week'),market_cutoff=row.get('market_cutoff'),source_url=row.get('source_url'),setups=setups)
 
 
 def final_report(report):
     rows=[dict(row, setups=setups_for(row)) for row in report['rows']]
     listings=[item for row in rows if (item:=live_listing(row)) is not None]
-    listings.sort(key=lambda r:max((s.get('trigger') is not None,s.get('score') or 0) for s in r['setups']),reverse=True)
+    listings.sort(key=lambda r:max(ranking(s) for s in r['setups']),reverse=True)
     family_counts=Counter(s['family'] for r in listings for s in r['setups'])
     stage_counts=Counter(s['state'] for r in listings for s in r['setups'])
-    return dict(report,rows=rows,qualified_listings=len(listings),family_counts=dict(family_counts),
+    return dict(report,rows=rows,qualified_listings=sum(any(s.get('state') in ELIGIBLE for s in r['setups']) for r in listings), historical_or_developing_listings=sum(not any(s.get('state') in ELIGIBLE for s in r['setups']) for r in listings), family_counts=dict(family_counts),
                 stage_counts=dict(stage_counts),unified_shortlist=listings[:20])
