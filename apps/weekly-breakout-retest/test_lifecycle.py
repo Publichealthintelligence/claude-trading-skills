@@ -61,6 +61,20 @@ class LifecycleTests(unittest.TestCase):
         r=classify(x,b+[candle(25,100,102,94,101)],{})
         self.assertEqual(r['state'],'setup invalidated')
 
+    def test_fresh_breakout_after_older_formation(self):
+        b=history();x=candidate(b)
+        later=b+[candle(i,98,99.5,97,99) for i in range(25,33)]+[candle(33,99,102,98,101)]
+        r=classify(x,later,{})
+        self.assertTrue(r['actionable'])
+        self.assertEqual(r['sessions_since_confirmation'],9)
+        self.assertEqual(r['sessions_since_trigger'],0)
+        self.assertEqual(r['first_trigger_date'],later[-1].day)
+
+    def test_expired_pending_trigger_not_renewed(self):
+        b=history();x=candidate(b)
+        later=b+[candle(i,98,99.5,97,99) for i in range(25,46)]+[candle(46,99,102,98,101)]
+        self.assertEqual(classify(x,later,{})['state'],'entry missed')
+
     def test_age_does_not_reset_trigger(self):
         b=history();x=candidate(b,True)
         later=b+[candle(i,100,101,99,100) for i in range(25,32)]
