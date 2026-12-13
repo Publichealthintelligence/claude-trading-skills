@@ -13,6 +13,7 @@ def evaluate_bwr(daily, volumes, context, next_session, weekly_cutoff=None):
     for timeframe,bars in periods:
         if len(bars)<24:
             continue
+        trend=ema([x.close for x in bars],20)
         for j in range(max(23,len(bars)-5),len(bars)):
             ret=bars[j]
             width=ret.high-ret.low
@@ -23,11 +24,9 @@ def evaluate_bwr(daily, volumes, context, next_session, weekly_cutoff=None):
                 for a in range(max(16,b-24),b-4):
                     if bars[a].low>min(bars[a-1].low,bars[a+1].low):
                         continue
-                    history=bars[:a]
-                    trend=ema([x.close for x in history],20)
-                    if trend[-1]<=trend[-5] or history[-1].close<trend[-1] or history[-1].close<=history[-12].close:
+                    if trend[a-1]<=trend[a-5] or bars[a-1].close<trend[a-1] or bars[a-1].close<=bars[a-12].close:
                         continue
-                    atr=median(x.high-x.low for x in history[-12:])
+                    atr=median(x.high-x.low for x in bars[a-12:a])
                     if atr<=0:
                         continue
                     for z in range(a+3,b-1):
