@@ -1,5 +1,7 @@
 name: Stock scanner release checks
 on:
+  push:
+    branches: ['fix/weekly-support-retest-gate']
   pull_request:
     branches: [stock-scanner-suite]
 permissions:
