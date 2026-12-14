@@ -2,7 +2,7 @@ import unittest
 from engine import scan, aggregate, count_targets, Settings
 def b(i,o,h,l,c,v=100): return (f'2026-01-{i:02d}',o,h,l,c,v)
 prior=[b(i,16-i*.5,17-i*.5,15-i*.5,16-i*.5) for i in range(1,6)]
-base=[b(i,12,14 if i%3 else 15,10 if i%3 else 10.2,12) for i in range(6,18)]
+base=[b(i,12,13 if i%3 else 13.3,10 if i%3 else 10.2,12) for i in range(6,18)]
 spring=b(18,11,12,9,10.5)
 test=b(19,10.5,11,10,10.8,50)
 class TestEngine(unittest.TestCase):
@@ -12,7 +12,7 @@ class TestEngine(unittest.TestCase):
         self.assertEqual(r['status'],'research_candidate')
         self.assertFalse(r['full_wyckoff_qualified'])
     def test_no_spring(self):
-        r=scan(prior+base+[b(18,12,17,11,16,200),b(19,16,16,15,15.5,50)],'weekly')
+        r=scan(prior+base+[b(18,12,16.5,11,14.5,200),b(19,14,14,13.3,13.8,50)],'weekly')
         self.assertEqual(r['setup'],'SOS and LPS')
     def test_expiry_sticky(self):
         r=scan(prior+base+[spring,test,b(20,11,13,10.7,12),b(21,11,11.1,10.2,10.8)],'daily')
