@@ -37,7 +37,7 @@ def detect(daily, volumes, weekly_cutoff, market_cutoff, source=None, context=No
         complete = bar.day <= weekly_cutoff
         prior = weeks[:j]
         atr = median(max(b.high-b.low, abs(b.high-a.close), abs(b.low-a.close))
-                     for a,b in zip(prior[-15:-1], prior[-14:]))
+                     for a,b in zip(prior[-15:], prior[-15:][1:]))
         if atr <= 0 or bar.high <= bar.low:
             continue
         width = bar.high-bar.low
