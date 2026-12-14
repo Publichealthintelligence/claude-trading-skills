@@ -71,6 +71,45 @@ class WeeklySupportTests(unittest.TestCase):
         row=dict(symbol='TEST',venue='NYSE',code='TEST',lifecycle_setups=[archived])
         self.assertEqual(final_report({'rows':[row]})['qualified_listings'],0)
 
+    def test_touch_session_excursion_cannot_be_recycled(self):
+        b=bars()
+        # Weekly OHLC still shows a rejection, but the touch session has
+        # already traded beyond the fixed support expansion ceiling.
+        b[-1]=b[-1]._replace(high=104,close=101.8)
+        self.assertEqual(scan(b),[])
+
+    def test_departure_must_include_full_week_clear_of_support(self):
+        b=bars()
+        # A single wide departure candle still trades within support.
+        for i in range(4,13):
+            b[i]=b[i]._replace(open=104,high=105,low=102,close=104)
+        b[13]=b[13]._replace(open=104,high=111,low=100.5,close=109)
+        self.assertEqual(scan(b),[])
+
+    def test_inn_reference_shape_rejected_after_rally(self):
+        # Synthetic scenario inspired by owner chart, not historical OHLC.
+        # Weekly support around 5.70; displayed extended price around 7.25.
+        b=[x._replace(open=x.open*.057,high=x.high*.057,low=x.low*.057,close=x.close*.057) for x in bars()]
+        b[-1]=b[-1]._replace(high=5.85)
+        self.assertTrue(scan(b))
+        d=date.fromisoformat(b[-1].day)
+        b += [Candle((d+timedelta(weeks=i)).isoformat(),o,h,l,c)
+              for i,o,h,l,c in [(1,5.82,6.35,5.78,6.25),(2,6.25,7.18,6.2,7.05),
+                               (3,7.05,7.50,6.82,7.25)]]
+        self.assertEqual(scan(b),[])
+
+    def test_grdn_reference_shape_rejected_after_rally(self):
+        # Synthetic scenario inspired by owner chart, not historical OHLC.
+        # Weekly support around 40; displayed extended price around 52.67.
+        b=[x._replace(open=x.open*.4,high=x.high*.4,low=x.low*.4,close=x.close*.4) for x in bars()]
+        b[-1]=b[-1]._replace(high=41.1)
+        self.assertTrue(scan(b))
+        d=date.fromisoformat(b[-1].day)
+        b += [Candle((d+timedelta(weeks=i)).isoformat(),o,h,l,c)
+              for i,o,h,l,c in [(1,40.8,45.8,40.5,45),(2,45,50,44.5,49),
+                               (3,49,55,48,52.67)]]
+        self.assertEqual(scan(b),[])
+
     def test_future_bars_cannot_change_historical_result(self):
         b=bars()
         old=detect(b,{},b[-1].day,b[-1].day)
