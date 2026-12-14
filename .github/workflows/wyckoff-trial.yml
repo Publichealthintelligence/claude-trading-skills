@@ -1,0 +1,23 @@
+name: Bullish Wyckoff trial
+on:
+  pull_request:
+    branches: [stock-scanner-suite]
+  push:
+    branches: [trial/wyckoff-bullish]
+permissions:
+  contents: read
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r apps/weekly-reversal/requirements.txt
+      - run: python -m unittest discover -v -s apps/wyckoff-trial
+      - run: python apps/wyckoff-trial/validation_replay.py
+      - run: python -m unittest discover -s apps/weekly-reversal-pr2 -p 'test_*.py'
+      - run: python -m unittest discover -s apps/pr2-railway -p 'test_*.py'
+      - run: python -m compileall -q apps/wyckoff-trial
+      - run: docker build -f Dockerfile.wyckoff-trial -t wyckoff-trial .
