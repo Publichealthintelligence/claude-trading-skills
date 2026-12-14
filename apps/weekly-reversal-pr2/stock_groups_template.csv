@@ -1,0 +1,2190 @@
+Stock Name,Ticker,Group,Instrument Type,Exchange / Currency
+Karman Holdings,KRMN,Aerospace & Defense,Stock,NYSE:KRMN
+Applied Aerospace & Defense,AADX,Aerospace & Defense,Stock,NYSE:AADX
+Ducommun,DCO,Aerospace & Defense,Stock,NYSE:DCO
+Loar Holdings,LOAR,Aerospace & Defense,Stock,NYSE:LOAR
+Curtiss-Wright,CW,Aerospace & Defense,Stock,NYSE:CW
+Astronics,ATRO,Aerospace & Defense,Stock,NASDAQ:ATRO
+Mercury Systems,MRCY,Aerospace & Defense,Stock,NASDAQ:MRCY
+Kratos Defense & Security Solutions,KTOS,Aerospace & Defense,Stock,NASDAQ:KTOS
+Howmet Aerospace,HWM,Aerospace & Defense,Stock,NYSE:HWM
+HEICO,HEI,Aerospace & Defense,Stock,NYSE:HEI
+TransDigm Group,TDG,Aerospace & Defense,Stock,NYSE:TDG
+VSE Corporation,VSEC,Aerospace & Defense,Stock,NASDAQ:VSEC
+StandardAero,SARO,Aerospace & Defense,Stock,NYSE:SARO
+BWX Technologies,BWXT,Aerospace & Defense,Stock,NYSE:BWXT
+Leonardo DRS,DRS,Aerospace & Defense,Stock,NASDAQ:DRS
+Rocket Lab,RKLB,Aerospace & Defense,Stock,NASDAQ:RKLB
+Redwire,RDW,Aerospace & Defense,Stock,NYSE:RDW
+Firefly Aerospace,FLY,Aerospace & Defense,Stock,NASDAQ:FLY
+Voyager Technologies,VOYG,Aerospace & Defense,Stock,NYSE:VOYG
+Intuitive Machines,LUNR,Aerospace & Defense,Stock,NASDAQ:LUNR
+AeroVironment,AVAV,Aerospace & Defense,Stock,NASDAQ:AVAV
+L3Harris Technologies,LHX,Aerospace & Defense,Stock,NYSE:LHX
+Northrop Grumman,NOC,Aerospace & Defense,Stock,NYSE:NOC
+RTX Corporation,RTX,Aerospace & Defense,Stock,NYSE:RTX
+Lockheed Martin,LMT,Aerospace & Defense,Stock,NYSE:LMT
+General Dynamics,GD,Aerospace & Defense,Stock,NYSE:GD
+Boeing,BA,Aerospace & Defense,Stock,NYSE:BA
+Textron,TXT,Aerospace & Defense,Stock,NYSE:TXT
+monday.com,MNDY,Software - Application,Stock,NASDAQ:MNDY
+Asana,ASAN,Software - Application,Stock,NYSE:ASAN
+Atlassian,TEAM,Software - Application,Stock,NASDAQ:TEAM
+Freshworks,FRSH,Software - Application,Stock,NASDAQ:FRSH
+Procore Technologies,PCOR,Software - Application,Stock,NYSE:PCOR
+HubSpot,HUBS,Software - Application,Stock,NYSE:HUBS
+Salesforce,CRM,Software - Application,Stock,NYSE:CRM
+ServiceNow,NOW,Software - Application,Stock,NYSE:NOW
+Appian,APPN,Software - Infrastructure,Stock,NASDAQ:APPN
+Pegasystems,PEGA,Software - Application,Stock,NASDAQ:PEGA
+UiPath,PATH,Software - Infrastructure,Stock,NYSE:PATH
+Box,BOX,Software - Infrastructure,Stock,NYSE:BOX
+Dropbox,DBX,Software - Infrastructure,Stock,NASDAQ:DBX
+DocuSign,DOCU,Software - Application,Stock,NASDAQ:DOCU
+Microsoft,MSFT,Software - Infrastructure,Stock,NASDAQ:MSFT
+Adobe,ADBE,Software - Application,Stock,NASDAQ:ADBE
+Workday,WDAY,Software - Application,Stock,NASDAQ:WDAY
+SAP,SAP,Software - Application,ADR,NYSE:SAP
+Oracle,ORCL,Software - Infrastructure,Stock,NYSE:ORCL
+Zoom Communications,ZM,Software - Application,Stock,NASDAQ:ZM
+GitLab,GTLB,Software - Infrastructure,Stock,NASDAQ:GTLB
+Intuit,INTU,Software - Application,Stock,NASDAQ:INTU
+Veeva Systems,VEEV,Health Information Services,Stock,NYSE:VEEV
+SPS Commerce,SPSC,Software - Application,Stock,NASDAQ:SPSC
+Intapp,INTA,Software - Application,Stock,NASDAQ:INTA
+Braze,BRZE,Software - Application,Stock,NASDAQ:BRZE
+Amplitude,AMPL,Software - Application,Stock,NASDAQ:AMPL
+Circle Internet Group,CRCL,Capital Markets,Stock,NYSE:CRCL
+Coinbase Global,COIN,Financial Data & Stock Exchanges,Stock,NASDAQ:COIN
+PayPal Holdings,PYPL,Credit Services,Stock,NASDAQ:PYPL
+SoFi Technologies,SOFI,Credit Services,Stock,NASDAQ:SOFI
+Figure Technology Solutions,FIGR,Capital Markets,Stock,NASDAQ:FIGR
+Fiserv,FISV,Credit Services,Stock,NASDAQ:FISV
+BitGo Holdings,BTGO,Capital Markets,Stock,NYSE:BTGO
+Galaxy Digital,GLXY,Capital Markets,Stock,NASDAQ:GLXY
+Bullish,BLSH,Software - Infrastructure,Stock,NYSE:BLSH
+Gemini Space Station,GEMI,Capital Markets,Stock,NASDAQ:GEMI
+Robinhood Markets,HOOD,Capital Markets,Stock,NASDAQ:HOOD
+Block,XYZ,Software - Infrastructure,Stock,NYSE:XYZ
+Fidelity National Information Services,FIS,Credit Services,Stock,NYSE:FIS
+Visa,V,Credit Services,Stock,NYSE:V
+Mastercard,MA,Credit Services,Stock,NYSE:MA
+Shift4 Payments,FOUR,Software - Infrastructure,Stock,NYSE:FOUR
+Marqeta,MQ,Software - Infrastructure,Stock,NASDAQ:MQ
+Corpay,CPAY,Software - Infrastructure,Stock,NYSE:CPAY
+DLocal,DLO,Software - Infrastructure,Stock,NASDAQ:DLO
+PayPay,PAYP,Software - Infrastructure,Stock,NASDAQ:PAYP
+Super Micro Computer,SMCI,Computer Hardware,Stock,NASDAQ:SMCI
+Dell Technologies,DELL,Computer Hardware,Stock,NYSE:DELL
+Hewlett Packard Enterprise,HPE,Communication Equipment,Stock,NYSE:HPE
+Celestica,CLS,Electronic Components,Stock,NYSE:CLS
+Jabil,JBL,Electronic Components,Stock,NYSE:JBL
+Penguin Solutions,PENG,Information Technology Services,Stock,NASDAQ:PENG
+Flex,FLEX,Electronic Components,Stock,NASDAQ:FLEX
+NVIDIA,NVDA,Semiconductors,Stock,NASDAQ:NVDA
+Advanced Micro Devices,AMD,Semiconductors,Stock,NASDAQ:AMD
+Broadcom,AVGO,Semiconductors,Stock,NASDAQ:AVGO
+Marvell Technology,MRVL,Semiconductors,Stock,NASDAQ:MRVL
+Arm Holdings,ARM,Semiconductors,Stock,NASDAQ:ARM
+Micron Technology,MU,Semiconductors,Stock,NASDAQ:MU
+Sandisk,SNDK,Computer Hardware,Stock,NASDAQ:SNDK
+Western Digital,WDC,Computer Hardware,Stock,NASDAQ:WDC
+Seagate Technology,STX,Computer Hardware,Stock,NASDAQ:STX
+Rambus,RMBS,Semiconductors,Stock,NASDAQ:RMBS
+Silicon Motion,SIMO,Semiconductors,Stock,NASDAQ:SIMO
+Arista Networks,ANET,Computer Hardware,Stock,NYSE:ANET
+Coherent,COHR,Scientific & Technical Instruments,Stock,NYSE:COHR
+Lumentum,LITE,Communication Equipment,Stock,NASDAQ:LITE
+Credo Technology,CRDO,Semiconductors,Stock,NASDAQ:CRDO
+Applied Optoelectronics,AAOI,Communication Equipment,Stock,NASDAQ:AAOI
+Ciena,CIEN,Communication Equipment,Stock,NYSE:CIEN
+Fabrinet,FN,Electronic Components,Stock,NYSE:FN
+Astera Labs,ALAB,Semiconductors,Stock,NASDAQ:ALAB
+Corning,GLW,Electronic Components,Stock,NYSE:GLW
+Amphenol,APH,Electronic Components,Stock,NYSE:APH
+Cisco Systems,CSCO,Communication Equipment,Stock,NASDAQ:CSCO
+TE Connectivity,TEL,Electronic Components,Stock,NYSE:TEL
+Vertiv Holdings,VRT,Electrical Equipment & Parts,Stock,NYSE:VRT
+Eaton,ETN,Specialty Industrial Machinery,Stock,NYSE:ETN
+GE Vernova,GEV,Specialty Industrial Machinery,Stock,NYSE:GEV
+Powell Industries,POWL,Electrical Equipment & Parts,Stock,NASDAQ:POWL
+nVent Electric,NVT,Electrical Equipment & Parts,Stock,NYSE:NVT
+Hubbell,HUBB,Electrical Equipment & Parts,Stock,NYSE:HUBB
+Modine Manufacturing,MOD,Building Products & Equipment,Stock,NYSE:MOD
+Quanta Services,PWR,Engineering & Construction,Stock,NYSE:PWR
+Johnson Controls,JCI,Building Products & Equipment,Stock,NYSE:JCI
+MasTec,MTZ,Engineering & Construction,Stock,NYSE:MTZ
+Constellation Energy,CEG,Utilities - Independent Power Producers,Stock,NASDAQ:CEG
+Vistra,VST,Utilities - Independent Power Producers,Stock,NYSE:VST
+Talen Energy,TLN,Utilities - Independent Power Producers,Stock,NASDAQ:TLN
+NRG Energy,NRG,Utilities - Independent Power Producers,Stock,NYSE:NRG
+Bloom Energy,BE,Electrical Equipment & Parts,Stock,NYSE:BE
+NextEra Energy,NEE,Utilities - Regulated Electric,Stock,NYSE:NEE
+CoreWeave,CRWV,Software - Infrastructure,Stock,NASDAQ:CRWV
+Nebius Group,NBIS,Internet Content & Information,Stock,NASDAQ:NBIS
+Applied Digital,APLD,Information Technology Services,Stock,NASDAQ:APLD
+MARA Holdings,MARA,Capital Markets,Stock,NASDAQ:MARA
+Riot Platforms,RIOT,Capital Markets,Stock,NASDAQ:RIOT
+CleanSpark,CLSK,Capital Markets,Stock,NASDAQ:CLSK
+Bitdeer Technologies,BTDR,Software - Application,Stock,NASDAQ:BTDR
+IREN,IREN,Capital Markets,Stock,NASDAQ:IREN
+Cipher Mining,CIFR,Information Technology Services,Stock,NASDAQ:CIFR
+TeraWulf,WULF,Capital Markets,Stock,NASDAQ:WULF
+Hut 8,HUT,Capital Markets,Stock,NASDAQ:HUT
+Core Scientific,CORZ,Software - Infrastructure,Stock,NASDAQ:CORZ
+HIVE Digital Technologies,HIVE,Capital Markets,Stock,NASDAQ:HIVE
+American Bitcoin,ABTC,Capital Markets,Stock,NASDAQ:ABTC
+Cango,CANG,Capital Markets,Stock,NYSE:CANG
+Strategy,MSTR,Software - Application,Stock,NASDAQ:MSTR
+Twenty One Capital,XXI,Education & Training Services,Stock,NYSE:XXI
+Strive,ASST,Asset Management,Stock,NASDAQ:ASST
+IonQ,IONQ,Computer Hardware,Stock,NYSE:IONQ
+Rigetti Computing,RGTI,Computer Hardware,Stock,NASDAQ:RGTI
+D-Wave Quantum,QBTS,Computer Hardware,Stock,NASDAQ:QBTS
+Quantum Computing Inc,QUBT,Computer Hardware,Stock,NASDAQ:QUBT
+Palantir Technologies,PLTR,Software - Infrastructure,Stock,NASDAQ:PLTR
+C3.ai,AI,Software - Infrastructure,Stock,NYSE:AI
+SoundHound AI,SOUN,Software - Application,Stock,NASDAQ:SOUN
+BigBear.ai,BBAI,Information Technology Services,Stock,NYSE:BBAI
+Innodata,INOD,Information Technology Services,Stock,NASDAQ:INOD
+Veritone,VERI,Software - Infrastructure,Stock,NASDAQ:VERI
+Palo Alto Networks,PANW,Software - Infrastructure,Stock,NASDAQ:PANW
+CrowdStrike,CRWD,Software - Infrastructure,Stock,NASDAQ:CRWD
+Fortinet,FTNT,Software - Infrastructure,Stock,NASDAQ:FTNT
+Cloudflare,NET,Software - Infrastructure,Stock,NYSE:NET
+Zscaler,ZS,Software - Infrastructure,Stock,NASDAQ:ZS
+SentinelOne,S,Software - Infrastructure,Stock,NYSE:S
+Okta,OKTA,Software - Infrastructure,Stock,NASDAQ:OKTA
+Rubrik,RBRK,Software - Infrastructure,Stock,NYSE:RBRK
+Check Point Software,CHKP,Software - Infrastructure,Stock,NASDAQ:CHKP
+Qualys,QLYS,Software - Infrastructure,Stock,NASDAQ:QLYS
+Tenable,TENB,Software - Infrastructure,Stock,NASDAQ:TENB
+Oklo,OKLO,Utilities - Independent Power Producers,Stock,NYSE:OKLO
+NuScale Power,SMR,Specialty Industrial Machinery,Stock,NYSE:SMR
+NANO Nuclear Energy,NNE,Specialty Industrial Machinery,Stock,NASDAQ:NNE
+Terrestrial Energy,IMSR,Utilities - Regulated Electric,Stock,NASDAQ / USD; NASDAQ:IMSR
+X-energy,XE,Specialty Industrial Machinery,Stock,NASDAQ / USD; NASDAQ:XE
+Deep Fission,FISN,Specialty Industrial Machinery,Stock,NASDAQ / USD; NASDAQ:FISN
+Terra Innovatum Global,NKLR,Utilities - Regulated Electric,Stock,NASDAQ / USD; NASDAQ:NKLR
+Hadron Energy,HDRN,Specialty Industrial Machinery,Stock,NASDAQ / USD; NASDAQ:HDRN
+newcleo,NWCL,Specialty Industrial Machinery,Stock,NASDAQ / USD; NASDAQ:NWCL
+Eagle Nuclear Energy,NUCL,Uranium,Stock,NASDAQ / USD; NASDAQ:NUCL
+Lightbridge,LTBR,Electrical Equipment & Parts,Stock,NASDAQ:LTBR
+ASP Isotopes,ASPI,Specialty Chemicals,Stock,NASDAQ:ASPI
+Cameco,CCJ,Uranium,Stock,NYSE:CCJ
+Centrus Energy,LEU,Uranium,Stock,NYSE:LEU
+Uranium Energy,UEC,Uranium,Stock,NYSEAMERICAN:UEC
+Denison Mines,DNN,Uranium,Stock,NYSEAMERICAN:DNN
+NexGen Energy,NXE,Uranium,Stock,NYSE:NXE
+Energy Fuels,UUUU,Uranium,Stock,NYSEAMERICAN:UUUU
+Uranium Royalty,UROY,Uranium,Stock,NASDAQ:UROY
+Ur-Energy,URG,Uranium,Stock,NYSEAMERICAN:URG
+MP Materials,MP,Other Industrial Metals & Mining,Stock,NYSE:MP
+USA Rare Earth,USAR,Other Industrial Metals & Mining,Stock,NASDAQ:USAR
+Critical Metals,CRML,Other Industrial Metals & Mining,Stock,NASDAQ:CRML
+IperionX,IPX,Other Industrial Metals & Mining,Stock,NASDAQ:IPX
+NioCorp Developments,NB,Other Industrial Metals & Mining,Stock,NASDAQ:NB
+American Resources,AREC,Waste Management,Stock,NASDAQ:AREC
+Southern Copper,SCCO,Copper,Stock,NYSE:SCCO
+Freeport-McMoRan,FCX,Copper,Stock,NYSE:FCX
+Teck Resources,TECK,Copper,Stock,NYSE:TECK
+Hudbay Minerals,HBM,Copper,Stock,NYSE:HBM
+Ero Copper,ERO,Copper,Stock,NYSE:ERO
+Ivanhoe Electric,IE,Copper,Stock,NYSEAMERICAN:IE
+Newmont,NEM,Gold,Stock,NYSE:NEM
+Agnico Eagle Mines,AEM,Gold,Stock,NYSE:AEM
+Barrick Mining,B,Gold,Stock,NYSE:B
+Kinross Gold,KGC,Gold,Stock,NYSE:KGC
+AngloGold Ashanti,AU,Gold,Stock,NYSE:AU
+Gold Fields,GFI,Gold,ADR,NYSE:GFI
+Wheaton Precious Metals,WPM,Gold,Stock,NYSE:WPM
+Franco-Nevada,FNV,Gold,Stock,NYSE:FNV
+Pan American Silver,PAAS,Gold,Stock,NYSE:PAAS
+First Majestic Silver,AG,Silver,Stock,NYSE:AG
+Hecla Mining,HL,Silver,Stock,NYSE:HL
+Coeur Mining,CDE,Gold,Stock,NYSE:CDE
+Endeavour Silver,EXK,Silver,Stock,NYSE:EXK
+Fortuna Mining,FSM,Gold,Stock,NYSE:FSM
+First Solar,FSLR,Solar,Stock,NASDAQ:FSLR
+Nextpower,NXT,Solar,Stock,NASDAQ:NXT
+Enphase Energy,ENPH,Solar,Stock,NASDAQ:ENPH
+SolarEdge Technologies,SEDG,Solar,Stock,NASDAQ:SEDG
+Sunrun,RUN,Solar,Stock,NASDAQ:RUN
+Shoals Technologies,SHLS,Solar,Stock,NASDAQ:SHLS
+Array Technologies,ARRY,Solar,Stock,NASDAQ:ARRY
+Canadian Solar,CSIQ,Solar,Stock,NASDAQ:CSIQ
+T1 Energy,TE,Electrical Equipment & Parts,Stock,NYSE / USD; NYSE:TE
+Jinko Holdings,JKS,Solar,ADR,NYSE / USD; NYSE:JKS
+Daqo New Energy,DQ,Semiconductor Equipment & Materials,ADR,NYSE / USD; NYSE:DQ
+Fluence Energy,FLNC,Electrical Equipment & Parts,Stock,NASDAQ:FLNC
+Eos Energy Enterprises,EOSE,Electrical Equipment & Parts,Stock,NASDAQ:EOSE
+EnerSys,ENS,Electrical Equipment & Parts,Stock,NYSE:ENS
+Energy Vault,NRGV,Electrical Equipment & Parts,Stock,NYSE:NRGV
+Generac Holdings,GNRC,Specialty Industrial Machinery,Stock,NYSE:GNRC
+Tesla,TSLA,Auto Manufacturers,Stock,NASDAQ:TSLA
+Rivian Automotive,RIVN,Auto Manufacturers,Stock,NASDAQ:RIVN
+Lucid Group,LCID,Auto Manufacturers,Stock,NASDAQ:LCID
+NIO,NIO,Auto Manufacturers,ADR,NYSE:NIO
+XPeng,XPEV,Auto Manufacturers,ADR,NYSE:XPEV
+Li Auto,LI,Auto Manufacturers,Stock,NASDAQ:LI
+Joby Aviation,JOBY,Airports & Air Services,Stock,NYSE:JOBY
+Archer Aviation,ACHR,Aerospace & Defense,Stock,NYSE:ACHR
+BETA Technologies,BETA,Aerospace & Defense,Stock,NYSE:BETA
+Eve Air Mobility,EVEX,Aerospace & Defense,Stock,NYSE:EVEX
+EHang,EH,Aerospace & Defense,Stock,NASDAQ:EH
+Vertical Aerospace,EVTL,Aerospace & Defense,Stock,NYSE:EVTL
+Ondas Holdings,ONDS,Communication Equipment,Stock,NASDAQ:ONDS
+Red Cat Holdings,RCAT,Aerospace & Defense,Stock,NASDAQ:RCAT
+Unusual Machines,UMAC,Computer Hardware,Stock,NYSEAMERICAN:UMAC
+Palladyne AI,PDYN,Software - Infrastructure,Stock,NASDAQ:PDYN
+AST SpaceMobile,ASTS,Communication Equipment,Stock,NASDAQ:ASTS
+Globalstar,GSAT,Telecom Services,Stock,NASDAQ:GSAT
+Iridium Communications,IRDM,Telecom Services,Stock,NASDAQ:IRDM
+Viasat,VSAT,Communication Equipment,Stock,NASDAQ:VSAT
+BlackSky Technology,BKSY,Specialty Business Services,Stock,NYSE:BKSY
+Exxon Mobil,XOM,Oil & Gas Integrated,Stock,NYSE:XOM
+Chevron,CVX,Oil & Gas Integrated,Stock,NYSE:CVX
+ConocoPhillips,COP,Oil & Gas Exploration & Production,Stock,NYSE:COP
+Occidental Petroleum,OXY,Oil & Gas Exploration & Production,Stock,NYSE:OXY
+EOG Resources,EOG,Oil & Gas Exploration & Production,Stock,NYSE:EOG
+Devon Energy,DVN,Oil & Gas Exploration & Production,Stock,NYSE:DVN
+Diamondback Energy,FANG,Oil & Gas Exploration & Production,Stock,NASDAQ:FANG
+EQT Corporation,EQT,Oil & Gas Exploration & Production,Stock,NYSE:EQT
+Expand Energy,EXE,Oil & Gas Exploration & Production,Stock,NASDAQ:EXE
+Range Resources,RRC,Oil & Gas Exploration & Production,Stock,NYSE:RRC
+Antero Resources,AR,Oil & Gas Exploration & Production,Stock,NYSE:AR
+CNX Resources,CNX,Oil & Gas Exploration & Production,Stock,NYSE:CNX
+Eli Lilly,LLY,Drug Manufacturers - General,Stock,NYSE:LLY
+Novo Nordisk,NVO,Drug Manufacturers - General,Stock,NYSE:NVO
+Viking Therapeutics,VKTX,Biotechnology,Stock,NASDAQ:VKTX
+Altimmune,ALT,Biotechnology,Stock,NASDAQ:ALT
+Pfizer,PFE,Drug Manufacturers - General,Stock,NYSE:PFE
+Tempus AI,TEM,Health Information Services,Stock,NASDAQ:TEM
+Natera,NTRA,Diagnostics & Research,Stock,NASDAQ:NTRA
+Guardant Health,GH,Diagnostics & Research,Stock,NASDAQ:GH
+Fulgent Genetics,FLGT,Diagnostics & Research,Stock,NASDAQ:FLGT
+Affirm Holdings,AFRM,Credit Services,Stock,NASDAQ:AFRM
+Upstart Holdings,UPST,Credit Services,Stock,NASDAQ:UPST
+Happen (formerly LendingClub),HAPN,Banks - Regional,Stock,NASDAQ:HAPN
+BILL Holdings,BILL,Software - Application,Stock,NYSE:BILL
+Chime Financial,CHYM,Software - Application,Stock,NASDAQ:CHYM
+Symbotic,SYM,Specialty Industrial Machinery,Stock,NASDAQ:SYM
+Teradyne,TER,Semiconductor Equipment & Materials,Stock,NASDAQ:TER
+Cognex,CGNX,Scientific & Technical Instruments,Stock,NASDAQ:CGNX
+Rockwell Automation,ROK,Specialty Industrial Machinery,Stock,NYSE:ROK
+Zebra Technologies,ZBRA,Communication Equipment,Stock,NASDAQ:ZBRA
+Alibaba Group,BABA,Internet Retail,ADR,NYSE:BABA
+PDD Holdings,PDD,Internet Retail,Stock,NASDAQ:PDD
+JD.com,JD,Internet Retail,Stock,NASDAQ:JD
+Baidu,BIDU,Internet Content & Information,ADR,NASDAQ:BIDU
+Bilibili,BILI,Internet Content & Information,ADR,NASDAQ:BILI
+NetEase,NTES,Electronic Gaming & Multimedia,Stock,NASDAQ:NTES
+Almonty Industries,ALM,Other Industrial Metals & Mining,Stock,NASDAQ; NASDAQ:ALM
+Andrada Mining,ATM,Tin Mining,Stock,LSE AIM; LON:ATM
+First Tin,1SN,Tin Mining,Stock,LSE; LON:1SN
+Sibanye Stillwater,SBSW,Other Precious Metals & Mining,ADR,NYSE; NYSE:SBSW
+Valterra Platinum,VALT,Platinum Group Metals Mining,Stock,LSE; LON:VALT
+Tharisa,THS,Platinum Group Metals Mining,Stock,LSE; LON:THS
+Platinum Group Metals,PLG,Other Precious Metals & Mining,Stock,NYSE; NYSEAMERICAN:PLG
+Johnson Matthey,JMAT,Specialty Chemicals,Stock,LSE; LON:JMAT
+Hochschild Mining,HOC,Gold & Silver Mining,Stock,LSE; LON:HOC
+Caledonia Mining,CMCL,Gold,Stock,NYSE; NYSEAMERICAN:CMCL
+B2Gold,BTG,Gold,Stock,NYSE; NYSEAMERICAN:BTG
+Alamos Gold,AGI,Gold,Stock,NYSE; NYSE:AGI
+Equinox Gold,EQX,Gold,Stock,NYSE; NYSEAMERICAN:EQX
+GoldMining,GLDG,Gold,Stock,NYSE; NYSEAMERICAN:GLDG
+Seabridge Gold,SA,Gold,Stock,NYSE; NYSE:SA
+Albemarle,ALB,Specialty Chemicals,Stock,NYSE; NYSE:ALB
+Lithium Americas,LAC,Other Industrial Metals & Mining,Stock,NYSE; NYSE:LAC
+Elevra Lithium,ELVR,Other Industrial Metals & Mining,Stock,NASDAQ; NASDAQ:ELVR
+Atlantic Lithium,ALL,Lithium Mining & Development,Stock,LSE AIM; LON:ALL
+Pensana,PRE,Rare Earths Mining & Development,Stock,LSE; LON:PRE
+Rainbow Rare Earths,RBW,Rare Earths Mining & Development,Stock,LSE; LON:RBW
+United States Antimony,UAMY,Other Industrial Metals & Mining,Stock,NYSE; NYSE:UAMY
+Vale,VALE,Other Industrial Metals & Mining,ADR,NYSE; NYSE:VALE
+The Metals Company,TMC,Other Industrial Metals & Mining,Stock,NASDAQ; NASDAQ:TMC
+Fresnillo,FRES,Gold & Silver Mining,Stock,LSE / AIM GBX; LON:FRES
+Antofagasta,ANTO,Copper,Stock,LSE / AIM GBX; LON:ANTO
+Atalaya Mining Copper,ATYM,Copper,Stock,LSE / AIM GBX; LON:ATYM
+Rio Tinto LSE,RIO,Other Industrial Metals & Mining,Stock,LSE / AIM GBX; LON:RIO
+BHP Group LSE,BHP,Other Industrial Metals & Mining,ADR,LSE / AIM GBX; LON:BHP
+Ecora Royalties,ECOR,Mining Royalties,Stock,LSE / AIM GBX; LON:ECOR
+Fluor,FLR,Engineering & Construction,Stock,NYSE / USD; NYSE:FLR
+Mirion Technologies,MIR,Specialty Industrial Machinery,Stock,NYSE / USD; NYSE:MIR
+FTAI Aviation,FTAI,Aerospace & Defense,Stock,NASDAQ:FTAI
+Carvana,CVNA,Auto & Truck Dealerships,Stock,NYSE:CVNA
+Insmed,INSM,Biotechnology,Stock,NASDAQ:INSM
+CAVA Group,CAVA,Restaurants,Stock,NYSE:CAVA
+Fervo Energy,FRVO,Utilities - Renewable,Stock,NASDAQ:FRVO
+York Space Systems,YSS,Aerospace & Defense,Stock,NYSE:YSS
+DoorDash,DASH,Internet Retail,Stock,NASDAQ:DASH
+SharkNinja,SN,"Furnishings, Fixtures & Appliances",Stock,NYSE:SN
+Wingstop,WING,Restaurants,Stock,NASDAQ:WING
+On Holding,ONON,Footwear & Accessories,Stock,NYSE:ONON
+Summit Therapeutics,SMMT,Biotechnology,Stock,NASDAQ:SMMT
+Dutch Bros,BROS,Restaurants,Stock,NYSE:BROS
+Cerebras Systems,CBRS,Semiconductors,Stock,NASDAQ:CBRS
+Hims & Hers Health,HIMS,Drug Manufacturers - Specialty & Generic,Stock,NYSE:HIMS
+Lemonade,LMND,Insurance - Property & Casualty,Stock,NYSE:LMND
+TransMedics Group,TMDX,Medical Devices,Stock,NASDAQ:TMDX
+Schrodinger,SDGR,Health Information Services,Stock,NASDAQ:SDGR
+Caris Life Sciences,CAI,Biotechnology,Stock,NASDAQ:CAI
+AbCellera Biologics,ABCL,Biotechnology,Stock,NASDAQ:ABCL
+Crocs,CROX,Footwear & Accessories,Stock,NASDAQ:CROX
+Norwegian Cruise Line Holdings,NCLH,Travel Services,Stock,NYSE:NCLH
+Chipotle Mexican Grill,CMG,Restaurants,Stock,NYSE:CMG
+Jersey Mike's Subs,JMKE,Restaurants,Stock,NYSE:JMKE
+Whirlpool,WHR,"Furnishings, Fixtures & Appliances",Stock,NYSE:WHR
+Cheesecake Factory,CAKE,Restaurants,Stock,NASDAQ:CAKE
+Tractor Supply,TSCO,Specialty Retail,Stock,NASDAQ:TSCO
+V.F. Corporation,VFC,Apparel Manufacturing,Stock,NYSE:VFC
+Tapestry,TPR,Luxury Goods,Stock,NYSE:TPR
+Floor & Decor,FND,Home Improvement Retail,Stock,NYSE:FND
+MGM Resorts International,MGM,Resorts & Casinos,Stock,NYSE:MGM
+Birkenstock,BIRK,Footwear & Accessories,Stock,NYSE:BIRK
+"Arxis, Inc.",ARXS,Aerospace & Defense,Stock,NASDAQ:ARXS
+RBC Bearings Incorporated,RBC,Tools & Accessories,Stock,NYSE:RBC
+Parker-Hannifin Corporation,PH,Specialty Industrial Machinery,Stock,NYSE:PH
+Apple Inc.,AAPL,Consumer Electronics,Stock,NASDAQ:AAPL
+"Airbnb, Inc.",ABNB,Travel Services,Stock,NASDAQ:ABNB
+Arch Capital Group Ltd.,ACGL,Insurance - Diversified,Stock,NASDAQ:ACGL
+"Analog Devices, Inc.",ADI,Semiconductors,Stock,NASDAQ:ADI
+"Automatic Data Processing, Inc.",ADP,Software - Application,Stock,NASDAQ:ADP
+American Electric Power Company,AEP,Utilities - Regulated Electric,Stock,NASDAQ:AEP
+"Akamai Technologies, Inc.",AKAM,Software - Infrastructure,Stock,NASDAQ:AKAM
+"Applied Materials, Inc.",AMAT,Semiconductor Equipment & Materials,Stock,NASDAQ:AMAT
+Amgen Inc.,AMGN,Drug Manufacturers - General,Stock,NASDAQ:AMGN
+"Amneal Pharmaceuticals, Inc.",AMRX,Drug Manufacturers - Specialty & Generic,Stock,NASDAQ:AMRX
+"Amazon.com, Inc.",AMZN,Internet Retail,Stock,NASDAQ:AMZN
+APA Corporation,APA,Oil & Gas Exploration & Production,Stock,NASDAQ:APA
+Applovin Corporation,APP,Advertising Agencies,Stock,NASDAQ:APP
+argenx SE,ARGX,Biotechnology,Stock,NASDAQ:ARGX
+"Arcutis Biotherapeutics, Inc.",ARQT,Biotechnology,Stock,NASDAQ:ARQT
+"Arrowhead Pharmaceuticals, Inc.",ARWR,Biotechnology,Stock,NASDAQ:ARWR
+"Academy Sports and Outdoors, Inc.",ASO,Specialty Retail,Stock,NASDAQ:ASO
+"Axon Enterprise, Inc.",AXON,Aerospace & Defense,Stock,NASDAQ:AXON
+"BridgeBio Pharma, Inc.",BBIO,Biotechnology,Stock,NASDAQ:BBIO
+Biogen Inc.,BIIB,Drug Manufacturers - General,Stock,NASDAQ:BIIB
+Booking Holdings Inc.,BKNG,Travel Services,Stock,NASDAQ:BKNG
+KANZHUN LIMITED,BZ,Internet Content & Information,Stock,NASDAQ:BZ
+"Caseys General Stores, Inc.",CASY,Specialty Retail,Stock,NASDAQ:CASY
+CCC Intelligent Solutions Holdings,CCC,Software - Application,Stock,NASDAQ:CCC
+"CareDx, Inc.",CDNA,Diagnostics & Research,Stock,NASDAQ:CDNA
+CDW Corporation,CDW,Information Technology Services,Stock,NASDAQ:CDW
+"Charter Communications, Inc.",CHTR,Telecom Services,Stock,NASDAQ:CHTR
+Cincinnati Financial Corporation,CINF,Insurance - Property & Casualty,Stock,NASDAQ:CINF
+Comcast Corporation,CMCSA,Telecom Services,Stock,NASDAQ:CMCSA
+CME Group Inc.,CME,Financial Data & Stock Exchanges,Stock,NASDAQ:CME
+"Cohu, Inc.",COHU,Semiconductor Equipment & Materials,Stock,NASDAQ:COHU
+Costco Wholesale Corporation,COST,Discount Stores,Stock,NASDAQ:COST
+The Campbell's Company,CPB,Packaged Foods,Stock,NASDAQ:CPB
+"Copart, Inc.",CPRT,Specialty Business Services,Stock,NASDAQ:CPRT
+CRISPR Therapeutics AG,CRSP,Biotechnology,Stock,NASDAQ:CRSP
+"CoStar Group, Inc.",CSGP,Real Estate Services,Stock,NASDAQ:CSGP
+CSX Corporation,CSX,Railroads,Stock,NASDAQ:CSX
+Cintas Corporation,CTAS,Specialty Business Services,Stock,NASDAQ:CTAS
+DraftKings Inc.,DKNG,Gambling,Stock,NASDAQ:DKNG
+"Dollar Tree, Inc.",DLTR,Discount Stores,Stock,NASDAQ:DLTR
+Domino's Pizza Inc,DPZ,Restaurants,Stock,NASDAQ:DPZ
+"Duolingo, Inc.",DUOL,Software - Application,Stock,NASDAQ:DUOL
+"DexCom, Inc.",DXCM,Medical Devices,Stock,NASDAQ:DXCM
+eBay Inc.,EBAY,Internet Retail,Stock,NASDAQ:EBAY
+EchoStar Corporation,ECHO,Telecom Services,Stock,NASDAQ:ECHO
+"Entegris, Inc.",ENTG,Semiconductor Equipment & Materials,Stock,NASDAQ:ENTG
+"Equinix, Inc.",EQIX,REIT - Specialty,Stock,NASDAQ:EQIX
+EquipmentShare.com Inc,EQPT,Rental & Leasing Services,Stock,NASDAQ:EQPT
+Ericsson,ERIC,Communication Equipment,Stock,NASDAQ:ERIC
+"Evergy, Inc.",EVRG,Utilities - Regulated Electric,Stock,NASDAQ:EVRG
+Exelon Corporation,EXC,Utilities - Regulated Electric,Stock,NASDAQ:EXC
+"Exelixis, Inc.",EXEL,Biotechnology,Stock,NASDAQ:EXEL
+"ExlService Holdings, Inc.",EXLS,Information Technology Services,Stock,NASDAQ:EXLS
+"Expedia Group, Inc.",EXPE,Travel Services,Stock,NASDAQ:EXPE
+"Five Below, Inc.",FIVE,Specialty Retail,Stock,NASDAQ:FIVE
+Fox Corporation,FOX,Entertainment,Stock,NASDAQ:FOX
+Fox Corporation,FOXA,Entertainment,Stock,NASDAQ:FOXA
+GE HealthCare Technologies Inc.,GEHC,Medical Devices,Stock,NASDAQ:GEHC
+Gen Digital Inc.,GEN,Software - Infrastructure,Stock,NASDAQ:GEN
+"Gilead Sciences, Inc.",GILD,Drug Manufacturers - General,Stock,NASDAQ:GILD
+Alphabet Inc.,GOOGL,Internet Content & Information,Stock,NASDAQ:GOOGL
+Grab Holdings Limited,GRAB,Software - Application,Stock,NASDAQ:GRAB
+"Halozyme Therapeutics, Inc.",HALO,Biotechnology,Stock,NASDAQ:HALO
+"Hasbro, Inc.",HAS,Leisure,Stock,NASDAQ:HAS
+Huntington Bancshares Incorporated,HBAN,Banks - Regional,Stock,NASDAQ:HBAN
+Honeywell International Inc.,HON,Conglomerates,Stock,NASDAQ:HON
+"Henry Schein, Inc.",HSIC,Medical Distribution,Stock,NASDAQ:HSIC
+"Host Hotels & Resorts, Inc.",HST,REIT - Hotel & Motel,Stock,NASDAQ:HST
+"Heartflow, Inc.",HTFL,Health Information Services,Stock,NASDAQ:HTFL
+H World Group Limited,HTHT,Lodging,Stock,NASDAQ:HTHT
+ICON plc,ICLR,Diagnostics & Research,Stock,NASDAQ:ICLR
+"IDEXX Laboratories, Inc.",IDXX,Diagnostics & Research,Stock,NASDAQ:IDXX
+"Illumina, Inc.",ILMN,Diagnostics & Research,Stock,NASDAQ:ILMN
+Inter & Co. Inc.,INTR,Banks - Regional,Stock,NASDAQ:INTR
+"Intuitive Surgical, Inc.",ISRG,Medical Instruments & Supplies,Stock,NASDAQ:ISRG
+JetBlue Airways Corporation,JBLU,Airlines,Stock,NASDAQ:JBLU
+"Jack Henry & Associates, Inc.",JKHY,Credit Services,Stock,NASDAQ:JKHY
+Keurig Dr Pepper Inc.,KDP,Beverages - Non-Alcoholic,Stock,NASDAQ:KDP
+Keel Infrastructure Corp.,KEEL,Information Technology Services,Stock,NASDAQ:KEEL
+KLA Corporation,KLAC,Semiconductor Equipment & Materials,Stock,NASDAQ:KLAC
+Kimberly-Clark Corporation,KMB,Household & Personal Products,Stock,NASDAQ:KMB
+"LifeStance Health Group, Inc.",LFST,Medical Care Facilities,Stock,NASDAQ:LFST
+Ethos Technologies Inc.,LIFE,Insurance Brokers,Stock,NASDAQ:LIFE
+Alliant Energy Corporation,LNT,Utilities - Regulated Electric,Stock,NASDAQ:LNT
+LPL Financial Holdings Inc.,LPLA,Capital Markets,Stock,NASDAQ:LPLA
+lululemon athletica inc.,LULU,Apparel Retail,Stock,NASDAQ:LULU
+"Lyft, Inc.",LYFT,Software - Application,Stock,NASDAQ:LYFT
+Marriott International,MAR,Lodging,Stock,NASDAQ:MAR
+"Mondelez International, Inc.",MDLZ,Confectioners,Stock,NASDAQ:MDLZ
+"Meta Platforms, Inc.",META,Internet Content & Information,Stock,NASDAQ:META
+"Magnite, Inc.",MGNI,Advertising Agencies,Stock,NASDAQ:MGNI
+"MiniMed Group, Inc.",MMED,Medical Instruments & Supplies,Stock,NASDAQ:MMED
+MakeMyTrip Limited,MMYT,Travel Services,Stock,NASDAQ:MMYT
+Monster Beverage Corporation,MNST,Beverages - Non-Alcoholic,Stock,NASDAQ:MNST
+"Moderna, Inc.",MRNA,Biotechnology,Stock,NASDAQ:MRNA
+"Match Group, Inc.",MTCH,Internet Content & Information,Stock,NASDAQ:MTCH
+"Neurocrine Biosciences, Inc.",NBIX,Drug Manufacturers - Specialty & Generic,Stock,NASDAQ:NBIX
+"Nasdaq, Inc.",NDAQ,Financial Data & Stock Exchanges,Stock,NASDAQ:NDAQ
+Nordson Corporation,NDSN,Specialty Industrial Machinery,Stock,NASDAQ:NDSN
+"Netflix, Inc.",NFLX,Entertainment,Stock,NASDAQ:NFLX
+Nektar Therapeutics,NKTR,Biotechnology,Stock,NASDAQ:NKTR
+Northern Trust Corporation,NTRS,Asset Management,Stock,NASDAQ:NTRS
+"Netskope, Inc.",NTSK,Software - Infrastructure,Stock,NASDAQ:NTSK
+"Novavax, Inc.",NVAX,Biotechnology,Stock,NASDAQ:NVAX
+News Corporation,NWSA,Entertainment,Stock,NASDAQ:NWSA
+NXP Semiconductors N.V.,NXPI,Semiconductors,Stock,NASDAQ:NXPI
+Ollie's Bargain Outlet Holdings,OLLI,Discount Stores,Stock,NASDAQ:OLLI
+"Option Care Health, Inc.",OPCH,Medical Care Facilities,Stock,NASDAQ:OPCH
+"Oruka Therapeutics, Inc.",ORKA,Biotechnology,Stock,NASDAQ:ORKA
+"Paychex, Inc.",PAYX,Software - Application,Stock,NASDAQ:PAYX
+"Vaxcyte, Inc.",PCVX,Biotechnology,Stock,NASDAQ:PCVX
+"Pepsico, Inc.",PEP,Beverages - Non-Alcoholic,Stock,NASDAQ:PEP
+Principal Financial Group Inc.,PFG,Asset Management,Stock,NASDAQ:PFG
+Insulet Corporation,PODD,Medical Devices,Stock,NASDAQ:PODD
+"PTC Therapeutics, Inc.",PTCT,Biotechnology,Stock,NASDAQ:PTCT
+"Patterson-UTI Energy, Inc.",PTEN,Oil & Gas Drilling,Stock,NASDAQ:PTEN
+Hyperliquid Strategies Inc,PURR,Capital Markets,Stock,NASDAQ:PURR
+QUALCOMM Incorporated,QCOM,Semiconductors,Stock,NASDAQ:QCOM
+uniQure N.V.,QURE,Biotechnology,Stock,NASDAQ:QURE
+Regency Centers Corporation,REG,REIT - Retail,Stock,NASDAQ:REG
+"Regeneron Pharmaceuticals, Inc.",REGN,Biotechnology,Stock,NASDAQ:REGN
+Repligen Corporation,RGEN,Medical Instruments & Supplies,Stock,NASDAQ:RGEN
+Roivant Sciences Ltd.,ROIV,Biotechnology,Stock,NASDAQ:ROIV
+"Roper Technologies, Inc.",ROP,Software - Application,Stock,NASDAQ:ROP
+"Ross Stores, Inc.",ROST,Apparel Retail,Stock,NASDAQ:ROST
+Rumble Inc.,RUM,Internet Content & Information,Stock,NASDAQ:RUM
+"Revolution Medicines, Inc.",RVMD,Biotechnology,Stock,NASDAQ:RVMD
+"SailPoint, Inc.",SAIL,Software - Infrastructure,Stock,NASDAQ:SAIL
+Starbucks Corporation,SBUX,Restaurants,Stock,NASDAQ:SBUX
+SiriusXM Holdings Inc.,SIRI,Entertainment,Stock,NASDAQ:SIRI
+"Synopsys, Inc.",SNPS,Software - Infrastructure,Stock,NASDAQ:SNPS
+Sanofi,SNY,Drug Manufacturers - General,Stock,NASDAQ:SNY
+"SS&C Technologies Holdings, Inc.",SSNC,Software - Application,Stock,NASDAQ:SSNC
+"Skyworks Solutions, Inc.",SWKS,Semiconductors,Stock,NASDAQ:SWKS
+"TG Therapeutics, Inc.",TGTX,Biotechnology,Stock,NASDAQ:TGTX
+Millicom International Cellular,TIGO,Telecom Services,Stock,NASDAQ:TIGO
+"Tango Therapeutics, Inc.",TNGX,Biotechnology,Stock,NASDAQ:TNGX
+Thomson Reuters Corp,TRI,Specialty Business Services,Stock,NASDAQ:TRI
+Trimble Inc.,TRMB,Scientific & Technical Instruments,Stock,NASDAQ:TRMB
+"T. Rowe Price Group, Inc.",TROW,Asset Management,Stock,NASDAQ:TROW
+"The Trade Desk, Inc.",TTD,Advertising Agencies,Stock,NASDAQ:TTD
+Texas Instruments Incorporated,TXN,Semiconductors,Stock,NASDAQ:TXN
+"Texas Roadhouse, Inc.",TXRH,Restaurants,Stock,NASDAQ:TXRH
+"Ulta Beauty, Inc.",ULTA,Specialty Retail,Stock,NASDAQ:ULTA
+"Urban Outfitters, Inc.",URBN,Apparel Retail,Stock,NASDAQ:URBN
+United Therapeutics Corporation,UTHR,Drug Manufacturers - Specialty & Generic,Stock,NASDAQ:UTHR
+"Veracyte, Inc.",VCYT,Diagnostics & Research,Stock,NASDAQ:VCYT
+"Verisk Analytics, Inc.",VRSK,Consulting Services,Stock,NASDAQ:VRSK
+Vertex Pharmaceuticals Incorporated,VRTX,Biotechnology,Stock,NASDAQ:VRTX
+Viatris Inc.,VTRS,Drug Manufacturers - Specialty & Generic,Stock,NASDAQ:VTRS
+Walmart Inc.,WMT,Discount Stores,Stock,NASDAQ:WMT
+WillScot Holdings Corporation,WSC,Rental & Leasing Services,Stock,NASDAQ:WSC
+"Woodward, Inc.",WWD,Aerospace & Defense,Stock,NASDAQ:WWD
+"Wynn Resorts, Limited",WYNN,Resorts & Casinos,Stock,NASDAQ:WYNN
+Xcel Energy Inc.,XEL,Utilities - Regulated Electric,Stock,NASDAQ:XEL
+Xenon Pharmaceuticals Inc.,XENE,Biotechnology,Stock,NASDAQ:XENE
+"Xometry, Inc.",XMTR,Industrial Distribution,Stock,NASDAQ:XMTR
+"Zillow Group, Inc.",Z,Internet Content & Information,Stock,NASDAQ:Z
+AFLAC Incorporated,AFL,Insurance - Life,Stock,NYSE:AFL
+"CNO Financial Group, Inc. Common Stock",CNO,Insurance - Life,Stock,NYSE:CNO
+Unum Group Common Stock,UNM,Insurance - Life,Stock,NYSE:UNM
+American Exceptionalism Acquisition Corp. A Class A Ordinary Shares,AEXA,Shell Companies,Stock,NYSE:AEXA
+AI Infrastructure Acquisition Corp. Class A Ordinary Shares,AIIA,Shell Companies,Stock,NYSE:AIIA
+Black Spade Acquisition III Co Class A Ordinary Shares,BIII,Shell Companies,Stock,NYSE:BIII
+Colombier Acquisition Corp. III Class A Ordinary Shares,CLBR,Shell Companies,Stock,NYSE:CLBR
+EQV Ventures Acquisition Corp. II Class A Ordinary Shares,EVAC,Shell Companies,Stock,NYSE:EVAC
+FutureCrest Acquisition Corp. Class A Ordinary Shares,FCRS,Shell Companies,Stock,NYSE:FCRS
+Rice Acquisition Corporation 3 Class A Ordinary Shares,KRSP,Shell Companies,Stock,NYSE:KRSP
+MOZAYYX Acquisition Corp. Class A Ordinary Shares,MZYX,Shell Companies,Stock,NYSE:MZYX
+New America Acquisition I Corp. Class A Common Stock,NWAX,Shell Companies,Stock,NYSE:NWAX
+Plutonian Acquisition Corp II Class A Ordinary Shares,PLUN,Shell Companies,Stock,NYSE:PLUN
+QuasarEdge Acquisition Corporation Ordinary Shares,QRED,Shell Companies,Stock,NYSE:QRED
+"Ibotta, Inc. Class A Common Stock",IBTA,Software - Application,Stock,NYSE:IBTA
+"MNTN, Inc. Class A Common Stock",MNTN,Software - Application,Stock,NYSE:MNTN
+Omnicom Group Inc.,OMC,Advertising Agencies,Stock,NYSE:OMC
+WPP plc American Depositary Shares,WPP,Advertising Agencies,ADR,NYSE:WPP
+AAR Corp. Common Stock,AIR,Aerospace & Defense,Stock,NYSE:AIR
+"Grupo Aeroportuario del Sureste, S.A. de C.V. Common Stock",ASR,Airports & Air Services,Stock,NYSE:ASR
+AEVEX Corp. Class A Common Stock,AVEX,Aerospace & Defense,Stock,NYSE:AVEX
+Corporacion America Airports SA Common Shares,CAAP,Airports & Air Services,Stock,NYSE:CAAP
+Embraer S.A. Common Stock,EMBJ,Aerospace & Defense,Stock,NYSE:EMBJ
+"Grupo Aeroportuario Del Pacifico, S.A. B. de C.V. Grupo Aeroportuario Del Pacifico, S.A. de C.V. (each representing 10 Series B shares)",PAC,Airports & Air Services,Stock,NYSE:PAC
+American Vanguard Corporation Common Stock ($0.10 Par Value),AVD,Agricultural Inputs,Stock,NYSE:AVD
+"CF Industries Holdings, Inc. Common Stock",CF,Agricultural Inputs,Stock,NYSE:CF
+ICL Group Ltd. Ordinary Shares,ICL,Agricultural Inputs,Stock,NYSE:ICL
+Mosaic Company (The) Common Stock,MOS,Agricultural Inputs,Stock,NYSE:MOS
+Nutrien Ltd. Common Shares,NTR,Agricultural Inputs,Stock,NYSE:NTR
+Scotts Miracle-Gro Company (The) Common Stock,SMG,Agricultural Inputs,Stock,NYSE:SMG
+Lenovo Group Limited,0992.HK,Computer Hardware,Stock,HKG:0992
+"Grupo Aeromexico, S.A.B. de C.V. American Depositary Shares (each representing ten (10) Common Shares)",AERO,Airlines,ADR,NYSE:AERO
+"Alaska Air Group, Inc. Common Stock",ALK,Airlines,Stock,NYSE:ALK
+"Azul S.A. American Depositary Shares, each representing two (2) Common Shares",AZUL,Airlines,ADR,NYSE:AZUL
+"Copa Holdings, S.A. Class A Common Stock",CPA,Airlines,Stock,NYSE:CPA
+"Delta Air Lines, Inc.",DAL,Airlines,Stock,NYSE:DAL
+FedEx Corporation,FDX,Integrated Freight & Logistics,Stock,NYSE:FDX
+FedEx Freight Holding Company,FDXF,Integrated Freight & Logistics,Stock,NYSE:FDXF
+"LATAM Airlines Group S.A. American Depositary Shares (each representing two thousand (2,000) shares of Common Stock)",LTM,Airlines,ADR,NYSE:LTM
+Southwest Airlines Company,LUV,Airlines,Stock,NYSE:LUV
+"Controladora Vuela Compania de Aviacion, S.A.B. de C.V. American Depositary Shares, each representing ten (10) Ordinary Participation Certificates",VLRS,Airlines,ADR,NYSE:VLRS
+Alcoa Corporation Common Stock,AA,Aluminum,Stock,NYSE:AA
+"Amer Sports, Inc. Ordinary Shares",AS,Leisure,Stock,NYSE:AS
+Capri Holdings Limited Ordinary Shares,CPRI,Luxury Goods,Stock,NYSE:CPRI
+"Carter's, Inc. Common Stock",CRI,Apparel Retail,Stock,NYSE:CRI
+"FIGS, Inc.",FIGS,Apparel Manufacturing,Stock,NYSE:FIGS
+"Gildan Activewear, Inc. Class A Sub. Vot. Common Stock",GIL,Apparel Manufacturing,Stock,NYSE:GIL
+Canada Goose Holdings Inc. Subordinate Voting Shares,GOOS,Apparel Manufacturing,Stock,NYSE:GOOS
+"J. Jill, Inc. Common Stock",JILL,Apparel Retail,Stock,NYSE:JILL
+Lanvin Group Holdings Limited Ordinary Shares,LANV,Luxury Goods,Stock,NYSE:LANV
+Levi Strauss & Co,LEVI,Apparel Manufacturing,Stock,NYSE:LEVI
+Reformation Inc. Common Stock,REF,Apparel Retail,Stock,NYSE:REF
+"Under Armour, Inc. Class C Common Stock",UA,Apparel Manufacturing,Stock,NYSE:UA
+"Under Armour, Inc. Class A Common Stock",UAA,Apparel Manufacturing,Stock,NYSE:UAA
+Ermenegildo Zegna N.V. Ordinary Shares,ZGN,Apparel Manufacturing,Stock,NYSE:ZGN
+"Bentley Systems, Incorporated",BSY,Software - Application,Stock,NASDAQ:BSY
+Acadian Asset Management Inc. Common Stock,AAMI,Asset Management,Stock,NYSE:AAMI
+"Abacus Global Management, Inc. Class A Common Stock",ABX,Insurance - Life,Stock,NYSE:ABX
+"Affiliated Managers Group, Inc. Common Stock",AMG,Asset Management,Stock,NYSE:AMG
+"Ameriprise Financial, Inc.",AMP,Asset Management,Stock,NYSE:AMP
+Artisan Partners Asset Management Inc. Class A Common Stock,APAM,Asset Management,Stock,NYSE:APAM
+"Apollo Global Management, Inc.",APO,Asset Management,Stock,NYSE:APO
+Ares Management Corporation,ARES,Asset Management,Stock,NYSE:ARES
+"Franklin Templeton, Inc.",BEN,Asset Management,Stock,NYSE:BEN
+BlackRock Municipal 2030 Target Term Trust,BTT,Closed End Funds,Stock,NYSE:BTT
+Blackstone Inc.,BX,Asset Management,Stock,NYSE:BX
+Cohen & Steers Inc Common Stock,CNS,Asset Management,Stock,NYSE:CNS
+Eaton Vance Tax-Advantage Global Dividend Opp Common Stock,ETO,Closed End Funds,Stock,NYSE:ETO
+Eaton Vance Municipal Income 2028 Term Trust Common Shares of Beneficial Interest,ETX,Closed End Funds,Stock,NYSE:ETX
+Eaton Vance Municipal Income Trust Common Stock,EVN,Closed End Funds,Stock,NYSE:EVN
+Evercore Inc. Class A Common Stock,EVR,Capital Markets,Stock,NYSE:EVR
+"Federated Hermes, Inc. Common Stock",FHI,Asset Management,Stock,NYSE:FHI
+FS KKR Capital Corp. Common Stock,FSK,Asset Management,Stock,NYSE:FSK
+"Gabelli Equity Trust, Inc. (The) Common Stock",GAB,Closed End Funds,Stock,NYSE:GAB
+"General American Investors, Inc. Common Stock",GAM,Closed End Funds,Stock,NYSE:GAM
+Guggenheim Taxable Municipal Bond & Investment Grade Debt Trust Common Shares of Beneficial Interest,GBAB,Closed End Funds,Stock,NYSE:GBAB
+Gabelli Dividend & Income Trust Common Shares of Beneficial Interest,GDV,Closed End Funds,Stock,NYSE:GDV
+Gabelli Global Small and Mid Cap Value Trust (The) Common Shares of Beneficial Interest,GGZ,Closed End Funds,Stock,NYSE:GGZ
+"Goldman Sachs BDC, Inc. Common Stock",GSBD,Asset Management,Stock,NYSE:GSBD
+"Houlihan Lokey, Inc. Class A Common Stock",HLI,Capital Markets,Stock,NYSE:HLI
+abrdn Life Sciences Investors Shares of Beneficial Interest,HQL,Closed End Funds,Stock,NYSE:HQL
+"Hercules Capital, Inc. Common Stock",HTGC,Asset Management,Stock,NYSE:HTGC
+Western Asset Investment Grade Opportunity Trust Inc. Common Stock,IGI,Closed End Funds,Stock,NYSE:IGI
+Invesco Value Municipal Income Trust Common Stock,IIM,Closed End Funds,Stock,NYSE:IIM
+Invesco Ltd,IVZ,Asset Management,Stock,NYSE:IVZ
+KKR & Co. Inc.,KKR,Asset Management,Stock,NYSE:KKR
+"Lazard, Inc. Common Stock",LAZ,Capital Markets,Stock,NYSE:LAZ
+"Lincoln International, Inc. Class A Common Stock",LCLN,Capital Markets,Stock,NYSE:LCLN
+Moelis & Company Class A Common Stock,MC,Capital Markets,Stock,NYSE:MC
+Noah Holdings Limited American Depositary Shares,NOAH,Asset Management,ADR,NYSE:NOAH
+Blue Owl Capital Inc. Class A Common Stock,OWL,Asset Management,Stock,NYSE:OWL
+PJT Partners Inc. Class A Common Stock,PJT,Capital Markets,Stock,NYSE:PJT
+Franklin Managed Municipal Income Trust Shares of Beneficial Interest,PMM,Closed End Funds,Stock,NYSE:PMM
+Pershing Square Inc. Common Stock,PS,Asset Management,Stock,NYSE:PS
+"Royce Micro-Cap Trust, Inc. Common Stock",RMT,Closed End Funds,Stock,NYSE:RMT
+"Ridgepost Capital, Inc. Class A Common Stock",RPC,Asset Management,Stock,NYSE:RPC
+Saratoga Investment Corp New,SAR,Asset Management,Stock,NYSE:SAR
+"Source Capital, Inc. Cmn Shs of BI",SOR,Closed End Funds,Stock,NYSE:SOR
+"Sixth Street Specialty Lending, Inc. Common Stock",TSLX,Asset Management,Stock,NYSE:TSLX
+Tortoise Energy Infrastructure Corporation Common Stock,TYG,Asset Management,Stock,NYSE:TYG
+"Virtus Investment Partners, Inc. Common Stock",VRTS,Asset Management,Stock,NYSE:VRTS
+Westwood Holdings Group Inc Common Stock,WHG,Asset Management,Stock,NYSE:WHG
+XAI Floating Rate & Alternative Income Trust Common Shares of Beneficial Interest,XFLT,Closed End Funds,Stock,NYSE:XFLT
+Advance Auto Parts Inc.,AAP,Auto Parts,Stock,NYSE:AAP
+"AutoZone, Inc. Common Stock",AZO,Auto Parts,Stock,NYSE:AZO
+Ford Motor Company,F,Auto Manufacturers,Stock,NYSE:F
+Federal Signal Corporation Common Stock,FSS,Farm & Heavy Construction Machinery,Stock,NYSE:FSS
+"Honda Motor Company, Ltd. Common Stock",HMC,Auto Manufacturers,Stock,NYSE:HMC
+Oshkosh Corporation (Holding Company)Common Stock,OSK,Farm & Heavy Construction Machinery,Stock,NYSE:OSK
+Ferrari N.V.,RACE,Auto Manufacturers,Stock,NYSE:RACE
+Stellantis N.V.,STLA,Auto Manufacturers,Stock,NYSE:STLA
+Toyota Motor Corporation,TM,Auto Manufacturers,Stock,NYSE:TM
+Adient plc Ordinary Shares,ADNT,Auto Parts,Stock,NYSE:ADNT
+"Allison Transmission Holdings, Inc. Common Stock",ALSN,Auto Parts,Stock,NYSE:ALSN
+"Autoliv, Inc. Common Stock",ALV,Auto Parts,Stock,NYSE:ALV
+Aptiv PLC,APTV,Auto Parts,Stock,NYSE:APTV
+Atmus Filtration Technologies Inc. Common Stock,ATMU,Auto Parts,Stock,NYSE:ATMU
+BorgWarner Inc. Common Stock,BWA,Auto Parts,Stock,NYSE:BWA
+Cooper-Standard Holdings Inc. Common Stock,CPS,Auto Parts,Stock,NYSE:CPS
+Dana Incorporated Common Stock,DAN,Auto Parts,Stock,NYSE:DAN
+Dauch Corporation Common Stock,DCH,Auto Parts,Stock,NYSE:DCH
+Holley Inc. Common Stock,HLLY,Auto Parts,Stock,NYSE:HLLY
+LCI Industries,LCII,Recreational Vehicles,Stock,NYSE:LCII
+Lear Corporation Common Stock,LEA,Auto Parts,Stock,NYSE:LEA
+"Magna International, Inc. Common Stock",MGA,Auto Parts,Stock,NYSE:MGA
+PHINIA Inc. Common Stock,PHIN,Auto Parts,Stock,NYSE:PHIN
+"Standard Motor Products, Inc. Common Stock",SMP,Auto Parts,Stock,NYSE:SMP
+"Stoneridge, Inc. Common Stock",SRI,Auto Parts,Stock,NYSE:SRI
+Trane Technologies plc,TT,Building Products & Equipment,Stock,NYSE:TT
+Versigent PLC Ordinary Shares,VGNT,Auto Parts,Stock,NYSE:VGNT
+Genuine Parts Company,GPC,Auto Parts,Stock,NYSE:GPC
+Ameris Bancorp Common Stock,ABCB,Banks - Regional,Stock,NYSE:ABCB
+AGI Inc Class A Common Shares,AGBK,Banks - Regional,Stock,NYSE:AGBK
+Ally Financial Inc.,ALLY,Credit Services,Stock,NYSE:ALLY
+Amerant Bancorp Inc. Class A Common Stock,AMTB,Banks - Regional,Stock,NYSE:AMTB
+Associated Banc-Corp Common Stock,ASB,Banks - Regional,Stock,NYSE:ASB
+Atlantic Union Bankshares Corporation Common Stock,AUB,Banks - Regional,Stock,NYSE:AUB
+"Avidia Bancorp, Inc. Common Stock",AVBC,Banks - Regional,Stock,NYSE:AVBC
+"Axos Financial, Inc. Common Stock",AX,Banks - Regional,Stock,NYSE:AX
+Bank of America Corporation,BAC,Banks - Diversified,Stock,NYSE:BAC
+"Banc of California, Inc. Common Stock",BANC,Banks - Regional,Stock,NYSE:BANC
+Credicorp Ltd. Common Stock,BAP,Banks - Regional,Stock,NYSE:BAP
+Banco BBVA Argentina S.A. ADS,BBAR,Banks - Regional,ADR,NYSE:BBAR
+Banco Bradesco Sa American Depositary Shares,BBD,Banks - Regional,ADR,NYSE:BBD
+Banco Bradesco Sa American Depositary Shares (each representing one Common Share),BBDO,Banks - Regional,ADR,NYSE:BBDO
+Beacon Financial Corporation Common stock,BBT,Banks - Regional,Stock,NYSE:BBT
+Banco Bilbao Vizcaya Argentaria S.A. Common Stock,BBVA,Banks - Diversified,Stock,NYSE:BBVA
+Banco De Chile ADS,BCH,Banks - Regional,ADR,NYSE:BCH
+Barclays PLC Common Stock,BCS,Banks - Diversified,Stock,NYSE:BCS
+"BankUnited, Inc. Common Stock",BKU,Banks - Regional,Stock,NYSE:BKU
+"Bladex, Inc. Class E Common Stock",BLX,Banks - Regional,Stock,NYSE:BLX
+Banco Macro S.A.  ADR (representing Ten Class B Common Shares),BMA,Banks - Regional,ADR,NYSE:BMA
+Bank Of Montreal Common Stock,BMO,Banks - Diversified,Stock,NYSE:BMO
+Bank Nova Scotia Halifax Pfd 3 Ordinary Shares,BNS,Banks - Diversified,Stock,NYSE:BNS
+The Bank of New York Mellon Corporation,BNY,Banks - Diversified,Stock,NYSE:BNY
+Bank of Hawaii Corporation Common Stock,BOH,Banks - Regional,Stock,NYSE:BOH
+Banco Santander - Chile ADS,BSAC,Banks - Regional,ADR,NYSE:BSAC
+"Byline Bancorp, Inc. Common Stock",BY,Banks - Regional,Stock,NYSE:BY
+"Citigroup, Inc.",C,Banks - Diversified,Stock,NYSE:C
+"Colony Bankcorp, Inc. Common Stock",CBAN,Banks - Regional,Stock,NYSE:CBAN
+"Chain Bridge Bancorp, Inc. Class A Common Stock",CBNA,Banks - Regional,Stock,NYSE:CBNA
+"Community Financial System, Inc. Common Stock",CBU,Banks - Regional,Stock,NYSE:CBU
+"Citizens Financial Group, Inc.",CFG,Banks - Regional,Stock,NYSE:CFG
+Canadian Imperial Bank of Commerce Common Stock,CM,Banks - Diversified,Stock,NYSE:CM
+Capital One Financial Corporation,COF,Credit Services,Stock,NYSE:COF
+"CoastalSouth Bancshares, Inc. Common Stock",COSO,Banks - Regional,Stock,NYSE:COSO
+Central Pacific Financial Corp New,CPF,Banks - Regional,Stock,NYSE:CPF
+"Customers Bancorp, Inc Common Stock",CUBI,Banks - Regional,Stock,NYSE:CUBI
+Deutsche Bank AG Common Stock,DB,Banks - Regional,Stock,NYSE:DB
+"Dime Commercial Bancshares, Inc. Common Stock",DCOM,Banks - Regional,Stock,NYSE:DCOM
+"Equity Bancshares, Inc. Class A Common Stock",EQBK,Banks - Regional,Stock,NYSE:EQBK
+FB Financial Corporation Common Stock,FBK,Banks - Regional,Stock,NYSE:FBK
+First BanCorp. New Common Stock,FBP,Banks - Regional,Stock,NYSE:FBP
+"First Carolina Financial Services, Inc. Common Stock",FCBM,Banks - Regional,Stock,NYSE:FCBM
+First Commonwealth Financial Corporation Common Stock,FCF,Banks - Regional,Stock,NYSE:FCF
+First Horizon Corporation Common Stock,FHN,Banks - Regional,Stock,NYSE:FHN
+Fifth Third Bancorp,FITB,Banks - Regional,Stock,NYSE:FITB
+"Flagstar Bank, N.A. Common Stock",FLG,Banks - Regional,Stock,NYSE:FLG
+F.N.B. Corporation Common Stock,FNB,Banks - Regional,Stock,NYSE:FNB
+"Glacier Bancorp, Inc. Common Stock",GBCI,Banks - Regional,Stock,NYSE:GBCI
+HDFC Bank Limited Common Stock,HDB,Banks - Regional,Stock,NYSE:HDB
+"Home BancShares, Inc. Common Stock",HOMB,Banks - Regional,Stock,NYSE:HOMB
+"HSBC Holdings, plc.",HSBC,Banks - Diversified,Stock,NYSE:HSBC
+"HomeTrust Bancshares, Inc. Common Stock",HTB,Banks - Regional,Stock,NYSE:HTB
+Hilltop Holdings Inc.,HTH,Financial Conglomerates,Stock,NYSE:HTH
+ICICI Bank Limited Common Stock,IBN,Banks - Regional,Stock,NYSE:IBN
+Intercorp Financial Services Inc. Common Shares,IFS,Banks - Regional,Stock,NYSE:IFS
+"ING Group, N.V. Common Stock",ING,Banks - Diversified,Stock,NYSE:ING
+JP Morgan Chase & Co.,JPM,Banks - Diversified,Stock,NYSE:JPM
+KB Financial Group Inc,KB,Banks - Regional,Stock,NYSE:KB
+KeyCorp,KEY,Banks - Regional,Stock,NYSE:KEY
+"Live Oak Bancshares, Inc. Common Stock",LOB,Banks - Regional,Stock,NYSE:LOB
+Lloyds Banking Group Plc American Depositary Shares,LYG,Banks - Regional,ADR,NYSE:LYG
+Metropolitan Bank Holding Corp. Common Stock,MCB,Banks - Regional,Stock,NYSE:MCB
+"Mizuho Financial Group, Inc. Sponosred ADR (Japan)",MFG,Banks - Regional,ADR,NYSE:MFG
+M&T Bank Corporation,MTB,Banks - Regional,Stock,NYSE:MTB
+"Mitsubishi UFJ Financial Group, Inc. Common Stock",MUFG,Banks - Diversified,Stock,NYSE:MUFG
+National Bank Holdings Corporation Common Stock,NBHC,Banks - Regional,Stock,NYSE:NBHC
+Nicolet Bankshares Inc. Common Stock,NIC,Banks - Regional,Stock,NYSE:NIC
+"Northpointe Bancshares, Inc. Common Stock",NPB,Banks - Regional,Stock,NYSE:NPB
+Bank of N.T. Butterfield & Son Limited (The) Voting Ordinary Shares,NTB,Banks - Diversified,Stock,NYSE:NTB
+"NatWest Group plc American Depositary Shares, (each representing two (2) Ordinary Shares)",NWG,Banks - Regional,ADR,NYSE:NWG
+OFG Bancorp Common Stock,OFG,Banks - Regional,Stock,NYSE:OFG
+"Prosperity Bancshares, Inc. Common Stock",PB,Banks - Regional,Stock,NYSE:PB
+"Provident Financial Services, Inc Common Stock",PFS,Banks - Regional,Stock,NYSE:PFS
+PNC Financial Services Group,PNC,Banks - Regional,Stock,NYSE:PNC
+"Pinnacle Financial Partners, Inc. Common stock",PNFP,Banks - Regional,Stock,NYSE:PNFP
+Regions Financial Corporation,RF,Banks - Regional,Stock,NYSE:RF
+Renasant Corporation Common Stock,RNST,Banks - Regional,Stock,NYSE:RNST
+Royal Bank Of Canada,RY,Banks - Diversified,Stock,NYSE:RY
+"Banco Santander, S.A. Sponsored ADR (Spain)",SAN,Banks - Diversified,ADR,NYSE:SAN
+"Southside Bancshares, Inc. Common Stock",SBSI,Banks - Regional,Stock,NYSE:SBSI
+"ServisFirst Bancshares, Inc. Common Stock",SFBS,Banks - Regional,Stock,NYSE:SFBS
+Shinhan Financial Group Co Ltd American Depositary Shares,SHG,Banks - Regional,ADR,NYSE:SHG
+"SmartFinancial, Inc. Common Stock",SMBK,Banks - Regional,Stock,NYSE:SMBK
+Sumitomo Mitsui Financial Group Inc Unsponsored American Depositary Shares (Japan),SMFG,Banks - Diversified,ADR,NYSE:SMFG
+SouthState Bank Corporation Common Stock,SSB,Banks - Regional,Stock,NYSE:SSB
+State Street Corporation,STT,Asset Management,Stock,NYSE:STT
+Grupo Supervielle S.A. American Depositary Shares each Representing five Class B shares,SUPV,Banks - Regional,ADR,NYSE:SUPV
+"Third Coast Bancshares, Inc. Common Stock",TCBX,Banks - Regional,Stock,NYSE:TCBX
+Toronto Dominion Bank,TD,Banks - Diversified,Stock,NYSE:TD
+Truist Financial Corporation,TFC,Banks - Regional,Stock,NYSE:TFC
+"Triumph Financial, Inc. Common Stock",TFIN,Banks - Regional,Stock,NYSE:TFIN
+UBS Group AG Registered Ordinary Shares,UBS,Banks - Diversified,Stock,NYSE:UBS
+"United Community Banks, Inc. Common Stock",UCB,Banks - Regional,Stock,NYSE:UCB
+U.S. Bancorp,USB,Banks - Regional,Stock,NYSE:USB
+Western Alliance Bancorporation Common Stock (DE),WAL,Banks - Regional,Stock,NYSE:WAL
+Woori Financial Group Inc. American Depositary Shares (each representing three (3) shares of Common Stock),WF,Banks - Regional,ADR,NYSE:WF
+Wells Fargo & Company,WFC,Banks - Diversified,Stock,NYSE:WFC
+Ambev S.A. American Depositary Shares (Each representing 1 Common Share),ABEV,Beverages - Brewers,ADR,NYSE:ABEV
+BRC Inc. Class A Common Stock,BRCC,Packaged Foods,Stock,NYSE:BRCC
+Anheuser-Busch Inbev SA Sponsored ADR (Belgium),BUD,Beverages - Brewers,ADR,NYSE:BUD
+"Compania Cervecerias Unidas, S.A. Common Stock",CCU,Beverages - Brewers,Stock,NYSE:CCU
+Diageo plc Common Stock,DEO,Beverages - Wineries & Distilleries,Stock,NYSE:DEO
+Fomento Economico Mexicano S.A.B. de C.V. Common Stock,FMX,Beverages - Brewers,Stock,NYSE:FMX
+Coca-Cola Company,KO,Beverages - Non-Alcoholic,Stock,NYSE:KO
+Primo Brands Corporation Class A Common Stock,PRMB,Beverages - Non-Alcoholic,Stock,NYSE:PRMB
+"Boston Beer Company, Inc. (The) Common Stock",SAM,Beverages - Brewers,Stock,NYSE:SAM
+"Constellation Brands, Inc.",STZ,Beverages - Brewers,Stock,NYSE:STZ
+Molson Coors Beverage Company Class B Common Stock,TAP,Beverages - Brewers,Stock,NYSE:TAP
+Zevia PBC Class A Common Stock,ZVIA,Beverages - Non-Alcoholic,Stock,NYSE:ZVIA
+"Ginkgo Bioworks Holdings, Inc. Class A Common Stock",DNA,Biotechnology,Stock,NYSE:DNA
+Qiagen N.V. Common Shares,QGEN,Diagnostics & Research,Stock,NYSE:QGEN
+Charles River Laboratories International,CRL,Diagnostics & Research,Stock,NYSE:CRL
+"IQVIA Holdings, Inc. Common Stock",IQV,Diagnostics & Research,Stock,NYSE:IQV
+CONMED Corporation Common Stock,CNMD,Medical Devices,Stock,NYSE:CNMD
+Medtronic plc.,MDT,Medical Devices,Stock,NYSE:MDT
+"Agilent Technologies, Inc. Common Stock",A,Diagnostics & Research,Stock,NYSE:A
+"Avantor, Inc. Common Stock",AVTR,Medical Instruments & Supplies,Stock,NYSE:AVTR
+"Bio-Rad Laboratories, Inc. Class A Common Stock",BIO,Medical Devices,Stock,NYSE:BIO
+Mettler-Toledo International,MTD,Diagnostics & Research,Stock,NYSE:MTD
+"Revvity, Inc.",RVTY,Diagnostics & Research,Stock,NYSE:RVTY
+Waters Corporation,WAT,Diagnostics & Research,Stock,NYSE:WAT
+"Pearson, Plc Common Stock",PSO,Publishing,Stock,NYSE:PSO
+"John Wiley & Sons, Inc. Common Stock",WLY,Publishing,Stock,NYSE:WLY
+"John Wiley & Sons, Inc. Common Stock",WLYB,Publishing,Stock,NYSE:WLYB
+Entravision Communications Corporation Common Stock,EVC,Advertising Agencies,Stock,NYSE:EVC
+"Phoenix New Media Limited American Depositary Shares, each representing 48 Class A ordinary shares.",FENG,Internet Content & Information,ADR,NYSE:FENG
+"Gray Media, Inc. Common Stock",GTN,Broadcasting,Stock,NYSE:GTN
+"Newsmax, Inc. Class B Common Stock",NMAX,Broadcasting,Stock,NYSE:NMAX
+Skydance Corporation,SKYD,Entertainment,Stock,NYSE:SKYD
+Spotify Technology S.A.,SPOT,Internet Content & Information,Stock,NYSE:SPOT
+"Tencent Music Entertainment Group American Depositary Shares, each representing two Class A Ordinary Shares",TME,Internet Content & Information,ADR,NYSE:TME
+"Townsquare Media, Inc. Class A Common Stock",TSQ,Advertising Agencies,Stock,NYSE:TSQ
+Grupo Televisa S.A.B. Common Stock,TV,Telecom Services,Stock,NYSE:TV
+Amrize Ltd,AMRZ,Building Materials,Stock,NYSE:AMRZ
+Cementos Pacasmayo S.A.A. American Depositary Shares (Each representing five Common Shares),CPAC,Building Materials,ADR,NYSE:CPAC
+CRH PLC,CRH,Building Materials,Stock,NYSE:CRH
+"Cemex, S.A.B. de C.V.",CX,Building Materials,ADR,NYSE:CX
+Eagle Materials Inc Common Stock,EXP,Building Materials,Stock,NYSE:EXP
+James Hardie Industries plc,JHX,Building Materials,Stock,NYSE:JHX
+Loma Negra Compania Industrial Argentina Sociedad Anonima ADS,LOMA,Building Materials,ADR,NYSE:LOMA
+Brookfield Asset Management Inc Class A Limited Voting Shares,BAM,Asset Management,Stock,NYSE:BAM
+Brookfield Corporation Class A Limited Voting Shares,BN,Asset Management,Stock,NYSE:BN
+"Piedmont Realty Trust, Inc. Class A Common Stock",PDM,REIT - Office,Stock,NYSE:PDM
+Acuity Inc. Common Stock,AYI,Electrical Equipment & Parts,Stock,NYSE:AYI
+"Babcock & Wilcox Enterprises, Inc. Common Stock",BW,Specialty Industrial Machinery,Stock,NYSE:BW
+Griffon Corporation Common Stock,GFF,Building Products & Equipment,Stock,NYSE:GFF
+"Janus International Group, Inc. Common Stock",JBI,Building Products & Equipment,Stock,NYSE:JBI
+Accenture plc,ACN,Information Technology Services,Stock,NYSE:ACN
+"Alight, Inc. Class A Common Stock",ALIT,Software - Application,Stock,NYSE:ALIT
+"Amentum Holdings, Inc. Common Stock",AMTM,Engineering & Construction,Stock,NYSE:AMTM
+American Well Corporation Class A Common Stock,AMWL,Health Information Services,Stock,NYSE:AMWL
+Andersen Group Inc. Class A Common Stock,ANDG,Personal Services,Stock,NYSE:ANDG
+"Bread Financial Holdings, Inc. Common Stock",BFH,Credit Services,Stock,NYSE:BFH
+Broadridge Financial Solutions,BR,Information Technology Services,Stock,NYSE:BR
+Claritev Corporation Class A Common Stock,CTEV,Health Information Services,Stock,NYSE:CTEV
+"DHI Group, Inc. Common Stock",DHX,Software - Application,Stock,NYSE:DHX
+"Etsy, Inc. Common Stock",ETSY,Internet Retail,Stock,NYSE:ETSY
+Fair Isaac Corporation,FICO,Software - Application,Stock,NYSE:FICO
+"Fiverr International Ltd. Ordinary Shares, no par value",FVRR,Internet Content & Information,Stock,NYSE:FVRR
+Global Payments Inc.,GPN,Specialty Business Services,Stock,NYSE:GPN
+"MediaAlpha, Inc. Class A Common Stock",MAX,Internet Content & Information,Stock,NYSE:MAX
+Mobility Global Inc. Common Stock,MBGL,Software - Infrastructure,Stock,NYSE:MBGL
+"Maximus, Inc. Common Stock",MMS,Specialty Business Services,Stock,NYSE:MMS
+MOGU Inc. American Depositary Shares (each  representing 25 Class A Ordinary Shares),MOGU,Internet Retail,ADR,NYSE:MOGU
+MSCI Inc.,MSCI,Financial Data & Stock Exchanges,Stock,NYSE:MSCI
+"Paymentus Holdings, Inc. Class A Common Stock",PAY,Software - Infrastructure,Stock,NYSE:PAY
+"Phreesia, Inc. Common Stock",PHR,Health Information Services,Stock,NYSE:PHR
+Paysafe Limited Common Shares,PSFE,Software - Infrastructure,Stock,NYSE:PSFE
+"RB Global, Inc. Common Stock",RBA,Specialty Business Services,Stock,NYSE:RBA
+RELX PLC PLC American Depositary Shares (Each representing One Ordinary Share),RELX,Specialty Business Services,ADR,NYSE:RELX
+Riskified Ltd. Class A Ordinary Shares,RSKD,Software - Application,Stock,NYSE:RSKD
+"TIC Solutions, Inc. Common Stock",TIC,Specialty Business Services,Stock,NYSE:TIC
+"TriNet Group, Inc. Common Stock",TNET,Staffing & Employment Services,Stock,NYSE:TNET
+"Uber Technologies, Inc.",UBER,Software - Application,Stock,NYSE:UBER
+WEX Inc. common stock,WEX,Software - Infrastructure,Stock,NYSE:WEX
+Western Union Company (The) Common Stock,WU,Credit Services,Stock,NYSE:WU
+"Zhihu Inc. American Depositary Shares, each representing three (3) Class A Ordinary Shares",ZH,Internet Content & Information,ADR,NYSE:ZH
+"Cable One, Inc. Common Stock",CABO,Telecom Services,Stock,NYSE:CABO
+"Optimum Communications, Inc. Class A common stock",OPTU,Telecom Services,Stock,NYSE:OPTU
+"Rogers Communication, Inc.",RCI,Telecom Services,Stock,NYSE:RCI
+a.k.a. Brands Holding Corp. Common Stock,AKA,Apparel Retail,Stock,NYSE:AKA
+"Betterware de Mexico, S.A.P.I. de C.V. Ordinary Shares",BWMX,Specialty Retail,Stock,NYSE:BWMX
+"Chewy, Inc.",CHWY,Internet Retail,Stock,NYSE:CHWY
+"Coupang, Inc.",CPNG,Internet Retail,Stock,NYSE:CPNG
+Dingdong (Cayman) Limited American Depositary Shares (each two representing three Ordinary Shares),DDL,Grocery Stores,ADR,NYSE:DDL
+"Grove Collaborative Holdings, Inc. Class A Common Stock",GROV,Household & Personal Products,Stock,NYSE:GROV
+"Jumia Technologies AG American Depositary Shares, each representing two Ordinary Shares",JMIA,Internet Retail,ADR,NYSE:JMIA
+"LightInTheBox Holding Co., Ltd. American Depositary Shares, each representing twelve ordinary shares",LITB,Internet Retail,ADR,NYSE:LITB
+"LuxExperience B.V. American Depositary Shares, each representing one Ordinary Share",LUXE,Luxury Goods,ADR,NYSE:LUXE
+"Revolve Group, Inc. Class A Common Stock",RVLV,Internet Retail,Stock,NYSE:RVLV
+"Vipshop Holdings Limited American Depositary Shares, each representing two ordinary shares",VIPS,Internet Retail,ADR,NYSE:VIPS
+Wayfair Inc.,W,Internet Retail,Stock,NYSE:W
+"American Eagle Outfitters, Inc.",AEO,Apparel Retail,Stock,NYSE:AEO
+Abercrombie & Fitch Company,ANF,Apparel Retail,Stock,NYSE:ANF
+"Buckle, Inc. (The) Common Stock",BKE,Apparel Retail,Stock,NYSE:BKE
+"Boot Barn Holdings, Inc. Common Stock",BOOT,Apparel Retail,Stock,NYSE:BOOT
+Cato Corporation (The) Class A Common Stock,CATO,Apparel Retail,Stock,NYSE:CATO
+Torrid Holdings Inc. Common Stock,CURV,Apparel Retail,Stock,NYSE:CURV
+Designer Brands Inc. Class A Common Stock,DBI,Footwear & Accessories,Stock,NYSE:DBI
+"Gap, Inc.",GAP,Apparel Retail,Stock,NYSE:GAP
+Genesco Inc. Common Stock,GCO,Apparel Retail,Stock,NYSE:GCO
+"TJX Companies, Inc.",TJX,Apparel Retail,Stock,NYSE:TJX
+"Tilly's, Inc. Common Stock",TLYS,Apparel Retail,Stock,NYSE:TLYS
+Victorias Secret & Co.,VSXY,Apparel Retail,Stock,NYSE:VSXY
+"Alpha Metallurgical Resources, Inc. Common Stock",AMR,Coking Coal,Stock,NYSE:AMR
+Peabody Energy Corporation Common Stock,BTU,Thermal Coal,Stock,NYSE:BTU
+"Core Natural Resources, Inc. Common Stock",CNR,Thermal Coal,Stock,NYSE:CNR
+"Warrior Met Coal, Inc. Common Stock",HCC,Coking Coal,Stock,NYSE:HCC
+"NACCO Industries, Inc. Common Stock",NC,Thermal Coal,Stock,NYSE:NC
+Natural Resource Partners LP Limited Partnership,NRP,Thermal Coal,Stock,NYSE:NRP
+HP Inc. Common Stock,HPQ,Computer Hardware,Stock,NYSE:HPQ
+International Business Machines Corporation,IBM,Information Technology Services,Stock,NYSE:IBM
+"Zepp Health Corporation American depositary shares, each representing sixteen Class A ordinary shares",ZEPP,Consumer Electronics,ADR,NYSE:ZEPP
+"Hyster-Yale, Inc. Class A common stock",HY,Farm & Heavy Construction Machinery,Stock,NYSE:HY
+"Miller Industries, Inc. Common Stock",MLR,Auto Parts,Stock,NYSE:MLR
+"Manitowoc Company, Inc. (The) Common Stock",MTW,Farm & Heavy Construction Machinery,Stock,NYSE:MTW
+"Douglas Dynamics, Inc. Common Stock",PLOW,Auto Parts,Stock,NYSE:PLOW
+Terex Corporation Common Stock,TEX,Farm & Heavy Construction Machinery,Stock,NYSE:TEX
+Wabash National Corporation Common Stock,WNC,Farm & Heavy Construction Machinery,Stock,NYSE:WNC
+A.O. Smith Corporation,AOS,Specialty Industrial Machinery,Stock,NYSE:AOS
+"Traeger, Inc. Common Stock",COOK,"Furnishings, Fixtures & Appliances",Stock,NYSE:COOK
+Emerson Electric Company,EMR,Specialty Industrial Machinery,Stock,NYSE:EMR
+GE Aerospace,GE,Aerospace & Defense,Stock,NYSE:GE
+Knowles Corporation Common Stock,KN,Electronic Components,Stock,NYSE:KN
+Otis Worldwide Corporation,OTIS,Specialty Industrial Machinery,Stock,NYSE:OTIS
+Sony Group Corporation,SONY,Consumer Electronics,ADR,NYSE:SONY
+"Best Buy Co., Inc.",BBY,Specialty Retail,Stock,NYSE:BBY
+Movado Group Inc. Common Stock,MOV,Luxury Goods,Stock,NYSE:MOV
+Signet Jewelers Limited Common Shares,SIG,Luxury Goods,Stock,NYSE:SIG
+Vestis Corporation Common Stock,VSTS,Rental & Leasing Services,Stock,NYSE:VSTS
+Ardagh Metal Packaging S.A. Ordinary Shares,AMBP,Packaging & Containers,Stock,NYSE:AMBP
+Avery Dennison Corporation,AVY,Packaging & Containers,Stock,NYSE:AVY
+Ball Corporation,BALL,Packaging & Containers,Stock,NYSE:BALL
+"Crown Holdings, Inc.",CCK,Packaging & Containers,Stock,NYSE:CCK
+Graphic Packaging Holding Company,GPK,Packaging & Containers,Stock,NYSE:GPK
+"O-I Glass, Inc. Common Stock",OI,Packaging & Containers,Stock,NYSE:OI
+Ranpak Holdings Corp Class A Common Stock,PACK,Packaging & Containers,Stock,NYSE:PACK
+Packaging Corporation of America,PKG,Packaging & Containers,Stock,NYSE:PKG
+Silgan Holdings Inc. Common Stock,SLGN,Packaging & Containers,Stock,NYSE:SLGN
+Sonoco Products Company Common Stock,SON,Packaging & Containers,Stock,NYSE:SON
+Smurfit WestRock plc,SW,Packaging & Containers,Stock,NYSE:SW
+"Advanced Drainage Systems, Inc. Common Stock",WMS,Building Products & Equipment,Stock,NYSE:WMS
+Bumble Inc.,BMBL,Internet Content & Information,Stock,NASDAQ:BMBL
+"BJ's Wholesale Club Holdings, Inc. Common Stock",BJ,Discount Stores,Stock,NYSE:BJ
+"Burlington Stores, Inc.",BURL,Apparel Retail,Stock,NYSE:BURL
+Dollar General Corporation,DG,Discount Stores,Stock,NYSE:DG
+Kohl's Corporation Common Stock,KSS,Department Stores,Stock,NYSE:KSS
+Macy's Inc,M,Department Stores,Stock,NYSE:M
+"MINISO Group Holding Limited American Depositary Shares, each representing four Ordinary Shares",MNSO,Specialty Retail,ADR,NYSE:MNSO
+Target Corporation,TGT,Discount Stores,Stock,NYSE:TGT
+ABM Industries Incorporated Common Stock,ABM,Specialty Business Services,Stock,NYSE:ABM
+ADT Inc. Common Stock,ADT,Security & Protection Services,Stock,NYSE:ADT
+AerCap Holdings N.V. Ordinary Shares,AER,Rental & Leasing Services,Stock,NYSE:AER
+Allegion plc,ALLE,Security & Protection Services,Stock,NYSE:ALLE
+APi Group Corporation Common Stock,APG,Engineering & Construction,Stock,NYSE:APG
+"Arlo Technologies, Inc. Common Stock",ARLO,Building Products & Equipment,Stock,NYSE:ARLO
+"Custom Truck One Source, Inc. Common Stock",CTOS,Rental & Leasing Services,Stock,NYSE:CTOS
+Korn Ferry Common Stock,KFY,Staffing & Employment Services,Stock,NYSE:KFY
+Enviri Corporation Common Stock,NVRI,Waste Management,Stock,NYSE:NVRI
+"PROG Holdings, Inc. Common Stock",PRG,Rental & Leasing Services,Stock,NYSE:PRG
+"Rollins, Inc.",ROL,Personal Services,Stock,NYSE:ROL
+"Sunbelt Rentals Holdings, Inc.",SUNB,Rental & Leasing Services,Stock,NYSE:SUNB
+"United Rentals, Inc.",URI,Rental & Leasing Services,Stock,NYSE:URI
+"V2X, Inc. Common Stock",VVX,Aerospace & Defense,Stock,NYSE:VVX
+"Barings BDC, Inc. Common Stock",BBDC,Asset Management,Stock,NYSE:BBDC
+ORIX Corporation American Depositary Shares,IX,Financial Conglomerates,ADR,NYSE:IX
+Blue Owl Capital Corporation Common Stock,OBDC,Asset Management,Stock,NYSE:OBDC
+"Core & Main, Inc. Class A Common Stock",CNM,Industrial Distribution,Stock,NYSE:CNM
+"Autohome Inc. American Depositary Shares, each representing four class A ordinary shares.",ATHM,Internet Content & Information,ADR,NYSE:ATHM
+"CACI International, Inc. Class A Common Stock",CACI,Information Technology Services,Stock,NYSE:CACI
+Cars.com Inc. Common Stock,CARS,Internet Content & Information,Stock,NYSE:CARS
+CI&T Inc Class A Common Shares,CINT,Software - Infrastructure,Stock,NYSE:CINT
+Clarivate Plc Ordinary Shares,CLVT,Information Technology Services,Stock,NYSE:CLVT
+Endava plc American Depositary Shares (each representing one Class A Ordinary Share),DAVA,Software - Infrastructure,ADR,NYSE:DAVA
+"Doximity, Inc. Class A Common Stock",DOCS,Health Information Services,Stock,NYSE:DOCS
+DXC Technology Company Common Stock,DXC,Information Technology Services,Stock,NYSE:DXC
+"EPAM Systems, Inc. Common Stock",EPAM,Information Technology Services,Stock,NYSE:EPAM
+"Evertec, Inc. Common Stock",EVTC,Software - Infrastructure,Stock,NYSE:EVTC
+Firy Inc. Class A Common Stock,FIRY,Electronic Gaming & Multimedia,Stock,NYSE:FIRY
+GoDaddy Inc. Class A Common Stock,GDDY,Software - Infrastructure,Stock,NYSE:GDDY
+Globant S.A. Common Shares,GLOB,Information Technology Services,Stock,NYSE:GLOB
+"HawkEye 360, Inc. Common Stock",HAWK,Aerospace & Defense,Stock,NYSE:HAWK
+"Hinge Health, Inc.",HNGE,Health Information Services,Stock,NYSE:HNGE
+"Infleqtion, Inc. Common Stock",INFQ,Software - Infrastructure,Stock,NYSE:INFQ
+Infosys Limited,INFY,Information Technology Services,ADR,NYSE:INFY
+Samsara Inc. Class A Common Stock,IOT,Software - Infrastructure,Stock,NYSE:IOT
+"Kyndryl Holdings, Inc. Common Stock",KD,Information Technology Services,Stock,NYSE:KD
+"Leidos Holdings, Inc.",LDOS,Information Technology Services,Stock,NYSE:LDOS
+"Ooma, Inc. Common Stock",OOMA,Software - Application,Stock,NYSE:OOMA
+PagSeguro Digital Ltd. Class A Common Shares,PAGS,Software - Infrastructure,Stock,NYSE:PAGS
+Parsons Corporation Common Stock,PSN,Information Technology Services,Stock,NYSE:PSN
+"Reddit, Inc. Class A Common Stock",RDDT,Internet Content & Information,Stock,NYSE:RDDT
+"RingCentral, Inc. Class A Common Stock",RNG,Software - Application,Stock,NYSE:RNG
+"SmartRent, Inc. Class A Common Stock",SMRT,Software - Application,Stock,NYSE:SMRT
+"Shutterstock, Inc. Common Stock",SSTK,Internet Content & Information,Stock,NYSE:SSTK
+"Stem, Inc. Class A Common Stock",STEM,Utilities - Renewable,Stock,NYSE:STEM
+"Toast, Inc. Class A Common Stock",TOST,Software - Infrastructure,Stock,NYSE:TOST
+"ReposiTrak, Inc. Common Stock",TRAK,Software - Application,Stock,NYSE:TRAK
+Unisys Corporation New Common Stock,UIS,Information Technology Services,Stock,NYSE:UIS
+Wipro Limited Common Stock,WIT,Information Technology Services,Stock,NYSE:WIT
+"Yext, Inc. Common Stock",YEXT,Software - Application,Stock,NYSE:YEXT
+Algonquin Power & Utilities Corp. Common Shares,AQN,Utilities - Diversified,Stock,NYSE:AQN
+Brookfield Renewable Corporation Brookfield Renewable Corporation Class A Subordinate Voting Shares,BEPC,Utilities - Renewable,Stock,NYSE:BEPC
+Central Puerto S.A. American Depositary Shares (each represents ten Common Shares),CEPU,Utilities - Regulated Electric,ADR,NYSE:CEPU
+Comp En De Mn Cemig ADS American Depositary Shares,CIG,Utilities - Regulated Electric,ADR,NYSE:CIG
+"CenterPoint Energy, Inc.",CNP,Utilities - Regulated Electric,Stock,NYSE:CNP
+"Clearway Energy, Inc. Class C Common Stock",CWEN,Utilities - Renewable,Stock,NYSE:CWEN
+"Dominion Energy, Inc.",D,Utilities - Regulated Electric,Stock,NYSE:D
+DTE Energy Company,DTE,Utilities - Regulated Electric,Stock,NYSE:DTE
+Empresa Distribuidora Y Comercializadora Norte S.A. (Edenor) American Depositary Shares,EDN,Utilities - Regulated Electric,ADR,NYSE:EDN
+Edison International,EIX,Utilities - Regulated Electric,Stock,NYSE:EIX
+Companhia Paranaense de Energia (COPEL) American Depositary Shares (each representing four (4) Common Shares),ELPC,Utilities - Regulated Electric,ADR,NYSE:ELPC
+Emera Incorporated Common Shares,EMA,Utilities - Regulated Electric,Stock,NYSE:EMA
+Enel Chile S.A. American Depositary Shares (Each representing 50 shares of Common Stock),ENIC,Utilities - Renewable,ADR,NYSE:ENIC
+Eversource Energy,ES,Utilities - Regulated Electric,Stock,NYSE:ES
+Entergy Corporation,ETR,Utilities - Regulated Electric,Stock,NYSE:ETR
+FirstEnergy Corp.,FE,Utilities - Regulated Electric,Stock,NYSE:FE
+Fortis Inc. Common Shares,FTS,Utilities - Regulated Electric,Stock,NYSE:FTS
+"Hawaiian Electric Industries, Inc. Common Stock",HE,Utilities - Regulated Electric,Stock,NYSE:HE
+"IDACORP, Inc. Common Stock",IDA,Utilities - Regulated Electric,Stock,NYSE:IDA
+Kenon Holdings Ltd. Ordinary Shares,KEN,Utilities - Independent Power Producers,Stock,NYSE:KEN
+Korea Electric Power Corporation Common Stock,KEP,Utilities - Regulated Electric,Stock,NYSE:KEP
+OGE Energy Corp Common Stock,OGE,Utilities - Regulated Electric,Stock,NYSE:OGE
+"Ormat Technologies, Inc. Common Stock",ORA,Utilities - Renewable,Stock,NYSE:ORA
+Pampa Energia S.A.,PAM,Conglomerates,Stock,NYSE:PAM
+Pinnacle West Capital Corporation,PNW,Utilities - Regulated Electric,Stock,NYSE:PNW
+Portland General Electric Co Common Stock,POR,Utilities - Regulated Electric,Stock,NYSE:POR
+PPL Corporation,PPL,Utilities - Regulated Electric,Stock,NYSE:PPL
+Southern Company,SO,Utilities - Regulated Electric,Stock,NYSE:SO
+Spruce Power Holding Corporation Class A Common Stock,SPRU,Solar,Stock,NYSE:SPRU
+TransAlta Corporation Ordinary Shares,TAC,Utilities - Independent Power Producers,Stock,NYSE:TAC
+Tennessee Valley Authority Common Stock,TVC,Utility Debt Securities,Stock,NYSE:TVC
+Tennessee Valley Authority,TVE,Utility Debt Securities,Stock,NYSE:TVE
+"TXNM Energy, Inc. Common Stock",TXNM,Utilities - Regulated Electric,Stock,NYSE:TXNM
+"Benchmark Electronics, Inc. Common Stock",BHE,Electronic Components,Stock,NYSE:BHE
+CTS Corporation Common Stock,CTS,Electronic Components,Stock,NYSE:CTS
+"Methode Electronics, Inc. Common Stock",MEI,Electronic Components,Stock,NYSE:MEI
+Veralto Corp,VLTO,Pollution & Treatment Controls,Stock,NYSE:VLTO
+"Vishay Precision Group, Inc. Common Stock",VPG,Scientific & Technical Instruments,Stock,NYSE:VPG
+"Vishay Intertechnology, Inc. Common Stock",VSH,Electronic Components,Stock,NYSE:VSH
+"Arrow Electronics, Inc. Common Stock",ARW,Electronics & Computer Distribution,Stock,NYSE:ARW
+MDA Space Ltd. Common Shares,MDA,Aerospace & Defense,Stock,NYSE:MDA
+"Everpure, Inc. Class A common stock",P,Computer Hardware,Stock,NYSE:P
+Tecnoglass Holdings Inc. Common Stock,TGLS,Building Materials,Stock,NYSE:TGLS
+"Cadence Design Systems, Inc.",CDNS,Software - Application,Stock,NASDAQ:CDNS
+GameStop Corporation,GME,Specialty Retail,Stock,NYSE:GME
+"Celsius Holdings, Inc.",CELH,Beverages - Non-Alcoholic,Stock,NASDAQ:CELH
+"Argan, Inc. Common Stock",AGX,Engineering & Construction,Stock,NYSE:AGX
+"Ameresco, Inc. Class A Common Stock",AMRC,Engineering & Construction,Stock,NYSE:AMRC
+Brookfield Business Corporation Class A Subordinate Voting Shares,BBUC,Conglomerates,Stock,NYSE:BBUC
+"EMCOR Group, Inc.",EME,Engineering & Construction,Stock,NYSE:EME
+"Comfort Systems USA, Inc. Common Stock",FIX,Engineering & Construction,Stock,NYSE:FIX
+"Clean Harbors, Inc. Common Stock",CLH,Waste Management,Stock,NYSE:CLH
+"GFL Environmental Inc. Subordinate voting shares, no par value",GFL,Waste Management,Stock,NYSE:GFL
+"Republic Services, Inc.",RSG,Waste Management,Stock,NYSE:RSG
+"Waste Connections, Inc.",WCN,Waste Management,Stock,NYSE:WCN
+"Waste Management, Inc.",WM,Waste Management,Stock,NYSE:WM
+Adecoagro S.A. Common Shares,AGRO,Farm Products,Stock,NYSE:AGRO
+"BrightView Holdings, Inc. Common Stock",BV,Specialty Business Services,Stock,NYSE:BV
+Del Monte Corporation Ordinary Shares,DMC,Farm Products,Stock,NYSE:DMC
+Dole plc Ordinary Shares,DOLE,Farm Products,Stock,NYSE:DOLE
+Brasilagro Brazilian Agric Real Estate Co Sponsored ADR (Brazil),LND,Farm Products,ADR,NYSE:LND
+Local Bounti Corporation Common Stock,LOCL,Farm Products,Stock,NYSE:LOCL
+Universal Corporation Common Stock,UVV,Tobacco,Stock,NYSE:UVV
+Vylor Inc.,VYLR,Shell Companies,Stock,NYSE:VYLR
+Federal Agricultural Mortgage Corporation Common Stock,AGM,Credit Services,Stock,NYSE:AGM
+BlackRock Taxable Municipal Bond Trust Common Shares of Beneficial Interest,BBN,Closed End Funds,Stock,NYSE:BBN
+Blackrock Enhanced Equity Dividend Trust,BDJ,Closed End Funds,Stock,NYSE:BDJ
+Blackrock Core Bond Trust,BHK,Closed End Funds,Stock,NYSE:BHK
+BlackRock Science and Technology Trust Common Shares of Beneficial Interest,BST,Closed End Funds,Stock,NYSE:BST
+Eaton Vance Floating Rate Income Trust Common Shares of Beneficial Interest,EFT,Closed End Funds,Stock,NYSE:EFT
+abrdn Healthcare Investors Shares of Beneficial Interest,HQH,Closed End Funds,Stock,NYSE:HQH
+Invesco Quality Municipal Income Trust Common Stock,IQI,Closed End Funds,Stock,NYSE:IQI
+John Hancock Income Securities Trust Common Stock,JHS,Closed End Funds,Stock,NYSE:JHS
+Barings Participation Investors Common Stock,MPV,Closed End Funds,Stock,NYSE:MPV
+Invesco Municipal Income Opportunities Trust Common Stock,OIA,Closed End Funds,Stock,NYSE:OIA
+Franklin Master Intermediate Income Trust Shares of Beneficial Interest,PIM,Closed End Funds,Stock,NYSE:PIM
+Franklin Municipal Opportunities Trust Shares of Beneficial Interest,PMO,Closed End Funds,Stock,NYSE:PMO
+Franklin Premier Income Trust Shares of Beneficial Interest,PPT,Closed End Funds,Stock,NYSE:PPT
+Tri Continental Corporation Common Stock,TY,Closed End Funds,Stock,NYSE:TY
+Invesco Trust for Investment Grade New York Municipals Common Stock,VTN,Closed End Funds,Stock,NYSE:VTN
+BlackRock Capital Allocation Term Trust Common Shares of Beneficial Interest,BCAT,Closed End Funds,Stock,NYSE:BCAT
+"Bain Capital Specialty Finance, Inc. Common Stock",BCSF,Asset Management,Stock,NYSE:BCSF
+BlackRock Resources Common Shares of Beneficial Interest,BCX,Closed End Funds,Stock,NYSE:BCX
+BlackRock Virginia Municipal Bond Trust,BHV,Closed End Funds,Stock,NYSE:BHV
+BlackRock Credit Allocation Income Trust,BTZ,Closed End Funds,Stock,NYSE:BTZ
+CION Investment Corporation Common Stock,CION,Asset Management,Stock,NYSE:CION
+BlackRock ESG Capital Allocation Term Trust Common Shares of Beneficial Interest,ECAT,Closed End Funds,Stock,NYSE:ECAT
+Eagle Point Income Company Common Shares of Beneficial Interest,EIC,Closed End Funds,Stock,NYSE:EIC
+"Equus Total Return, Inc. Common Stock",EQS,Asset Management,Stock,NYSE:EQS
+Angel Oak Financial Strategies Income Term Trust Common Shares of Beneficial Interest,FINS,Closed End Funds,Stock,NYSE:FINS
+"GAMCO Natural Resources, Gold & Income Trust",GNT,Closed End Funds,Stock,NYSE:GNT
+The Gabelli Healthcare & Wellness Trust Common Shares of Beneficial Interest,GRX,Closed End Funds,Stock,NYSE:GRX
+"HA Sustainable Infrastructure Capital, Inc. Common Stock",HASI,Asset Management,Stock,NYSE:HASI
+Main Street Capital Corporation Common Stock,MAIN,Asset Management,Stock,NYSE:MAIN
+Stellus Capital Investment Corporation Common Stock,SCM,Asset Management,Stock,NYSE:SCM
+"AMTD IDEA Group American Depositary Shares, each representing three hundred sixty (360) Class A Ordinary Shares",AMTD,Asset Management,ADR,NYSE:AMTD
+American Express Company,AXP,Credit Services,Stock,NYSE:AXP
+"Bakkt, Inc. Class A Common Stock",BKKT,Software - Infrastructure,Stock,NYSE:BKKT
+"BitMine Immersion Technologies, Inc. Common Stock",BMNR,Capital Markets,Stock,NYSE:BMNR
+Burford Capital Limited Ordinary Shares,BUR,Asset Management,Stock,NYSE:BUR
+"CNFinance Holdings Limited American Depositary Shares, each representing two hundred (200) Ordinary Shares",CNF,Mortgage Finance,ADR,NYSE:CNF
+"Equifax, Inc.",EFX,Consulting Services,Stock,NYSE:EFX
+"Enova International, Inc. Common Stock",ENVA,Credit Services,Stock,NYSE:ENVA
+FinVolution Group American Depositary Shares,FINV,Credit Services,ADR,NYSE:FINV
+Finance of America Companies Inc. Class A Common Stock,FOA,Credit Services,Stock,NYSE:FOA
+"Green Dot Corporation Class A Common Stock, $0.001 par value",GDOT,Credit Services,Stock,NYSE:GDOT
+"GPGI, Inc. Class A Common Stock",GPGI,Metal Fabrication,Stock,NYSE:GPGI
+AMTD Digital Inc. American Depositary Shares (every five of which represent two Class A Ordinary Shares),HKD,Software - Application,ADR,NYSE:HKD
+"High Templar Tech Limited American depositary shares, each representing one Class A ordinary share",HTT,Credit Services,ADR,NYSE:HTT
+Klarna Group plc,KLAR,Credit Services,Stock,NYSE:KLAR
+"loanDepot, Inc. Class A Common Stock",LDI,Mortgage Finance,Stock,NYSE:LDI
+"Lufax Holding Ltd American Depositary Shares, each representing two (2) Ordinary Shares",LU,Credit Services,ADR,NYSE:LU
+Moody's Corporation,MCO,Financial Data & Stock Exchanges,Stock,NYSE:MCO
+"Nelnet, Inc. Common Stock",NNI,Credit Services,Stock,NYSE:NNI
+Nu Holdings Ltd.,NU,Banks - Regional,Stock,NYSE:NU
+"OneMain Holdings, Inc. Common Stock",OMF,Credit Services,Stock,NYSE:OMF
+Onity Group Inc. Common Stock,ONIT,Mortgage Finance,Stock,NYSE:ONIT
+OppFi Inc. Class A Common Stock,OPFI,Credit Services,Stock,NYSE:OPFI
+"PennyMac Financial Services, Inc. Common Stock",PFSI,Mortgage Finance,Stock,NYSE:PFSI
+PennantPark Investment Corporation Common Stock,PNNT,Asset Management,Stock,NYSE:PNNT
+Resolute Holdings Management Common Stock,RHLD,Specialty Business Services,Stock,NYSE:RHLD
+"Rocket Companies, Inc.",RKT,Mortgage Finance,Stock,NYSE:RKT
+Regional Management Corp. Common Stock,RM,Credit Services,Stock,NYSE:RM
+Securitize Corp.,SECZ,Software - Application,Stock,NYSE:SECZ
+Sprott Inc. Common Shares,SII,Asset Management,Stock,NYSE:SII
+S&P Global Inc.,SPGI,Financial Data & Stock Exchanges,Stock,NYSE:SPGI
+Synchrony Financial,SYF,Credit Services,Stock,NYSE:SYF
+Trinity Capital Inc. Common Stock,TRIN,Asset Management,Stock,NYSE:TRIN
+TransUnion,TRU,Financial Data & Stock Exchanges,Stock,NYSE:TRU
+UWM Holdings Corporation Class A Common Stock,UWMC,Mortgage Finance,Stock,NYSE:UWMC
+"Velocity Financial, Inc. Common Stock",VEL,Mortgage Finance,Stock,NYSE:VEL
+"Walker & Dunlop, Inc Common Stock",WD,Mortgage Finance,Stock,NYSE:WD
+"X Financial American Depositary Shares, each representing six Class A Ordinary Shares",XYF,Credit Services,ADR,NYSE:XYF
+"Yiren Digital Ltd. American Depositary Shares, each representing two ordinary shares",YRD,Credit Services,ADR,NYSE:YRD
+Ampco-Pittsburgh Corporation Common Stock,AP,Metal Fabrication,Stock,NYSE:AP
+Flowserve Corporation Common Stock,FLS,Specialty Industrial Machinery,Stock,NYSE:FLS
+Graco Inc. Common Stock,GGG,Specialty Industrial Machinery,Stock,NYSE:GGG
+Gorman-Rupp Company (The) Common Stock,GRC,Specialty Industrial Machinery,Stock,NYSE:GRC
+IDEX Corporation,IEX,Specialty Industrial Machinery,Stock,NYSE:IEX
+ITT Inc. Common Stock,ITT,Specialty Industrial Machinery,Stock,NYSE:ITT
+Xylem Inc.,XYL,Specialty Industrial Machinery,Stock,NYSE:XYL
+"Albertsons Companies, Inc. Class A Common Stock",ACI,Grocery Stores,Stock,NYSE:ACI
+Kroger Company,KR,Grocery Stores,Stock,NYSE:KR
+"Natural Grocers by Vitamin Cottage, Inc. Common Stock",NGVC,Grocery Stores,Stock,NYSE:NGVC
+BBB Foods Inc. Class A Common Shares,TBBB,Discount Stores,Stock,NYSE:TBBB
+"Weis Markets, Inc. Common Stock",WMK,Grocery Stores,Stock,NYSE:WMK
+Performance Food Group Company,PFGC,Food Distribution,Stock,NYSE:PFGC
+Sysco Corporation,SYY,Food Distribution,Stock,NYSE:SYY
+"United Natural Foods, Inc. Common Stock",UNFI,Food Distribution,Stock,NYSE:UNFI
+US Foods Holding Corp.,USFD,Food Distribution,Stock,NYSE:USFD
+"Fortune Brands Innovations, Inc. Common Stock",FBIN,Building Products & Equipment,Stock,NYSE:FBIN
+"JELD-WEN Holding, Inc. Common Stock",JELD,Building Products & Equipment,Stock,NYSE:JELD
+Koppers Holdings Inc. Common Stock,KOP,Specialty Chemicals,Stock,NYSE:KOP
+Louisiana-Pacific Corporation Common Stock,LPX,Building Products & Equipment,Stock,NYSE:LPX
+"Trex Company, Inc. Common Stock",TREX,Building Products & Equipment,Stock,NYSE:TREX
+West Fraser Timber Co. Ltd Common stock,WFG,Lumber & Wood Production,Stock,NYSE:WFG
+"Kontoor Brands, Inc. Common Stock",KTB,Apparel Manufacturing,Stock,NYSE:KTB
+"Oxford Industries, Inc. Common Stock",OXM,Apparel Manufacturing,Stock,NYSE:OXM
+PVH Corp. Common Stock,PVH,Apparel Manufacturing,Stock,NYSE:PVH
+Ralph Lauren Corporation,RL,Apparel Manufacturing,Stock,NYSE:RL
+Tutor Perini Corporation Common Stock,TPC,Engineering & Construction,Stock,NYSE:TPC
+AGCO Corporation Common Stock,AGCO,Farm & Heavy Construction Machinery,Stock,NYSE:AGCO
+"Caterpillar, Inc. Common Stock",CAT,Farm & Heavy Construction Machinery,Stock,NYSE:CAT
+CNH Industrial N.V.,CNH,Farm & Heavy Construction Machinery,Stock,NYSE:CNH
+Deere & Company,DE,Farm & Heavy Construction Machinery,Stock,NYSE:DE
+D/B/A Compass Diversified Holdings Shares of Beneficial Interest,CODI,Conglomerates,Stock,NYSE:CODI
+"CSW Industrials, Inc. Common Stock",CSW,Specialty Industrial Machinery,Stock,NYSE:CSW
+Ethan Allen Interiors Inc. Common Stock,ETD,"Furnishings, Fixtures & Appliances",Stock,NYSE:ETD
+H. B. Fuller Company Common Stock,FUL,Specialty Chemicals,Stock,NYSE:FUL
+Hamilton Beach Brands Holding Company Class A Common Stock,HBB,"Furnishings, Fixtures & Appliances",Stock,NYSE:HBB
+La-Z-Boy Incorporated Common Stock,LZB,"Furnishings, Fixtures & Appliances",Stock,NYSE:LZB
+"MasterBrand, Inc. Common Stock",MBC,"Furnishings, Fixtures & Appliances",Stock,NYSE:MBC
+"Mohawk Industries, Inc. Common Stock",MHK,"Furnishings, Fixtures & Appliances",Stock,NYSE:MHK
+Somnigroup International Inc. Common Stock,SGI,"Furnishings, Fixtures & Appliances",Stock,NYSE:SGI
+"Williams-Sonoma, Inc.",WSM,Specialty Retail,Stock,NYSE:WSM
+AMREP Corporation Common Stock,AXR,Real Estate - Development,Stock,NYSE:AXR
+"Century Communities, Inc. Common Stock",CCS,Real Estate - Development,Stock,NYSE:CCS
+"Dream Finders Homes, Inc. Class A Common Stock",DFH,Residential Construction,Stock,NYSE:DFH
+"D.R. Horton, Inc.",DHI,Residential Construction,Stock,NYSE:DHI
+"Everus Construction Group, Inc. Common Stock",ECG,Engineering & Construction,Stock,NYSE:ECG
+"The GEO Group, Inc.",GEO,Security & Protection Services,Stock,NYSE:GEO
+"Green Brick Partners, Inc. Common Stock",GRBK,Residential Construction,Stock,NYSE:GRBK
+"Hovnanian Enterprises, Inc. Class A Common Stock",HOV,Residential Construction,Stock,NYSE:HOV
+"Installed Building Products, Inc. Common Stock",IBP,Residential Construction,Stock,NYSE:IBP
+IRSA Inversiones Y Representaciones S.A. Global Depositary Shares (Each representing ten shares of Common Stock),IRS,Real Estate Services,ADR,NYSE:IRS
+St. Joe Company (The) Common Stock,JOE,Real Estate - Diversified,Stock,NYSE:JOE
+KB Home,KBH,Residential Construction,Stock,NYSE:KBH
+Lennar Corporation,LEN,Residential Construction,Stock,NYSE:LEN
+"M/I Homes, Inc. Common Stock",MHO,Residential Construction,Stock,NYSE:MHO
+Meritage Homes Corporation Common Stock,MTH,Residential Construction,Stock,NYSE:MTH
+"NVR, Inc.",NVR,Residential Construction,Stock,NYSE:NVR
+"PulteGroup, Inc.",PHM,Residential Construction,Stock,NYSE:PHM
+Smith Douglas Homes Corp. Class A Common Stock,SDHC,Real Estate - Development,Stock,NYSE:SDHC
+"Champion Homes, Inc. Common Stock",SKY,Residential Construction,Stock,NYSE:SKY
+"Thor Industries, Inc. Common Stock",THO,Recreational Vehicles,Stock,NYSE:THO
+"Toll Brothers, Inc. Common Stock",TOL,Residential Construction,Stock,NYSE:TOL
+"Winnebago Industries, Inc. Common Stock",WGO,Recreational Vehicles,Stock,NYSE:WGO
+"Ardent Health, Inc. Common Stock",ARDT,Medical Care Facilities,Stock,NYSE:ARDT
+Brookdale Senior Living Inc.,BKD,Medical Care Facilities,Stock,NYSE:BKD
+"Community Health Systems, Inc. Common Stock",CYH,Medical Care Facilities,Stock,NYSE:CYH
+Encompass Health Corporation Common Stock,EHC,Medical Care Facilities,Stock,NYSE:EHC
+"HCA Healthcare, Inc.",HCA,Medical Care Facilities,Stock,NYSE:HCA
+"Pediatrix Medical Group, Inc. Common Stock",MD,Medical Care Facilities,Stock,NYSE:MD
+"PACS Group, Inc. Common Stock",PACS,Medical Care Facilities,Stock,NYSE:PACS
+"Sonida Senior Living, Inc. Common Stock",SNDA,Medical Care Facilities,Stock,NYSE:SNDA
+Tenet Healthcare Corporation,THC,Medical Care Facilities,Stock,NYSE:THC
+"Universal Health Services, Inc.",UHS,Medical Care Facilities,Stock,NYSE:UHS
+Bally's Corporation Common Stock,BALY,Resorts & Casinos,Stock,NYSE:BALY
+Boyd Gaming Corporation Common Stock,BYD,Resorts & Casinos,Stock,NYSE:BYD
+"Choice Hotels International, Inc. Common Stock",CHH,Lodging,Stock,NYSE:CHH
+Civeo Corporation (Canada) Common Shares,CVEO,Lodging,Stock,NYSE:CVEO
+"GreenTree Hospitality Group Ltd. American depositary shares, each representing one Class A ordinary share",GHG,Lodging,ADR,NYSE:GHG
+Hyatt Hotels Corporation Class A Common Stock,H,Lodging,Stock,NYSE:H
+Hilton Grand Vacations Inc. Common Stock,HGV,Resorts & Casinos,Stock,NYSE:HGV
+Intercontinental Hotels Group American Depositary Shares (Each representing one Ordinary Share),IHG,Lodging,ADR,NYSE:IHG
+"Life Time Group Holdings, Inc. Common Stock",LTH,Leisure,Stock,NYSE:LTH
+Las Vegas Sands Corp.,LVS,Resorts & Casinos,Stock,NYSE:LVS
+"Studio City International Holdings Limited American depositary shares, each representing four  Class A ordinary shares",MSC,Resorts & Casinos,ADR,NYSE:MSC
+Park Hotels & Resorts Inc. Common Stock,PK,REIT - Hotel & Motel,Stock,NYSE:PK
+"Planet Fitness, Inc.",PLNT,Leisure,Stock,NYSE:PLNT
+"Sunstone Hotel Investors, Inc. Sunstone Hotel Investors, Inc. Common Shares",SHO,REIT - Hotel & Motel,Stock,NYSE:SHO
+Travel   Leisure Co. Common  Stock,TNL,Travel Services,Stock,NYSE:TNL
+"Wyndham Hotels & Resorts, Inc. Common Stock",WH,Lodging,Stock,NYSE:WH
+"Xenia Hotels & Resorts, Inc. Common Stock",XHR,REIT - Hotel & Motel,Stock,NYSE:XHR
+"Alamo Group, Inc. Common Stock",ALG,Farm & Heavy Construction Machinery,Stock,NYSE:ALG
+Alliance Laundry Holdings Inc. Common Stock,ALH,"Furnishings, Fixtures & Appliances",Stock,NYSE:ALH
+Alta Equipment Group Inc. Class A Common Stock,ALTG,Industrial Distribution,Stock,NYSE:ALTG
+"AMETEK, Inc.",AME,Specialty Industrial Machinery,Stock,NYSE:AME
+"Amprius Technologies, Inc. Common Stock",AMPX,Electrical Equipment & Parts,Stock,NYSE:AMPX
+ATS Corporation Common Shares,ATS,Specialty Industrial Machinery,Stock,NYSE:ATS
+Brunswick Corporation Common Stock,BC,Recreational Vehicles,Stock,NYSE:BC
+"Badger Meter, Inc. Common Stock",BMI,Scientific & Technical Instruments,Stock,NYSE:BMI
+Carrier Global Corporation Common Stock,CARR,Building Products & Equipment,Stock,NYSE:CARR
+"ChargePoint Holdings, Inc. Common Stock",CHPT,Specialty Retail,Stock,NYSE:CHPT
+Cummins Inc. Common Stock,CMI,Specialty Industrial Machinery,Stock,NYSE:CMI
+China Yuchai International Limited Common Stock,CYD,Auto Manufacturers,Stock,NYSE:CYD
+Danaher Corporation,DHR,Diagnostics & Research,Stock,NYSE:DHR
+Dover Corporation,DOV,Specialty Industrial Machinery,Stock,NYSE:DOV
+GrafTech International Ltd. Common Stock,EAF,Electrical Equipment & Parts,Stock,NYSE:EAF
+Enerflex Ltd Common Shares,EFXT,Oil & Gas Equipment & Services,Stock,NYSE:EFXT
+"Energizer Holdings, Inc. Common Stock",ENR,Electrical Equipment & Parts,Stock,NYSE:ENR
+Enerpac Tool Group Corp. Common Stock,EPAC,Specialty Industrial Machinery,Stock,NYSE:EPAC
+"ERock, Inc. Class A Common Stock",EROC,Specialty Industrial Machinery,Stock,NYSE:EROC
+ESAB Corporation Common Stock,ESAB,Metal Fabrication,Stock,NYSE:ESAB
+"Forgent Power Solutions, Inc. Class A Common Stock",FPS,Electrical Equipment & Parts,Stock,NYSE:FPS
+Fortive Corporation,FTV,Scientific & Technical Instruments,Stock,NYSE:FTV
+Graham Corporation Common Stock,GHM,Specialty Industrial Machinery,Stock,NYSE:GHM
+Global Industrial Company Common Stock,GIC,Industrial Distribution,Stock,NYSE:GIC
+Garmin Ltd.,GRMN,Scientific & Technical Instruments,Stock,NYSE:GRMN
+Gates Industrial Corporation Ltd. Common Shares,GTES,Specialty Industrial Machinery,Stock,NYSE:GTES
+"Hayward Holdings, Inc. Common Stock",HAYW,Electrical Equipment & Parts,Stock,NYSE:HAYW
+Imax Corporation,IMAX,Entertainment,Stock,NYSE:IMAX
+Ingersoll Rand Inc.,IR,Specialty Industrial Machinery,Stock,NYSE:IR
+Illinois Tool Works Inc.,ITW,Specialty Industrial Machinery,Stock,NYSE:ITW
+JBT Marel Corporation Common Stock,JBTM,Specialty Industrial Machinery,Stock,NYSE:JBTM
+Kadant Inc Common Stock,KAI,Specialty Industrial Machinery,Stock,NYSE:KAI
+Keysight Technologies Inc. Common Stock,KEYS,Scientific & Technical Instruments,Stock,NYSE:KEYS
+Kennametal Inc. Common Stock,KMT,Tools & Accessories,Stock,NYSE:KMT
+Eastman Kodak Company Common New,KODK,Specialty Business Services,Stock,NYSE:KODK
+"Lennox International, Inc.",LII,Building Products & Equipment,Stock,NYSE:LII
+Lindsay Corporation Common Stock,LNN,Farm & Heavy Construction Machinery,Stock,NYSE:LNN
+"LG Display Co, Ltd AMERICAN DEPOSITORY SHARES",LPL,Consumer Electronics,ADR,NYSE:LPL
+Lyntris Inc. Common Stock,LYNX,Aerospace & Defense,Stock,NYSE:LYNX
+"MSC Industrial Direct Company, Inc. Common Stock",MSM,Industrial Distribution,Stock,NYSE:MSM
+NET Power Inc. Class A Common Stock,NPWR,Specialty Industrial Machinery,Stock,NYSE:NPWR
+Owens Corning Inc Common Stock New,OC,Building Products & Equipment,Stock,NYSE:OC
+Onto Innovation Inc. Common Stock,ONTO,Semiconductor Equipment & Materials,Stock,NYSE:ONTO
+"Owlet, Inc. Class A Common Stock",OWLT,Medical Devices,Stock,NYSE:OWLT
+Pentair plc.,PNR,Specialty Industrial Machinery,Stock,NYSE:PNR
+Ralliant Corporation,RAL,Electronic Components,Stock,NYSE:RAL
+Regal Rexnord Corporation Common Stock,RRX,Specialty Industrial Machinery,Stock,NYSE:RRX
+SES AI Corporation Class A Common Stock,SES,Auto Parts,Stock,NYSE:SES
+Snap-On Incorporated,SNA,Tools & Accessories,Stock,NYSE:SNA
+"Spectrum Brands Holdings, Inc. Common Stock",SPB,Household & Personal Products,Stock,NYSE:SPB
+"SPX Technologies, Inc. Common Stock",SPXC,Building Products & Equipment,Stock,NYSE:SPXC
+"Simpson Manufacturing Company, Inc. Common Stock",SSD,Lumber & Wood Production,Stock,NYSE:SSD
+Sensata Technologies Holding plc Ordinary Shares,ST,Scientific & Technical Instruments,Stock,NYSE:ST
+"Stanley Black & Decker, Inc.",SWK,Tools & Accessories,Stock,NYSE:SWK
+Standex International Corporation Common Stock,SXI,Specialty Industrial Machinery,Stock,NYSE:SXI
+Teledyne Technologies Incorporated,TDY,Scientific & Technical Instruments,Stock,NYSE:TDY
+Thermo Fisher Scientific Inc,TMO,Diagnostics & Research,Stock,NYSE:TMO
+Tennant Company Common Stock,TNC,Specialty Industrial Machinery,Stock,NYSE:TNC
+Vontier Corporation Common Stock,VNT,Scientific & Technical Instruments,Stock,NYSE:VNT
+"Watsco, Inc. Common Stock",WSO,Industrial Distribution,Stock,NYSE:WSO
+Zurn Elkay Water Solutions Corporation Common Stock,ZWS,Pollution & Treatment Controls,Stock,NYSE:ZWS
+"Applied Industrial Technologies, Inc. Common Stock",AIT,Industrial Distribution,Stock,NYSE:AIT
+AZZ Inc.,AZZ,Specialty Business Services,Stock,NYSE:AZZ
+"Cadre Holdings, Inc. Common Stock",CDRE,Aerospace & Defense,Stock,NYSE:CDRE
+Enovis Corporation Common Stock,ENOV,Medical Devices,Stock,NYSE:ENOV
+Edwards Lifesciences Corporation,EW,Medical Devices,Stock,NYSE:EW
+"Londian Wason New Energy Tech Inc. American Depositary Shares, each representing five Ordinary Shares",FOIL,Electrical Equipment & Parts,ADR,NYSE:FOIL
+Masco Corporation,MAS,Building Products & Equipment,Stock,NYSE:MAS
+"Mayville Engineering Company, Inc. Common Stock",MEC,Metal Fabrication,Stock,NYSE:MEC
+MSA Safety Incorporated Common Stock,MSA,Security & Protection Services,Stock,NYSE:MSA
+Materion Corporation,MTRN,Other Industrial Metals & Mining,Stock,NYSE:MTRN
+Polaris Inc. Common Stock,PII,Recreational Vehicles,Stock,NYSE:PII
+"Smith & Nephew SNATS, Inc. Common Stock",SNN,Medical Devices,Stock,NYSE:SNN
+STERIS plc,STE,Medical Devices,Stock,NYSE:STE
+Wallbox N.V. Class A Ordinary Shares,WBX,Electrical Equipment & Parts,Stock,NYSE:WBX
+"Zimmer Biomet Holdings, Inc.",ZBH,Medical Devices,Stock,NYSE:ZBH
+Brinks Company (The) Common Stock,BCO,Security & Protection Services,Stock,NYSE:BCO
+Expeditors International,EXPD,Integrated Freight & Logistics,Stock,NYSE:EXPD
+BP p.l.c.,BP,Oil & Gas Integrated,Stock,NYSE:BP
+CVR Energy Inc. Common Stock,CVI,Oil & Gas Refining & Marketing,Stock,NYSE:CVI
+"Delek US Holdings, Inc.",DK,Oil & Gas Refining & Marketing,Stock,NYSE:DK
+Equinor ASA,EQNR,Oil & Gas Integrated,Stock,NYSE:EQNR
+Marathon Petroleum Corporation Common Stock,MPC,Oil & Gas Refining & Marketing,Stock,NYSE:MPC
+PBF Energy Inc.,PBF,Oil & Gas Refining & Marketing,Stock,NYSE:PBF
+Phillips 66 Common Stock,PSX,Oil & Gas Refining & Marketing,Stock,NYSE:PSX
+Suncor Energy Inc.,SU,Oil & Gas Integrated,Stock,NYSE:SU
+Valero Energy Corporation Common Stock,VLO,Oil & Gas Refining & Marketing,Stock,NYSE:VLO
+YPF Sociedad Anonima American Depositary Shares,YPF,Oil & Gas Integrated,ADR,NYSE:YPF
+BlackRock Income Trust Inc. (The),BKT,Closed End Funds,Stock,NYSE:BKT
+"BlackRock, Inc.",BLK,Asset Management,Stock,NYSE:BLK
+Eaton Vance Municipal Income Trust EATON VANCE NATIONAL MUNICIPAL OPPORTUNITIES TRUST,EOT,Closed End Funds,Stock,NYSE:EOT
+Eaton Vance Senior Income Trust Common Stock,EVF,Closed End Funds,Stock,NYSE:EVF
+"Goldman Sachs Group, Inc.",GS,Capital Markets,Stock,NYSE:GS
+Intercontinental Exchange Inc.,ICE,Financial Data & Stock Exchanges,Stock,NYSE:ICE
+Jefferies Financial Group Inc. Common Stock,JEF,Capital Markets,Stock,NYSE:JEF
+"Miami International Holdings, Inc. Common Stock",MIAX,Capital Markets,Stock,NYSE:MIAX
+Morgan Stanley Common Stock,MS,Capital Markets,Stock,NYSE:MS
+Nomura Holdings Inc ADR American Depositary Shares,NMR,Capital Markets,ADR,NYSE:NMR
+"Oppenheimer Holdings, Inc. Class A Common Stock (DE)",OPY,Capital Markets,Stock,NYSE:OPY
+Piper Sandler Companies Common Stock,PIPR,Capital Markets,Stock,NYSE:PIPR
+"Raymond James Financial, Inc.",RJF,Asset Management,Stock,NYSE:RJF
+Charles Schwab Corporation,SCHW,Capital Markets,Stock,NYSE:SCHW
+Stifel Financial Corporation Common Stock,SF,Capital Markets,Stock,NYSE:SF
+SOS Limited Class A Ordinary Shares,SOS,Capital Markets,Stock,NYSE:SOS
+"Virtu Financial, Inc. Class A Common Stock",VIRT,Capital Markets,Stock,NYSE:VIRT
+"WisdomTree, Inc. Common Stock",WT,Asset Management,Stock,NYSE:WT
+"Peloton Interactive, Inc.",PTON,Leisure,Stock,NASDAQ:PTON
+"Mattel, Inc.",MAT,Leisure,Stock,NASDAQ:MAT
+Aegon Ltd. New York Registry Shares,AEG,Insurance - Diversified,Stock,NYSE:AEG
+"Citizens, Inc. Class A Common Stock ($1.00 Par)",CIA,Insurance - Life,Stock,NYSE:CIA
+Corebridge Financial Inc. Common Stock,CRBG,Asset Management,Stock,NYSE:CRBG
+"F&G Annuities & Life, Inc. Common Stock",FG,Insurance - Life,Stock,NYSE:FG
+Globe Life Inc.,GL,Insurance - Life,Stock,NYSE:GL
+Genworth Financial Inc Common Stock,GNW,Insurance - Life,Stock,NYSE:GNW
+Jackson Financial Inc. Class A Common Stock,JXN,Insurance - Life,Stock,NYSE:JXN
+Lincoln National Corporation Common Stock,LNC,Insurance - Life,Stock,NYSE:LNC
+"MetLife, Inc.",MET,Insurance - Life,Stock,NYSE:MET
+Manulife Financial Corporation Common Stock,MFC,Insurance - Life,Stock,NYSE:MFC
+"Primerica, Inc. Common Stock",PRI,Insurance - Life,Stock,NYSE:PRI
+"Prudential Financial, Inc.",PRU,Insurance - Life,Stock,NYSE:PRU
+Prudential Public Limited Company Common Stock,PUK,Insurance - Life,Stock,NYSE:PUK
+"Reinsurance Group of America, Incorporated Common Stock",RGA,Insurance - Reinsurance,Stock,NYSE:RGA
+Sun Life Financial Inc. Common Stock,SLF,Insurance - Diversified,Stock,NYSE:SLF
+"Voya Financial, Inc. Common Stock",VOYA,Financial Conglomerates,Stock,NYSE:VOYA
+"Air Products and Chemicals, Inc.",APD,Specialty Chemicals,Stock,NYSE:APD
+AdvanSix Inc. Common Stock,ASIX,Chemicals,Stock,NYSE:ASIX
+Avient Corporation Common Stock,AVNT,Specialty Chemicals,Stock,NYSE:AVNT
+Braskem SA ADR,BAK,Chemicals,ADR,NYSE:BAK
+Cabot Corporation Common Stock,CBT,Specialty Chemicals,Stock,NYSE:CBT
+Chemours Company (The) Common Stock,CC,Specialty Chemicals,Stock,NYSE:CC
+Celanese Corporation Common Stock,CE,Chemicals,Stock,NYSE:CE
+"DuPont de Nemours, Inc.",DD,Specialty Chemicals,Stock,NYSE:DD
+Dow Inc. Common Stock,DOW,Chemicals,Stock,NYSE:DOW
+Ecovyst Inc. Common Stock,ECVT,Specialty Chemicals,Stock,NYSE:ECVT
+Eastman Chemical Company Common Stock,EMN,Specialty Chemicals,Stock,NYSE:EMN
+Element Solutions Inc. Common Stock,ESI,Specialty Chemicals,Stock,NYSE:ESI
+FutureFuel Corp.  Common shares,FF,Specialty Chemicals,Stock,NYSE:FF
+FMC Corporation Common Stock,FMC,Agricultural Inputs,Stock,NYSE:FMC
+"Flotek Industries, Inc. Common Stock",FTK,Oil & Gas Equipment & Services,Stock,NYSE:FTK
+Huntsman Corporation Common Stock,HUN,Chemicals,Stock,NYSE:HUN
+Hexcel Corporation Common Stock,HXL,Aerospace & Defense,Stock,NYSE:HXL
+International Flavors & Fragrances,IFF,Specialty Chemicals,Stock,NYSE:IFF
+Kronos Worldwide Inc Common Stock,KRO,Specialty Chemicals,Stock,NYSE:KRO
+Quaker Houghton Common Stock,KWR,Specialty Chemicals,Stock,NYSE:KWR
+"LSB Industries, Inc. Common Stock",LXU,Chemicals,Stock,NYSE:LXU
+LyondellBasell Industries NV Ordinary Shares Class A (Netherlands),LYB,Specialty Chemicals,Stock,NYSE:LYB
+Minerals Technologies Inc. Common Stock,MTX,Specialty Chemicals,Stock,NYSE:MTX
+NewMarket Corp Common Stock,NEU,Specialty Chemicals,Stock,NYSE:NEU
+Ingevity Corporation Common Stock,NGVT,Specialty Chemicals,Stock,NYSE:NGVT
+"NLI Holdings, Inc. Common Stock",NL,Security & Protection Services,Stock,NYSE:NL
+Orion S.A. Common Shares,OEC,Specialty Chemicals,Stock,NYSE:OEC
+Olin Corporation Common Stock,OLN,Chemicals,Stock,NYSE:OLN
+"Perimeter Solutions, SA Common Stock",PRM,Specialty Chemicals,Stock,NYSE:PRM
+REX American Resources Corporation,REX,Chemicals,Stock,NYSE:REX
+Rogers Corporation Common Stock,ROG,Electronic Components,Stock,NYSE:ROG
+"Standard Nuclear, Inc. Class A Common Stock",STDN,Specialty Chemicals,Stock,NYSE:STDN
+Sensient Technologies Corporation Common Stock,SXT,Specialty Chemicals,Stock,NYSE:SXT
+Tronox Holdings plc Ordinary Shares (UK),TROX,Chemicals,Stock,NYSE:TROX
+"Valhi, Inc. Common Stock",VHI,Chemicals,Stock,NYSE:VHI
+Valvoline Inc. Common Stock,VVV,Auto & Truck Dealerships,Stock,NYSE:VVV
+Westlake Corporation Common Stock,WLK,Specialty Chemicals,Stock,NYSE:WLK
+Ardmore Shipping Corporation Common Stock,ASC,Marine Shipping,Stock,NYSE:ASC
+Carnival Corporation,CCL,Travel Services,Stock,NYSE:CCL
+CMB.TECH NV Ordinary Shares,CMBT,Oil & Gas Midstream,Stock,NYSE:CMBT
+Costamare Bulkers Holdings Limited Common Stock,CMDB,Marine Shipping,Stock,NYSE:CMDB
+Costamare Inc. Common Stock $0.0001 par value,CMRE,Marine Shipping,Stock,NYSE:CMRE
+Danaos Corporation Common Stock,DAC,Marine Shipping,Stock,NYSE:DAC
+"DHT Holdings, Inc.",DHT,Oil & Gas Midstream,Stock,NYSE:DHT
+Diana Shipping inc. common stock,DSX,Marine Shipping,Stock,NYSE:DSX
+Okeanis Eco Tankers Corp. Common Stock,ECO,Marine Shipping,Stock,NYSE:ECO
+FLEX LNG Ltd. Ordinary Shares,FLNG,Oil & Gas Midstream,Stock,NYSE:FLNG
+Frontline Plc,FRO,Oil & Gas Midstream,Stock,NYSE:FRO
+Genco Shipping & Trading Limited Ordinary Shares New (Marshall Islands),GNK,Marine Shipping,Stock,NYSE:GNK
+Global Ship Lease Inc New Class A Common Shares,GSL,Marine Shipping,Stock,NYSE:GSL
+Huntington Ingalls Industries,HII,Aerospace & Defense,Stock,NYSE:HII
+Himalaya Shipping Ltd. Common Shares,HSHP,Marine Shipping,Stock,NYSE:HSHP
+"International Seaways, Inc. Common Stock",INSW,Oil & Gas Midstream,Stock,NYSE:INSW
+Kirby Corporation Common Stock,KEX,Marine Shipping,Stock,NYSE:KEX
+Dorian LPG Ltd. Common Stock,LPG,Oil & Gas Midstream,Stock,NYSE:LPG
+"Matson, Inc. Common Stock",MATX,Marine Shipping,Stock,NYSE:MATX
+Nordic American Tankers Limited Common Stock,NAT,Oil & Gas Midstream,Stock,NYSE:NAT
+Navigator Holdings Ltd. Ordinary Shares (Marshall Islands),NVGS,Oil & Gas Midstream,Stock,NYSE:NVGS
+Royal Caribbean Cruises Ltd.,RCL,Travel Services,Stock,NYSE:RCL
+"Safe Bulkers, Inc Common Stock ($0.001 par value)",SB,Marine Shipping,Stock,NYSE:SB
+SFL Corporation Ltd,SFL,Marine Shipping,Stock,NYSE:SFL
+SEACOR Marine Holdings Inc. Common Stock,SMHI,Marine Shipping,Stock,NYSE:SMHI
+Scorpio Tankers Inc. Common Shares,STNG,Oil & Gas Midstream,Stock,NYSE:STNG
+Tidewater Inc. Common Stock,TDW,Oil & Gas Equipment & Services,Stock,NYSE:TDW
+Tsakos Energy Navigation Ltd Common Shares,TEN,Oil & Gas Midstream,Stock,NYSE:TEN
+Teekay Corporation Ltd. Common Stock,TK,Oil & Gas Midstream,Stock,NYSE:TK
+Teekay Tankers Ltd.,TNK,Oil & Gas Midstream,Stock,NYSE:TNK
+Viking Holdings Ltd,VIK,Travel Services,Stock,NYSE:VIK
+ZIM Integrated Shipping Services Ltd. Ordinary Shares,ZIM,Marine Shipping,Stock,NYSE:ZIM
+Hormel Foods Corporation,HRL,Packaged Foods,Stock,NYSE:HRL
+JBS N.V.,JBS,Packaged Foods,Stock,NYSE:JBS
+"Tyson Foods, Inc.",TSN,Farm Products,Stock,NYSE:TSN
+"Align Technology, Inc.",ALGN,Medical Instruments & Supplies,Stock,NASDAQ:ALGN
+"The Cooper Companies, Inc.",COO,Medical Instruments & Supplies,Stock,NASDAQ:COO
+"Butterfly Network, Inc. Class A Common Stock",BFLY,Medical Devices,Stock,NYSE:BFLY
+Koninklijke Philips N.V. NY Registry Shares,PHG,Medical Devices,Stock,NYSE:PHG
+The Cigna Group,CI,Healthcare Plans,Stock,NYSE:CI
+Centene Corporation,CNC,Healthcare Plans,Stock,NYSE:CNC
+"Concentra Group Holdings Parent, Inc. Common Stock",CON,Medical Care Facilities,Stock,NYSE:CON
+Quest Diagnostics Incorporated,DGX,Diagnostics & Research,Stock,NYSE:DGX
+"Elevance Health, Inc.",ELV,Healthcare Plans,Stock,NYSE:ELV
+Humana Inc.,HUM,Healthcare Plans,Stock,NYSE:HUM
+Labcorp Holdings Inc.,LH,Diagnostics & Research,Stock,NYSE:LH
+Molina Healthcare Inc,MOH,Healthcare Plans,Stock,NYSE:MOH
+"Oscar Health, Inc.",OSCR,Healthcare Plans,Stock,NYSE:OSCR
+UnitedHealth Group Incorporated,UNH,Healthcare Plans,Stock,NYSE:UNH
+"Artivion, Inc. Common Stock",AORT,Medical Devices,Stock,NYSE:AORT
+Baxter International Inc. Common Stock,BAX,Medical Instruments & Supplies,Stock,NYSE:BAX
+"Becton, Dickinson and Company",BDX,Medical Instruments & Supplies,Stock,NYSE:BDX
+Boston Scientific Corporation,BSX,Medical Devices,Stock,NYSE:BSX
+Glaukos Corporation Common Stock,GKOS,Medical Devices,Stock,NYSE:GKOS
+"Globus Medical, Inc. Class A Common Stock",GMED,Medical Devices,Stock,NYSE:GMED
+Haemonetics Corporation Common Stock,HAE,Medical Devices,Stock,NYSE:HAE
+"Inspire Medical Systems, Inc. Common Stock",INSP,Medical Devices,Stock,NYSE:INSP
+3M Company,MMM,Conglomerates,Stock,NYSE:MMM
+Envista Holdings Corporation Common Stock,NVST,Medical Instruments & Supplies,Stock,NYSE:NVST
+"Penumbra, Inc. Common Stock",PEN,Medical Devices,Stock,NYSE:PEN
+ResMed Inc.,RMD,Medical Instruments & Supplies,Stock,NYSE:RMD
+"Shoulder Innovations, Inc. Common Stock",SI,Medical Devices,Stock,NYSE:SI
+Solventum Corporation,SOLV,Medical Instruments & Supplies,Stock,NYSE:SOLV
+Stevanato Group S.p.A. Ordinary Shares,STVN,Medical Instruments & Supplies,Stock,NYSE:STVN
+Stryker Corporation,SYK,Medical Devices,Stock,NYSE:SYK
+Teleflex Incorporated Common Stock,TFX,Medical Instruments & Supplies,Stock,NYSE:TFX
+"West Pharmaceutical Services, Inc.",WST,Medical Instruments & Supplies,Stock,NYSE:WST
+Auna SA Class A Ordinary Shares,AUNA,Medical Care Facilities,Stock,NYSE:AUNA
+Concord Medical Services Holdings Limited American Depositary Shares (Each represents thirty (30) Class A ordinary shares),CCM,Medical Care Facilities,ADR,NYSE:CCM
+Chemed Corp,CHE,Medical Care Facilities,Stock,NYSE:CHE
+"Teladoc Health, Inc. Common Stock",TDOC,Health Information Services,Stock,NYSE:TDOC
+"U.S. Physical Therapy, Inc. Common Stock",USPH,Medical Care Facilities,Stock,NYSE:USPH
+British American Tobacco Industries,BTI,Tobacco,ADR,NYSE:BTI
+Glass House Brands Inc. Subordinate Voting Shares,GLAS,Drug Manufacturers - Specialty & Generic,Stock,NYSE:GLAS
+"Altria Group, Inc.",MO,Tobacco,Stock,NYSE:MO
+Philip Morris International Inc.,PM,Tobacco,Stock,NYSE:PM
+Trulieve Cannabis Corp. Subordinate Voting Shares,TRLV,Drug Manufacturers - Specialty & Generic,Stock,NYSE:TRLV
+"USANA Health Sciences, Inc. Common Stock",USNA,Packaged Foods,Stock,NYSE:USNA
+Crane Company Common Stock,CR,Specialty Industrial Machinery,Stock,NYSE:CR
+Constellium SE Ordinary Shares (France),CSTM,Aluminum,Stock,NYSE:CSTM
+"Crane NXT, Co. Common Stock",CXT,Business Equipment & Supplies,Stock,NYSE:CXT
+DPC Holdings PLC Ordinary Shares,DPC,Aerospace & Defense,Stock,NYSE:DPC
+"Helios Technologies, Inc. Common Stock",HLIO,Specialty Industrial Machinery,Stock,NYSE:HLIO
+"Mueller Industries, Inc. Common Stock",MLI,Metal Fabrication,Stock,NYSE:MLI
+MUELLER WATER PRODUCTS Common Stock,MWA,Specialty Industrial Machinery,Stock,NYSE:MWA
+Enpro Inc. Common Stock,NPO,Specialty Industrial Machinery,Stock,NYSE:NPO
+Quanex Building Products Corporation Common Stock,NX,Building Products & Equipment,Stock,NYSE:NX
+"Proto Labs, Inc. Common stock",PRLB,Metal Fabrication,Stock,NYSE:PRLB
+"Reliance, Inc. Common Stock",RS,Steel,Stock,NYSE:RS
+Ryerson Holding Corporation Common Stock,RYZ,Metal Fabrication,Stock,NYSE:RYZ
+Tredegar Corporation Common Stock,TG,Metal Fabrication,Stock,NYSE:TG
+Timken Company (The) Common Stock,TKR,Tools & Accessories,Stock,NYSE:TKR
+INNOVATE Corp. Common Stock,VATE,Engineering & Construction,Stock,NYSE:VATE
+"Valmont Industries, Inc. Common Stock",VMI,Conglomerates,Stock,NYSE:VMI
+"Watts Water Technologies, Inc. Class A Common Stock",WTS,Specialty Industrial Machinery,Stock,NYSE:WTS
+Buenaventura Mining Company Inc.,BVN,Other Precious Metals & Mining,Stock,NYSE:BVN
+Cleveland-Cliffs Inc.,CLF,Steel,Stock,NYSE:CLF
+Lithium Argentina AG Common Shares,LAR,Other Industrial Metals & Mining,Stock,NYSE:LAR
+Lifezone Metals Limited Ordinary Shares,LZM,Other Industrial Metals & Mining,Stock,NYSE:LZM
+Nexa Resources S.A. Common Shares,NEXA,Other Industrial Metals & Mining,Stock,NYSE:NEXA
+AECOM Common Stock,ACM,Engineering & Construction,Stock,NYSE:ACM
+Granite Construction Incorporated Common Stock,GVA,Engineering & Construction,Stock,NYSE:GVA
+Jacobs Solutions Inc.,J,Engineering & Construction,Stock,NYSE:J
+"KBR, Inc. Common Stock",KBR,Engineering & Construction,Stock,NYSE:KBR
+Mistras Group Inc Common Stock,MG,Security & Protection Services,Stock,NYSE:MG
+"Orion Group Holdings, Inc. Common",ORN,Engineering & Construction,Stock,NYSE:ORN
+Park Aerospace Corp. Common Stock,PKE,Aerospace & Defense,Stock,NYSE:PKE
+Stantec Inc Common Stock,STN,Engineering & Construction,Stock,NYSE:STN
+"Xtend AI Robotics, Inc. Common Stock",XTND,Computer Hardware,Stock,NYSE:XTND
+Atlas Energy Solutions Inc. Common Stock,AESI,Oil & Gas Equipment & Services,Stock,NYSE:AESI
+Compass Minerals Intl Inc Common Stock,CMP,Other Industrial Metals & Mining,Stock,NYSE:CMP
+"Intrepid Potash, Inc Common Stock",IPI,Agricultural Inputs,Stock,NYSE:IPI
+Knife Riv Holding Co. Common Stock,KNF,Building Materials,Stock,NYSE:KNF
+"MDU Resources Group, Inc. Common Stock (Holding Company)",MDU,Utilities - Regulated Gas,Stock,NYSE:MDU
+"Martin Marietta Materials, Inc.",MLM,Building Materials,Stock,NYSE:MLM
+Sociedad Quimica y Minera S.A. Common Stock,SQM,Specialty Chemicals,Stock,NYSE:SQM
+Titan America SA Common Shares,TTAM,Building Materials,Stock,NYSE:TTAM
+Vulcan Materials Company,VMC,Building Materials,Stock,NYSE:VMC
+Herc Holdings Inc. Common Stock,HRI,Rental & Leasing Services,Stock,NYSE:HRI
+NPK International Inc. Common Stock,NPKI,Building Products & Equipment,Stock,NYSE:NPKI
+"agilon health, inc. Common Stock",AGL,Medical Care Facilities,Stock,NYSE:AGL
+DaVita Inc.,DVA,Medical Care Facilities,Stock,NYSE:DVA
+Fresenius Medical Care AG American Depositary Shares (Each representing 1/2 of an Ordinary Share),FMS,Medical Care Facilities,ADR,NYSE:FMS
+Ferguson Enterprises Inc.,FERG,Industrial Distribution,Stock,NYSE:FERG
+Amcor plc,AMCR,Packaging & Containers,Stock,NYSE:AMCR
+Brady Corporation Common Stock,BRC,Security & Protection Services,Stock,NYSE:BRC
+Oil-Dri Corporation Of America Common Stock,ODC,Specialty Chemicals,Stock,NYSE:ODC
+"Harley-Davidson, Inc.",HOG,Recreational Vehicles,Stock,NYSE:HOG
+"LiveWire Group, Inc. Common Stock",LVWR,Recreational Vehicles,Stock,NYSE:LVWR
+"AMC Entertainment Holdings, Inc.",AMC,Entertainment,Stock,NYSE:AMC
+"Angel Studios, Inc. Class A Common Stock",ANGX,Entertainment,Stock,NYSE:ANGX
+"Cinemark Holdings Inc Cinemark Holdings, Inc. Common Stock",CNK,Entertainment,Stock,NYSE:CNK
+FuboTV Inc. Class A Common Stock,FUBO,Broadcasting,Stock,NYSE:FUBO
+Lionsgate Studios Corp Common Shares,LION,Entertainment,Stock,NYSE:LION
+Marcus Corporation (The) Common Stock,MCS,Entertainment,Stock,NYSE:MCS
+Dolby Laboratories Common Stock,DLB,Specialty Business Services,Stock,NYSE:DLB
+Antero Midstream Corporation Common Stock,AM,Oil & Gas Midstream,Stock,NYSE:AM
+"Archrock, Inc. Common Stock",AROC,Oil & Gas Equipment & Services,Stock,NYSE:AROC
+HF Sinclair Corporation Common Stock,DINO,Oil & Gas Refining & Marketing,Stock,NYSE:DINO
+"DT Midstream, Inc. Common Stock",DTM,Oil & Gas Midstream,Stock,NYSE:DTM
+Enbridge Inc Common Stock,ENB,Oil & Gas Midstream,Stock,NYSE:ENB
+Enterprise Products Partners L.P. Common Stock,EPD,Oil & Gas Midstream,Stock,NYSE:EPD
+"Kodiak Gas Services, Inc. Common Stock",KGS,Oil & Gas Equipment & Services,Stock,NYSE:KGS
+"Kinder Morgan, Inc.",KMI,Oil & Gas Midstream,Stock,NYSE:KMI
+Kinetik Holdings Inc. Class A Common Stock,KNTK,Oil & Gas Midstream,Stock,NYSE:KNTK
+"National Grid Transco, PLC National Grid PLC (NEW) American Depositary Shares",NGG,Utilities - Regulated Electric,ADR,NYSE:NGG
+Summit Midstream Corporation Common Stock,SMC,Oil & Gas Midstream,Stock,NYSE:SMC
+South Bow Corporation Common Shares,SOBO,Oil & Gas Midstream,Stock,NYSE:SOBO
+Sempra,SRE,Utilities - Diversified,Stock,NYSE:SRE
+Transportadora de Gas del Sur SA TGS Common Stock,TGS,Oil & Gas Integrated,Stock,NYSE:TGS
+"Targa Resources, Inc.",TRGP,Oil & Gas Midstream,Stock,NYSE:TRGP
+TC Energy Corporation Common Stock,TRP,Oil & Gas Midstream,Stock,NYSE:TRP
+UGI Corporation,UGI,Utilities - Regulated Gas,Stock,NYSE:UGI
+"Williams Companies, Inc.",WMB,Oil & Gas Midstream,Stock,NYSE:WMB
+"A10 Networks, Inc. Common Stock",ATEN,Software - Infrastructure,Stock,NYSE:ATEN
+New York Times Company (The) Common Stock,NYT,Publishing,Stock,NYSE:NYT
+"USA TODAY Co., Inc. Common Stock",TDAY,Publishing,Stock,NYSE:TDAY
+The Generation Essentials Group Class A Ordinary Shares,TGE,Asset Management,Stock,NYSE:TGE
+Diebold Nixdorf Incorporated Common stock,DBD,Software - Application,Stock,NYSE:DBD
+"Ennis, Inc. Common Stock",EBF,Specialty Business Services,Stock,NYSE:EBF
+"W.W. Grainger, Inc.",GWW,Industrial Distribution,Stock,NYSE:GWW
+HNI Corporation Common Stock,HNI,"Furnishings, Fixtures & Appliances",Stock,NYSE:HNI
+NCR Atleos Corporation Common Stock,NATL,Software - Application,Stock,NYSE:NATL
+PAR Technology Corporation Common Stock,PAR,Software - Application,Stock,NYSE:PAR
+Pitney Bowes Inc. Common Stock,PBI,Integrated Freight & Logistics,Stock,NYSE:PBI
+NCR Voyix Corporation Common Stock,VYX,Information Technology Services,Stock,NYSE:VYX
+Amplify Energy Corp. Common Stock,AMPY,Oil & Gas Exploration & Production,Stock,NYSE:AMPY
+BKV Corporation Common Stock,BKV,Oil & Gas Exploration & Production,Stock,NYSE:BKV
+Borr Drilling Limited Common Shares,BORR,Oil & Gas Drilling,Stock,NYSE:BORR
+Baytex Energy Corp Common Shares,BTE,Oil & Gas Exploration & Production,Stock,NYSE:BTE
+Canadian Natural Resources Limited,CNQ,Oil & Gas Exploration & Production,Stock,NYSE:CNQ
+Chesapeake Utilities Corporation Common Stock,CPK,Utilities - Regulated Gas,Stock,NYSE:CPK
+California Resources Corporation Common Stock,CRC,Oil & Gas Exploration & Production,Stock,NYSE:CRC
+Crescent Energy Company Class A Common Stock,CRGY,Oil & Gas Exploration & Production,Stock,NYSE:CRGY
+"Comstock Resources, Inc. Common Stock",CRK,Oil & Gas Exploration & Production,Stock,NYSE:CRK
+Cross Timbers Royalty Trust Common Stock,CRT,Oil & Gas Exploration & Production,Stock,NYSE:CRT
+"Centuri Holdings, Inc. Common Stock",CTRI,Utilities - Regulated Gas,Stock,NYSE:CTRI
+Cenovus Energy Inc Common Stock,CVE,Oil & Gas Integrated,Stock,NYSE:CVE
+ENI S.p.A. Common Stock,E,Oil & Gas Integrated,Stock,NYSE:E
+Ecopetrol S.A. American Depositary Shares,EC,Oil & Gas Integrated,ADR,NYSE:EC
+"VAALCO Energy, Inc.  Common Stock",EGY,Oil & Gas Exploration & Production,Stock,NYSE:EGY
+"EagleRock Land, LLC Class A shares representing limited liability company interests",EROK,Oil & Gas Equipment & Services,Stock,NYSE:EROK
+Presidio Production Company Class A Common Stock,FTW,Oil & Gas Exploration & Production,Stock,NYSE:FTW
+Greenfire Resources Ltd. Common Shares,GFR,Oil & Gas Exploration & Production,Stock,NYSE:GFR
+Gulfport Energy Corporation Common Shares,GPOR,Oil & Gas Exploration & Production,Stock,NYSE:GPOR
+Geopark Ltd Common Shares,GPRK,Oil & Gas Exploration & Production,Stock,NYSE:GPRK
+"Granite Ridge Resources, Inc. Common Stock",GRNT,Oil & Gas Exploration & Production,Stock,NYSE:GRNT
+Hess Midstream LP Class A Representing Limited Partner Interests,HESM,Oil & Gas Midstream,Stock,NYSE:HESM
+"Helmerich & Payne, Inc. Common Stock",HP,Oil & Gas Drilling,Stock,NYSE:HP
+"Infinity Natural Resources, Inc. Class A Common Stock",INR,Oil & Gas Exploration & Production,Stock,NYSE:INR
+Kosmos Energy Ltd. Common Shares (DE),KOS,Oil & Gas Exploration & Production,Stock,NYSE:KOS
+LandBridge Corporation Class A Common Stock,LB,Oil & Gas Exploration & Production,Stock,NYSE:LB
+Magnolia Oil & Gas Corporation Class A Common Stock,MGY,Oil & Gas Exploration & Production,Stock,NYSE:MGY
+Matador Resources Company Common Stock,MTDR,Oil & Gas Exploration & Production,Stock,NYSE:MTDR
+Mesa Royalty Trust Common Stock,MTR,Oil & Gas Exploration & Production,Stock,NYSE:MTR
+Murphy Oil Corporation Common Stock,MUR,Oil & Gas Exploration & Production,Stock,NYSE:MUR
+Nabors Industries Ltd.,NBR,Oil & Gas Drilling,Stock,NYSE:NBR
+Noble Corporation plc A,NE,Oil & Gas Drilling,Stock,NYSE:NE
+"Northern Oil and Gas, Inc. Common Stock",NOG,Oil & Gas Exploration & Production,Stock,NYSE:NOG
+North European Oil Royality Trust Common Stock,NRT,Oil & Gas Exploration & Production,Stock,NYSE:NRT
+"ONEOK, Inc.",OKE,Oil & Gas Midstream,Stock,NYSE:OKE
+Ovintiv Inc.,OVV,Oil & Gas Exploration & Production,Stock,NYSE:OVV
+"Par Pacific Holdings, Inc.  Common Stock",PARR,Oil & Gas Refining & Marketing,Stock,NYSE:PARR
+Pembina Pipeline Corp. Ordinary Shares (Canada),PBA,Oil & Gas Midstream,Stock,NYSE:PBA
+Petroleo Brasileiro S.A. Petrobras ADS,PBR,Oil & Gas Integrated,ADR,NYSE:PBR
+Permian Basin Royalty Trust Common Stock,PBT,Oil & Gas Midstream,Stock,NYSE:PBT
+Precision Drilling Corporation Common Stock,PDS,Oil & Gas Drilling,Stock,NYSE:PDS
+Permian Resources Corporation Class A Common Stock,PR,Oil & Gas Exploration & Production,Stock,NYSE:PR
+Transocean Ltd (Switzerland) Common Stock,RIG,Oil & Gas Drilling,Stock,NYSE:RIG
+Sabine Royalty Trust Common Stock,SBR,Oil & Gas Midstream,Stock,NYSE:SBR
+"SandRidge Energy, Inc. Common Stock",SD,Oil & Gas Exploration & Production,Stock,NYSE:SD
+Seadrill Limited Common Shares,SDRL,Oil & Gas Drilling,Stock,NYSE:SDRL
+Shell PLC,SHEL,Oil & Gas Integrated,ADR,NYSE:SHEL
+San Juan Basin Royalty Trust Common Stock,SJT,Oil & Gas Exploration & Production,Stock,NYSE:SJT
+SM Energy Company,SM,Oil & Gas Exploration & Production,Stock,NYSE:SM
+Sable Offshore Corp. Common Stock,SOC,Oil & Gas Drilling,Stock,NYSE:SOC
+Sasol Ltd. American Depositary Shares,SSL,Specialty Chemicals,ADR,NYSE:SSL
+"Southwest Gas Holdings, Inc. Common Stock (DE)",SWX,Utilities - Regulated Gas,Stock,NYSE:SWX
+"Talos Energy, Inc. Common Stock",TALO,Oil & Gas Exploration & Production,Stock,NYSE:TALO
+Tamboran Resources Corporation Common stock,TBN,Oil & Gas Exploration & Production,Stock,NYSE:TBN
+Texas Pacific Land Corporation Common Stock,TPL,Oil & Gas Exploration & Production,Stock,NYSE:TPL
+TotalEnergies SE,TTE,Oil & Gas Integrated,Stock,NYSE:TTE
+"Tetra Technologies, Inc. Common Stock",TTI,Oil & Gas Equipment & Services,Stock,NYSE:TTI
+Vermilion Energy Inc. Common (Canada),VET,Oil & Gas Exploration & Production,Stock,NYSE:VET
+"Vista Energy S.A.B. de C.V. American Depositary Shares, each representing one series A share, with no par value",VIST,Oil & Gas Exploration & Production,ADR,NYSE:VIST
+"Vitesse Energy, Inc. Common Stock",VTS,Oil & Gas Exploration & Production,Stock,NYSE:VTS
+"Woodside Energy Group Limited American Depositary Shares, each representing one Ordinary Share",WDS,Oil & Gas Exploration & Production,ADR,NYSE:WDS
+WhiteHawk Minerals Corp Class A Common Stock,WHK,Oil & Gas Midstream,Stock,NYSE:WHK
+"W&T Offshore, Inc. Common Stock",WTI,Oil & Gas Exploration & Production,Stock,NYSE:WTI
+DNOW Inc. Common Stock,DNOW,Industrial Distribution,Stock,NYSE:DNOW
+"Forum Energy Technologies, Inc. Common Stock",FET,Oil & Gas Equipment & Services,Stock,NYSE:FET
+Flowco Holdings Inc. Class A Common Stock,FLOC,Oil & Gas Equipment & Services,Stock,NYSE:FLOC
+TechnipFMC plc Ordinary Share,FTI,Oil & Gas Equipment & Services,Stock,NYSE:FTI
+"Innovex International, Inc. Common Stock",INVX,Oil & Gas Equipment & Services,Stock,NYSE:INVX
+NOV Inc. Common Stock,NOV,Oil & Gas Equipment & Services,Stock,NYSE:NOV
+"Oil States International, Inc. Common Stock",OIS,Oil & Gas Equipment & Services,Stock,NYSE:OIS
+"Solaris Energy Infrastructure, Inc.",SEI,Oil & Gas Equipment & Services,Stock,NYSE:SEI
+"Cactus, Inc. Class A Common Stock",WHD,Oil & Gas Equipment & Services,Stock,NYSE:WHD
+World Kinect Corporation Common Stock,WKC,Oil & Gas Refining & Marketing,Stock,NYSE:WKC
+Atmos Energy Corporation,ATO,Utilities - Regulated Gas,Stock,NYSE:ATO
+"Excelerate Energy, Inc. Class A Common Stock",EE,Oil & Gas Midstream,Stock,NYSE:EE
+"Cheniere Energy, Inc.",LNG,Oil & Gas Midstream,Stock,NYSE:LNG
+National Fuel Gas Company Common Stock,NFG,Oil & Gas Integrated,Stock,NYSE:NFG
+NewJersey Resources Corporation Common Stock,NJR,Utilities - Regulated Gas,Stock,NYSE:NJR
+Northwest Natural Holding Company Common Stock,NWN,Utilities - Regulated Gas,Stock,NYSE:NWN
+"ONE Gas, Inc. Common Stock",OGS,Utilities - Regulated Gas,Stock,NYSE:OGS
+Spire Inc. Common Stock,SR,Utilities - Regulated Gas,Stock,NYSE:SR
+Ultrapar Participacoes S.A. (New) American Depositary Shares (Each representing one Common Share),UGP,Oil & Gas Refining & Marketing,ADR,NYSE:UGP
+"Venture Global, Inc.",VG,Oil & Gas Midstream,Stock,NYSE:VG
+Core Laboratories Inc. Common Stock,CLB,Oil & Gas Equipment & Services,Stock,NYSE:CLB
+Halliburton Company,HAL,Oil & Gas Equipment & Services,Stock,NYSE:HAL
+"Hornbeck Offshore Services, Inc. Common Stock",HOS,Marine Shipping,Stock,NYSE:HOS
+Liberty Energy Inc. Class A common stock,LBRT,Oil & Gas Equipment & Services,Stock,NYSE:LBRT
+"Natural Gas Services Group, Inc. Common Stock",NGS,Oil & Gas Equipment & Services,Stock,NYSE:NGS
+North American Construction Group Ltd. Common Shares (no par),NOA,Oil & Gas Equipment & Services,Stock,NYSE:NOA
+"Oceaneering International, Inc. Common Stock",OII,Oil & Gas Equipment & Services,Stock,NYSE:OII
+ProPetro Holding Corp. Common Stock,PUMP,Oil & Gas Equipment & Services,Stock,NYSE:PUMP
+"RPC, Inc. Common Stock",RES,Oil & Gas Equipment & Services,Stock,NYSE:RES
+"Ranger Energy Services, Inc. Class A Common Stock",RNGR,Oil & Gas Equipment & Services,Stock,NYSE:RNGR
+SLB Limited,SLB,Oil & Gas Equipment & Services,Stock,NYSE:SLB
+WaterBridge Infrastructure LLC Class A Shares Representing Limited Liability Company Interests,WBI,Oil & Gas Equipment & Services,Stock,NYSE:WBI
+"Select Water Solutions, Inc. Class A common stock",WTTR,Oil & Gas Equipment & Services,Stock,NYSE:WTTR
+Expro Ltd Ordinary Shares,XPRO,Oil & Gas Equipment & Services,Stock,NYSE:XPRO
+Alcon Inc. Ordinary Shares,ALC,Medical Instruments & Supplies,Stock,NYSE:ALC
+Bausch + Lomb Corporation Common Shares,BLCO,Medical Instruments & Supplies,Stock,NYSE:BLCO
+Warby Parker Inc.,WRBY,Medical Instruments & Supplies,Stock,NYSE:WRBY
+"National Presto Industries, Inc. Common Stock",NPK,Aerospace & Defense,Stock,NYSE:NPK
+"Sturm, Ruger & Company, Inc. Common Stock",RGR,Aerospace & Defense,Stock,NYSE:RGR
+Bright Horizons Family Solutions Inc. Common Stock,BFAM,Personal Services,Stock,NYSE:BFAM
+Blackrock Limited Duration Income Trust,BLW,Closed End Funds,Stock,NYSE:BLW
+"Chegg, Inc. Common Stock",CHGG,Education & Training Services,Stock,NYSE:CHGG
+"Carriage Services, Inc. Common Stock",CSV,Personal Services,Stock,NYSE:CSV
+Covista Inc. Common Shares,CVSA,Education & Training Services,Stock,NYSE:CVSA
+"Youdao, Inc. American Depositary Shares, each representing one Class A Ordinary Share",DAO,Education & Training Services,ADR,NYSE:DAO
+"Donnelley Financial Solutions, Inc. Common Stock",DFIN,Software - Application,Stock,NYSE:DFIN
+"New Oriental Education & Technology Group, Inc. Sponsored ADR representing 10 Ordinary Share (Cayman Islands)",EDU,Education & Training Services,ADR,NYSE:EDU
+"Evolent Health, Inc Class A Common Stock",EVH,Health Information Services,Stock,NYSE:EVH
+Franklin Covey Company Common Stock,FC,Education & Training Services,Stock,NYSE:FC
+Graham Holdings Company Common Stock,GHC,Conglomerates,Stock,NYSE:GHC
+Gaotu Techedu Inc. American Depositary Shares,GOTU,Education & Training Services,ADR,NYSE:GOTU
+"H&R Block, Inc.",HRB,Personal Services,Stock,NYSE:HRB
+"iHuman Inc. American depositary shares, each representing five Class A ordinary shares",IH,Education & Training Services,ADR,NYSE:IH
+"Gartner, Inc.",IT,Information Technology Services,Stock,NYSE:IT
+"KinderCare Learning Companies, Inc. Common Stock",KLC,Education & Training Services,Stock,NYSE:KLC
+"Stride, Inc. Common Stock",LRN,Education & Training Services,Stock,NYSE:LRN
+Nerdy Inc. Class A Common Stock,NRDY,Software - Application,Stock,NYSE:NRDY
+"Phoenix Education Partners, Inc. Common Stock",PXED,Education & Training Services,Stock,NYSE:PXED
+Rentokil Initial plc American Depositary Shares (each representing five (5) Ordinary Shares),RTO,Specialty Business Services,ADR,NYSE:RTO
+Service Corporation International Common Stock,SCI,Personal Services,Stock,NYSE:SCI
+Sea Limited,SE,Internet Retail,ADR,NYSE:SE
+"Sunlands Technology Group American Depositary Shares, representing Class A ordinary shares",STG,Education & Training Services,ADR,NYSE:STG
+TAL Education Group American Depositary Shares,TAL,Education & Training Services,ADR,NYSE:TAL
+"Team, Inc. Common Stock",TISI,Specialty Business Services,Stock,NYSE:TISI
+TriplePoint Venture Growth BDC Corp. Common Stock,TPVG,Asset Management,Stock,NYSE:TPVG
+Unifirst Corporation Common Stock,UNF,Specialty Business Services,Stock,NYSE:UNF
+Universal Technical Institute Inc Common Stock,UTI,Education & Training Services,Stock,NYSE:UTI
+Yelp Inc. Common Stock,YELP,Internet Content & Information,Stock,NYSE:YELP
+Nouveau Monde Graphite Inc. Common Shares,NMG,Other Industrial Metals & Mining,Stock,NYSE:NMG
+"Cardinal Health, Inc.",CAH,Medical Distribution,Stock,NYSE:CAH
+"Cencora, Inc.",COR,Medical Distribution,Stock,NYSE:COR
+Herbalife Ltd. Common Shares,HLF,Packaged Foods,Stock,NYSE:HLF
+McKesson Corporation,MCK,Medical Distribution,Stock,NYSE:MCK
+"Nu Skin Enterprises, Inc. Common Stock",NUS,Household & Personal Products,Stock,NYSE:NUS
+"BARK, Inc. Class A Common Stock",BARK,Specialty Retail,Stock,NYSE:BARK
+"Bath & Body Works, Inc.",BBWI,Specialty Retail,Stock,NYSE:BBWI
+"Barnes & Noble Education, Inc Common Stock",BNED,Specialty Retail,Stock,NYSE:BNED
+"Bob's Discount Furniture, Inc. Common Stock",BOBS,Specialty Retail,Stock,NYSE:BOBS
+Dick's Sporting Goods Inc,DKS,Specialty Retail,Stock,NYSE:DKS
+"Gold.com, Inc. Common Stock",GOLD,Capital Markets,Stock,NYSE:GOLD
+"Haverty Furniture Companies, Inc. Common Stock",HVT,Home Improvement Retail,Stock,NYSE:HVT
+GrabAGun Digital Holdings Inc. Common Stock,PEW,Aerospace & Defense,Stock,NYSE:PEW
+ATRenew Inc. American Depositary Shares (every three of which representing two Class A ordinary shares),RERE,Internet Retail,ADR,NYSE:RERE
+RH Common Stock,RH,Specialty Retail,Stock,NYSE:RH
+"Sally Beauty Holdings, Inc. (Name to be changed from Sally Holdings, Inc.) Common Stock",SBH,Specialty Retail,Stock,NYSE:SBH
+Star Group L.P. Common Stock,SGU,Oil & Gas Refining & Marketing,Stock,NYSE:SGU
+"Suburban Propane Partners, L.P. Common Stock",SPH,Utilities - Regulated Gas,Stock,NYSE:SPH
+"Savers Value Village, Inc. Common Stock",SVV,Specialty Retail,Stock,NYSE:SVV
+"Church & Dwight Company, Inc.",CHD,Household & Personal Products,Stock,NYSE:CHD
+Colgate-Palmolive Company,CL,Household & Personal Products,Stock,NYSE:CL
+Coty Inc. Class A Common Stock,COTY,Household & Personal Products,Stock,NYSE:COTY
+Ecolab Inc.,ECL,Specialty Chemicals,Stock,NYSE:ECL
+"Estee Lauder Companies, Inc. (The) Common Stock",EL,Household & Personal Products,Stock,NYSE:EL
+"e.l.f. Beauty, Inc. Common Stock",ELF,Household & Personal Products,Stock,NYSE:ELF
+Edgewell Personal Care Company Common Stock,EPC,Household & Personal Products,Stock,NYSE:EPC
+Haleon plc American Depositary Shares (Each representing two Ordinary Shares),HLN,Drug Manufacturers - Specialty & Generic,ADR,NYSE:HLN
+Procter & Gamble Company,PG,Household & Personal Products,Stock,NYSE:PG
+Stepan Company Common Stock,SCL,Specialty Chemicals,Stock,NYSE:SCL
+Unilever PLC,UL,Household & Personal Products,ADR,NYSE:UL
+"Yatsen Holding Limited American Depositary Shares, each representing twenty (20) Class A Ordinary Shares",YSG,Household & Personal Products,ADR,NYSE:YSG
+Archer-Daniels-Midland Company Common Stock,ADM,Farm Products,Stock,NYSE:ADM
+Bunge Limited Common Shares,BG,Farm Products,Stock,NYSE:BG
+"B&G Foods, Inc. Common Stock",BGS,Packaged Foods,Stock,NYSE:BGS
+"BellRing Brands, Inc. Common Stock",BRBR,Packaged Foods,Stock,NYSE:BRBR
+"ConAgra Brands, Inc. Common Stock",CAG,Packaged Foods,Stock,NYSE:CAG
+Darling Ingredients Inc. Common Stock,DAR,Packaged Foods,Stock,NYSE:DAR
+"Flowers Foods, Inc. Common Stock",FLO,Packaged Foods,Stock,NYSE:FLO
+"General Mills, Inc.",GIS,Packaged Foods,Stock,NYSE:GIS
+Ingredion Incorporated Common Stock,INGR,Packaged Foods,Stock,NYSE:INGR
+The Kraft Heinz Company,KHC,Packaged Foods,Stock,NYSE:KHC
+"Lamb Weston Holdings, Inc. Common Stock",LW,Packaged Foods,Stock,NYSE:LW
+MEDIFAST INC Common Stock,MED,Personal Services,Stock,NYSE:MED
+"McCormick & Company, Incorporated",MKC,Packaged Foods,Stock,NYSE:MKC
+Nomad Foods Limited Ordinary Shares,NOMD,Packaged Foods,Stock,NYSE:NOMD
+"Once Upon a Farm, PBC Common Stock",OFRM,Packaged Foods,Stock,NYSE:OFRM
+"Post Holdings, Inc. Common Stock",POST,Packaged Foods,Stock,NYSE:POST
+The J.M. Smucker Company,SJM,Packaged Foods,Stock,NYSE:SJM
+"Freshpet, Inc.",FRPT,Packaged Foods,Stock,NASDAQ:FRPT
+Axalta Coating Systems Ltd. Common Shares,AXTA,Specialty Chemicals,Stock,NYSE:AXTA
+"PPG Industries, Inc.",PPG,Specialty Chemicals,Stock,NYSE:PPG
+RPM International Inc. Common Stock,RPM,Specialty Chemicals,Stock,NYSE:RPM
+Clearwater Paper Corporation Common Stock,CLW,Paper & Paper Products,Stock,NYSE:CLW
+International Paper Company,IP,Packaging & Containers,Stock,NYSE:IP
+Magnera Corporation Common Stock,MAGN,Household & Personal Products,Stock,NYSE:MAGN
+"Mativ Holdings, Inc. Common Stock",MATV,Specialty Chemicals,Stock,NYSE:MATV
+Rayonier Advanced Materials Inc. Common Stock,RYAM,Chemicals,Stock,NYSE:RYAM
+Sylvamo Corporation Common Stock,SLVM,Paper & Paper Products,Stock,NYSE:SLVM
+Suzano S.A. American Depositary Shares (each representing One Ordinary Share),SUZ,Paper & Paper Products,ADR,NYSE:SUZ
+American Airlines Group Inc.,AAL,Airlines,Stock,NASDAQ:AAL
+Air Canada,AC,Airlines,Stock,TSE:AC
+"United Airlines Holdings, Inc.",UAL,Airlines,Stock,NASDAQ:UAL
+AbbVie Inc.,ABBV,Drug Manufacturers - General,Stock,NYSE:ABBV
+Abbott Laboratories,ABT,Medical Devices,Stock,NYSE:ABT
+ADC Therapeutics SA Common Shares,ADCT,Drug Manufacturers - Specialty & Generic,Stock,NYSE:ADCT
+"Alto Neuroscience, Inc. Common Stock",ANRO,Biotechnology,Stock,NYSE:ANRO
+"Annovis Bio, Inc. Common Stock",ANVS,Biotechnology,Stock,NYSE:ANVS
+AstraZeneca PLC,AZN,Drug Manufacturers - General,Stock,NYSE:AZN
+Bausch Health Companies Inc. Common Stock,BHC,Drug Manufacturers - Specialty & Generic,Stock,NYSE:BHC
+Biohaven Ltd. Common Shares,BHVN,Biotechnology,Stock,NYSE:BHVN
+Bristol-Myers Squibb Company,BMY,Drug Manufacturers - General,Stock,NYSE:BMY
+Emergent BioSolutions Inc. Common Stock,EBS,Drug Manufacturers - Specialty & Generic,Stock,NYSE:EBS
+Elanco Animal Health Incorporated,ELAN,Drug Manufacturers - Specialty & Generic,Stock,NYSE:ELAN
+"Evommune, Inc. Common Stock",EVMN,Biotechnology,Stock,NYSE:EVMN
+GSK plc American Depositary Shares (Each representing two Ordinary Shares),GSK,Drug Manufacturers - General,ADR,NYSE:GSK
+Johnson & Johnson,JNJ,Drug Manufacturers - General,Stock,NYSE:JNJ
+"Veradermics, Incorporated Common Stock",MANE,Biotechnology,Stock,NYSE:MANE
+"Merck & Company, Inc.",MRK,Drug Manufacturers - General,Stock,NYSE:MRK
+Nuvation Bio Inc. Class A Common Stock,NUVB,Biotechnology,Stock,NYSE:NUVB
+Novartis AG,NVS,Drug Manufacturers - General,Stock,NYSE:NVS
+Organon & Co. Common Stock,OGN,Drug Manufacturers - General,Stock,NYSE:OGN
+Prestige Consumer Healthcare Inc. Common Stock,PBH,Drug Manufacturers - Specialty & Generic,Stock,NYSE:PBH
+Perrigo Company plc Ordinary Shares,PRGO,Drug Manufacturers - Specialty & Generic,Stock,NYSE:PRGO
+"Arcus Biosciences, Inc.",RCUS,Biotechnology,Stock,NYSE:RCUS
+Dr. Reddy's Laboratories Ltd Common Stock,RDY,Drug Manufacturers - Specialty & Generic,Stock,NYSE:RDY
+"Rafael Holdings, Inc. Class B Common Stock",RFL,Real Estate Services,Stock,NYSE:RFL
+Takeda Pharmaceutical Company Limited American Depositary Shares (each representing 1/2 of a share of Common Stock),TAK,Drug Manufacturers - Specialty & Generic,ADR,NYSE:TAK
+Teva Pharmaceutical Industries,TEVA,Drug Manufacturers - Specialty & Generic,Stock,NYSE:TEVA
+Zoetis Inc.,ZTS,Drug Manufacturers - Specialty & Generic,Stock,NYSE:ZTS
+"AptarGroup, Inc. Common Stock",ATR,Medical Instruments & Supplies,Stock,NYSE:ATR
+Armstrong World Industries Inc Common Stock,AWI,Building Products & Equipment,Stock,NYSE:AWI
+"Myers Industries, Inc. Common Stock",MYE,Packaging & Containers,Stock,NYSE:MYE
+"Donaldson Company, Inc. Common Stock",DCI,Specialty Industrial Machinery,Stock,NYSE:DCI
+Madison Air Solutions Corporation,MAIR,Building Products & Equipment,Stock,NYSE:MAIR
+Ameren Corporation,AEE,Utilities - Regulated Electric,Stock,NYSE:AEE
+Avista Corporation Common Stock,AVA,Utilities - Diversified,Stock,NYSE:AVA
+CMS Energy Corporation,CMS,Utilities - Regulated Electric,Stock,NYSE:CMS
+Duke Energy Corporation,DUK,Utilities - Regulated Electric,Stock,NYSE:DUK
+"Consolidated Edison, Inc.",ED,Utilities - Regulated Electric,Stock,NYSE:ED
+Genie Energy Ltd. Class B Common Stock Stock,GNE,Utilities - Regulated Electric,Stock,NYSE:GNE
+NiSource Inc.,NI,Utilities - Regulated Gas,Stock,NYSE:NI
+Pacific Gas & Electric Co.,PCG,Utilities - Regulated Electric,Stock,NYSE:PCG
+Public Service Enterprise Group Incorporated,PEG,Utilities - Regulated Electric,Stock,NYSE:PEG
+UNITIL Corporation Common Stock,UTL,Utilities - Diversified,Stock,NYSE:UTL
+"WEC Energy Group, Inc.",WEC,Utilities - Regulated Electric,Stock,NYSE:WEC
+ASA  Gold and Precious Metals Limited,ASA,Asset Management,Stock,NYSE:ASA
+Centerra Gold Inc. Common Shares,CGAU,Gold,Stock,NYSE:CGAU
+DRDGOLD Limited American Depositary Shares,DRD,Gold,ADR,NYSE:DRD
+Eldorado Gold Corporation Ordinary Shares,EGO,Gold,Stock,NYSE:EGO
+Harmony Gold Mining Company Limited,HMY,Gold,Stock,NYSE:HMY
+Iamgold Corporation Ordinary Shares,IAG,Gold,Stock,NYSE:IAG
+Mesabi Trust Common Stock,MSB,Steel,Stock,NYSE:MSB
+McEwen Inc. Common Stock,MUX,Other Precious Metals & Mining,Stock,NYSE:MUX
+Osisko Gold Group Inc. Common Shares,OGG,Gold,Stock,NYSE:OGG
+OR Royalties Inc. Common Shares,OR,Gold,Stock,NYSE:OR
+Sinda Ltd. Common Stock,SIND,Other Precious Metals & Mining,Stock,NYSE:SIND
+Skeena Resources Limited Common Shares,SKE,Other Industrial Metals & Mining,Stock,NYSE:SKE
+Sunshine Silver Mining & Refining Company Common Stock,SSMR,Other Industrial Metals & Mining,Stock,NYSE:SSMR
+Triple Flag Precious Metals Corp. Common Shares,TFPM,Other Precious Metals & Mining,Stock,NYSE:TFPM
+UL Solutions Inc. Class A Common Stock,ULS,Specialty Business Services,Stock,NYSE:ULS
+"SiteOne Landscape Supply, Inc. Common Stock",SITE,Industrial Distribution,Stock,NYSE:SITE
+AMN Healthcare Services Inc,AMN,Medical Care Facilities,Stock,NYSE:AMN
+Booz Allen Hamilton Holding Corporation,BAH,Consulting Services,Stock,NYSE:BAH
+"BGSF, Inc. Common Stock",BGSF,Staffing & Employment Services,Stock,NYSE:BGSF
+"Everforth, Inc. Common Stock",EFOR,Information Technology Services,Stock,NYSE:EFOR
+"FTI Consulting, Inc. Common Stock",FCN,Consulting Services,Stock,NYSE:FCN
+Genpact Limited Common Stock,G,Information Technology Services,Stock,NYSE:G
+CGI Inc. Common Stock,GIB,Information Technology Services,Stock,NYSE:GIB
+"Kforce, Inc. Common Stock",KFRC,Staffing & Employment Services,Stock,NYSE:KFRC
+ManpowerGroup Common Stock,MAN,Staffing & Employment Services,Stock,NYSE:MAN
+"Insperity, Inc. Common Stock",NSP,Staffing & Employment Services,Stock,NYSE:NSP
+"Onterris, Inc. Common Stock",ONT,Waste Management,Stock,NYSE:ONT
+Robert Half Inc.,RHI,Staffing & Employment Services,Stock,NYSE:RHI
+"TrueBlue, Inc. Common Stock",TBI,Staffing & Employment Services,Stock,NYSE:TBI
+"American Financial Group, Inc. Common Stock",AFG,Insurance - Property & Casualty,Stock,NYSE:AFG
+Assured Guaranty Ltd. Common Stock,AGO,Insurance - Specialty,Stock,NYSE:AGO
+American International Group,AIG,Insurance - Diversified,Stock,NYSE:AIG
+"American Integrity Insurance Group, Inc. Common Stock",AII,Insurance - Property & Casualty,Stock,NYSE:AII
+"Assurant, Inc.",AIZ,Insurance - Property & Casualty,Stock,NYSE:AIZ
+Ategrity Specialty Insurance Company Holdings Common Stock,ASIC,Insurance - Property & Casualty,Stock,NYSE:ASIC
+Axis Capital Holdings Limited Common Stock,AXS,Insurance - Specialty,Stock,NYSE:AXS
+Chubb Limited,CB,Insurance - Property & Casualty,Stock,NYSE:CB
+CNA Financial Corporation Common Stock,CNA,Insurance - Property & Casualty,Stock,NYSE:CNA
+"Everest Group, Ltd.",EG,Insurance - Reinsurance,Stock,NYSE:EG
+Employers Holdings Inc Common Stock,EIG,Insurance - Specialty,Stock,NYSE:EIG
+Essent Group Ltd. Common Shares,ESNT,Insurance - Specialty,Stock,NYSE:ESNT
+"HCI Group, Inc. Common Stock",HCI,Insurance - Property & Casualty,Stock,NYSE:HCI
+"Hamilton Insurance Group, Ltd. Class B Common Shares",HG,Insurance - Reinsurance,Stock,NYSE:HG
+The Hartford Insurance Group,HIG,Insurance - Diversified,Stock,NYSE:HIG
+Hippo Holdings Inc. Common Stock,HIPO,Insurance - Property & Casualty,Stock,NYSE:HIPO
+Horace Mann Educators Corporation Common Stock,HMN,Insurance - Property & Casualty,Stock,NYSE:HMN
+"Heritage Insurance Holdings, Inc. Common Stock",HRTG,Insurance - Property & Casualty,Stock,NYSE:HRTG
+Kemper Corporation,KMPR,Insurance - Property & Casualty,Stock,NYSE:KMPR
+"Kinsale Capital Group, Inc. Common Stock",KNSL,Insurance - Property & Casualty,Stock,NYSE:KNSL
+Kingsway Corporation Common Stock,KWY,Asset Management,Stock,NYSE:KWY
+Loews Corporation,L,Insurance - Property & Casualty,Stock,NYSE:L
+MBIA Inc. Common Stock,MBI,Insurance - Specialty,Stock,NYSE:MBI
+Mercury General Corporation Common Stock,MCY,Insurance - Property & Casualty,Stock,NYSE:MCY
+Markel Group Inc. Common Stock,MKL,Insurance - Property & Casualty,Stock,NYSE:MKL
+MGIC Investment Corporation Common Stock,MTG,Insurance - Specialty,Stock,NYSE:MTG
+Old Republic International Corporation Common Stock,ORI,Insurance - Property & Casualty,Stock,NYSE:ORI
+"Octave Specialty Group, Inc. Common Stock",OSG,Insurance - Specialty,Stock,NYSE:OSG
+Progressive Corporation,PGR,Insurance - Property & Casualty,Stock,NYSE:PGR
+Pelagos Insurance Capital Limited Common Shares,PLGO,Insurance - Diversified,Stock,NYSE:PLGO
+Radian Group Inc. Common Stock,RDN,Insurance - Specialty,Stock,NYSE:RDN
+RLI Corp. Common Stock (DE),RLI,Insurance - Property & Casualty,Stock,NYSE:RLI
+RenaissanceRe Holdings Ltd. Common Stock,RNR,Insurance - Reinsurance,Stock,NYSE:RNR
+SiriusPoint Ltd. Common Shares,SPNT,Insurance - Reinsurance,Stock,NYSE:SPNT
+Hanover Insurance Group Inc,THG,Insurance - Property & Casualty,Stock,NYSE:THG
+"The Travelers Companies, Inc.",TRV,Insurance - Property & Casualty,Stock,NYSE:TRV
+UNIVERSAL INSURANCE HOLDINGS INC Common Stock,UVE,Insurance - Property & Casualty,Stock,NYSE:UVE
+W.R. Berkley Corporation,WRB,Insurance - Property & Casualty,Stock,NYSE:WRB
+"White Mountains Insurance Group, Ltd. Common Stock",WTM,Insurance - Property & Casualty,Stock,NYSE:WTM
+Acco Brands Corporation Common Stock,ACCO,Business Equipment & Supplies,Stock,NYSE:ACCO
+Deluxe Corporation Common Stock,DLX,Conglomerates,Stock,NYSE:DLX
+"McGraw Hill, Inc. Common Stock",MH,Education & Training Services,Stock,NYSE:MH
+"Quad Graphics, Inc Class A Common Stock",QUAD,Specialty Business Services,Stock,NYSE:QUAD
+"Motorola Solutions, Inc.",MSI,Communication Equipment,Stock,NYSE:MSI
+Nokia Corporation,NOK,Communication Equipment,ADR,NYSE:NOK
+Planet Labs PBC Class A Common Stock,PL,Aerospace & Defense,Stock,NYSE:PL
+Ubiquiti Inc. Common Stock,UI,Communication Equipment,Stock,NYSE:UI
+Canadian National Railway Company Common Stock,CNI,Railroads,Stock,NYSE:CNI
+Canadian Pacific Kansas City Limited Common Shares,CP,Railroads,Stock,NYSE:CP
+"Greenbrier Companies, Inc. (The) Common Stock",GBX,Railroads,Stock,NYSE:GBX
+Norfolk Southern Corporation,NSC,Railroads,Stock,NYSE:NSC
+"Trinity Industries, Inc. Common Stock",TRN,Railroads,Stock,NYSE:TRN
+Union Pacific Corporation,UNP,Railroads,Stock,NYSE:UNP
+Westinghouse Air Brake Technologies,WAB,Railroads,Stock,NYSE:WAB
+"AH Realty Trust, Inc. Common Stock",AHRT,REIT - Diversified,Stock,NYSE:AHRT
+"Angel Oak Mortgage REIT, Inc. Common Stock",AOMR,REIT - Mortgage,Stock,NYSE:AOMR
+"American Realty Investors, Inc. Common Stock",ARL,Real Estate Services,Stock,NYSE:ARL
+KE Holdings Inc American Depositary Shares (each representing three Class A Ordinary Shares),BEKE,Real Estate Services,ADR,NYSE:BEKE
+Boston Omaha Corporation Class A Common Stock,BOC,Conglomerates,Stock,NYSE:BOC
+Blackstone Digital Infrastructure Trust Inc. Common Stock,BXDC,REIT - Specialty,Stock,NYSE:BXDC
+CBRE Group Inc,CBRE,Real Estate Services,Stock,NYSE:CBRE
+"Claros Mortgage Trust, Inc. Common Stock",CMTG,REIT - Mortgage,Stock,NYSE:CMTG
+"Compass, Inc.",COMP,Real Estate Services,Stock,NYSE:COMP
+Curbline Properties Corp. Common Stock,CURB,REIT - Retail,Stock,NYSE:CURB
+Cushman & Wakefield Ltd. Common Shares,CWK,Real Estate Services,Stock,NYSE:CWK
+Douglas Elliman Inc. Common Stock,DOUG,Real Estate Services,Stock,NYSE:DOUG
+Ellington Financial Inc. Common Stock,EFC,REIT - Mortgage,Stock,NYSE:EFC
+Forestar Group Inc Common Stock,FOR,Real Estate - Development,Stock,NYSE:FOR
+"Five Point Holdings, LLC Class A Common Shares",FPH,Real Estate - Development,Stock,NYSE:FPH
+Getty Realty Corporation Common Stock,GTY,REIT - Retail,Stock,NYSE:GTY
+"Hudson Pacific Properties, Inc. Common Stock",HPP,REIT - Office,Stock,NYSE:HPP
+"Innovative Industrial Properties, Inc. Common Stock",IIPR,REIT - Industrial,Stock,NYSE:IIPR
+Invitation Homes Inc. Common Stock,INVH,REIT - Residential,Stock,NYSE:INVH
+Jones Lang LaSalle Incorporated Common Stock,JLL,Real Estate Services,Stock,NYSE:JLL
+"Maui Land & Pineapple Company, Inc. Common Stock",MLP,Real Estate Services,Stock,NYSE:MLP
+"Marcus & Millichap, Inc. Common Stock",MMI,Real Estate Services,Stock,NYSE:MMI
+"Millrose Properties, Inc. Class A Common Stock",MRP,REIT - Residential,Stock,NYSE:MRP
+Sky Harbour Group Corporation Class A Common Stock,SKYH,Real Estate - Development,Stock,NYSE:SKYH
+Seritage Growth Properties Class A Common Stock,SRG,Real Estate Services,Stock,NYSE:SRG
+Tejon Ranch Co Common Stock,TRC,Conglomerates,Stock,NYSE:TRC
+Terreno Realty Corporation Common Stock,TRNO,REIT - Industrial,Stock,NYSE:TRNO
+Urban Edge Properties Common Shares of Beneficial Interest,UE,REIT - Retail,Stock,NYSE:UE
+Marriott Vacations Worldwide Corporation Common Stock,VAC,Resorts & Casinos,Stock,NYSE:VAC
+"Corporacion Inmobiliaria Vesta, S.A.B de C.V. American Depositary Shares, each representing ten (10) Common Shares",VTMX,Real Estate - Diversified,ADR,NYSE:VTMX
+"American Assets Trust, Inc. Common Stock",AAT,REIT - Diversified,Stock,NYSE:AAT
+Arbor Realty Trust Common Stock,ABR,REIT - Mortgage,Stock,NYSE:ABR
+ACRES Commercial Realty Corp. Common Stock,ACR,REIT - Mortgage,Stock,NYSE:ACR
+Ares Commercial Real Estate Corporation Common Stock,ACRE,REIT - Mortgage,Stock,NYSE:ACRE
+Agree Realty Corporation Common Stock,ADC,REIT - Retail,Stock,NYSE:ADC
+"American Healthcare REIT, Inc. Common Stock",AHR,REIT - Healthcare Facilities,Stock,NYSE:AHR
+Ashford Hospitality Trust Inc Common Stock,AHT,REIT - Hotel & Motel,Stock,NYSE:AHT
+Apartment Investment and Management Company Common Stock,AIV,REIT - Residential,Stock,NYSE:AIV
+Acadia Realty Trust Common Stock,AKR,REIT - Retail,Stock,NYSE:AKR
+"Alexander's, Inc. Common Stock",ALX,REIT - Retail,Stock,NYSE:ALX
+American Homes 4 Rent Common Shares of Beneficial Interest,AMH,REIT - Residential,Stock,NYSE:AMH
+American Tower Corporation,AMT,REIT - Specialty,Stock,NYSE:AMT
+"Apple Hospitality REIT, Inc. Common Shares",APLE,REIT - Hotel & Motel,Stock,NYSE:APLE
+Alexandria Real Estate Equities,ARE,REIT - Healthcare Facilities,Stock,NYSE:ARE
+"ARMOUR Residential REIT, Inc.",ARR,REIT - Mortgage,Stock,NYSE:ARR
+Brandywine Realty Trust Common Stock,BDN,REIT - Office,Stock,NYSE:BDN
+"Saul Centers, Inc. Common Stock",BFS,REIT - Retail,Stock,NYSE:BFS
+Braemar Hotels & Resorts Inc. Common Stock,BHR,REIT - Hotel & Motel,Stock,NYSE:BHR
+"Broadstone Net Lease, Inc. Common Stock",BNL,REIT - Diversified,Stock,NYSE:BNL
+"BrightSpire Capital, Inc. Class A Common Stock",BRSP,REIT - Mortgage,Stock,NYSE:BRSP
+BRT Apartments Corp. (MD) Common Stock,BRT,REIT - Residential,Stock,NYSE:BRT
+Brixmor Property Group Inc. Common Stock,BRX,REIT - Retail,Stock,NYSE:BRX
+"Blackstone Mortgage Trust, Inc. Common Stock",BXMT,REIT - Mortgage,Stock,NYSE:BXMT
+"BXP, Inc.",BXP,REIT - Office,Stock,NYSE:BXP
+"CBL & Associates Properties, Inc. Common Stock",CBL,REIT - Retail,Stock,NYSE:CBL
+Crown Castle Inc.,CCI,REIT - Specialty,Stock,NYSE:CCI
+COPT Defense Properties Common Shares of Beneficial Interest,CDP,REIT - Office,Stock,NYSE:CDP
+Community Healthcare Trust Incorporated Common Stock,CHCT,REIT - Healthcare Facilities,Stock,NYSE:CHCT
+Cherry Hill Mortgage Investment Corporation Common Stock,CHMI,REIT - Mortgage,Stock,NYSE:CHMI
+Chimera Investment Corporation Common Stock,CIM,REIT - Mortgage,Stock,NYSE:CIM
+Chatham Lodging Trust (REIT) Common Shares of Beneficial Interest,CLDT,REIT - Hotel & Motel,Stock,NYSE:CLDT
+Clipper Realty Inc. Common Stock,CLPR,REIT - Residential,Stock,NYSE:CLPR
+"Americold Realty Trust, Inc. Common Stock",COLD,REIT - Industrial,Stock,NYSE:COLD
+Camden Property Trust,CPT,REIT - Residential,Stock,NYSE:CPT
+D/B/A Centerspace Common Stock,CSR,REIT - Residential,Stock,NYSE:CSR
+"CTO Realty Growth, Inc. Common Stock",CTO,REIT - Diversified,Stock,NYSE:CTO
+"CareTrust REIT, Inc. Common Stock",CTRE,REIT - Healthcare Facilities,Stock,NYSE:CTRE
+CubeSmart Common Shares,CUBE,REIT - Industrial,Stock,NYSE:CUBE
+Cousins Properties Incorporated Common Stock,CUZ,REIT - Office,Stock,NYSE:CUZ
+"CoreCivic, Inc. Common Stock",CXW,Security & Protection Services,Stock,NYSE:CXW
+"Easterly Government Properties, Inc. Common Stock",DEA,REIT - Office,Stock,NYSE:DEA
+"Douglas Emmett, Inc. Common Stock",DEI,REIT - Office,Stock,NYSE:DEI
+"Digital Realty Trust, Inc.",DLR,REIT - Specialty,Stock,NYSE:DLR
+"Healthpeak Properties, Inc.",DOC,REIT - Healthcare Facilities,Stock,NYSE:DOC
+"Dynex Capital, Inc. Common Stock",DX,REIT - Mortgage,Stock,NYSE:DX
+Ellington Credit Company Common Shares of Beneficial Interest,EARN,Asset Management,Stock,NYSE:EARN
+"EastGroup Properties, Inc. Common Stock",EGP,REIT - Industrial,Stock,NYSE:EGP
+"Equity Lifestyle Properties, Inc. Common Stock",ELS,REIT - Residential,Stock,NYSE:ELS
+EPR Properties Common Stock,EPR,REIT - Specialty,Stock,NYSE:EPR
+"Essential Properties Realty Trust, Inc. Common Stock",EPRT,REIT - Retail,Stock,NYSE:EPRT
+"Empire State Realty Trust, Inc. Class A Common Stock",ESRT,REIT - Diversified,Stock,NYSE:ESRT
+"Essex Property Trust, Inc.",ESS,REIT - Residential,Stock,NYSE:ESS
+Extra Space Storage Inc,EXR,REIT - Industrial,Stock,NYSE:EXR
+"Franklin BSP Realty Trust, Inc. Common Stock",FBRT,REIT - Mortgage,Stock,NYSE:FBRT
+"Four Corners Property Trust, Inc. Common Stock",FCPT,REIT - Retail,Stock,NYSE:FCPT
+Farmland Partners Inc. Common Stock,FPI,REIT - Specialty,Stock,NYSE:FPI
+"First Industrial Realty Trust, Inc. Common Stock",FR,REIT - Industrial,Stock,NYSE:FR
+Federal Realty Investment Trust,FRT,REIT - Retail,Stock,NYSE:FRT
+"FrontView REIT, Inc. Common Stock",FVR,REIT - Diversified,Stock,NYSE:FVR
+"Global Net Lease, Inc. Common Stock",GNL,REIT - Diversified,Stock,NYSE:GNL
+Howard Hughes Holdings Inc. Common Stock,HHH,Real Estate - Development,Stock,NYSE:HHH
+"Highwoods Properties, Inc. Common Stock",HIW,REIT - Office,Stock,NYSE:HIW
+Healthcare Realty Trust Incorporated Common Stock,HR,REIT - Healthcare Facilities,Stock,NYSE:HR
+"Summit Hotel Properties, Inc. Common Stock",INN,REIT - Hotel & Motel,Stock,NYSE:INN
+Iron Mountain Incorporated,IRM,REIT - Specialty,Stock,NYSE:IRM
+"Independence Realty Trust, Inc. Common Stock",IRT,REIT - Residential,Stock,NYSE:IRT
+INVESCO MORTGAGE CAPITAL INC Common Stock,IVR,REIT - Mortgage,Stock,NYSE:IVR
+InvenTrust Properties Corp. Common Stock,IVT,REIT - Retail,Stock,NYSE:IVT
+"Janus Living, Inc. Class A-1 Common Stock",JAN,REIT - Residential,Stock,NYSE:JAN
+JBG SMITH Properties Common Shares,JBGS,REIT - Diversified,Stock,NYSE:JBGS
+Kimco Realty Corporation,KIM,REIT - Retail,Stock,NYSE:KIM
+Kilroy Realty Corporation Common Stock,KRC,REIT - Office,Stock,NYSE:KRC
+KKR Real Estate Finance Trust Inc. Common Stock,KREF,REIT - Mortgage,Stock,NYSE:KREF
+Kite Realty Group Trust Common Stock,KRG,REIT - Retail,Stock,NYSE:KRG
+Ladder Capital Corp Class A Common Stock,LADR,REIT - Mortgage,Stock,NYSE:LADR
+"Lument Finance Trust, Inc. Common Stock",LFT,REIT - Mortgage,Stock,NYSE:LFT
+"LTC Properties, Inc. Common Stock",LTC,REIT - Healthcare Facilities,Stock,NYSE:LTC
+Mid-America Apartment Communities,MAA,REIT - Residential,Stock,NYSE:MAA
+Macerich Company (The) Common Stock,MAC,REIT - Retail,Stock,NYSE:MAC
+"MFA Financial, Inc.",MFA,REIT - Mortgage,Stock,NYSE:MFA
+"TPG Mortgage Investment Trust, Inc. Common Stock",MITT,REIT - Mortgage,Stock,NYSE:MITT
+"Medical Properties Trust, Inc. common stock",MPT,REIT - Healthcare Facilities,Stock,NYSE:MPT
+"National Health Investors, Inc. Common Stock",NHI,REIT - Healthcare Facilities,Stock,NYSE:NHI
+Net Lease Office Properties Common Shares of Beneficial Interest,NLOP,REIT - Office,Stock,NYSE:NLOP
+Annaly Capital Management Inc.,NLY,REIT - Mortgage,Stock,NYSE:NLY
+"NNN REIT, Inc. Common Stock",NNN,REIT - Retail,Stock,NYSE:NNN
+"NexPoint Real Estate Finance, Inc. Common Stock",NREF,REIT - Mortgage,Stock,NYSE:NREF
+NetSTREIT Corp. Common Stock,NTST,REIT - Retail,Stock,NYSE:NTST
+NexPoint Diversified Real Estate Trust Common Stock,NXDT,REIT - Diversified,Stock,NYSE:NXDT
+"NexPoint Residential Trust, Inc. Common Stock",NXRT,REIT - Residential,Stock,NYSE:NXRT
+American Strategic Investment Co. Class A Common Stock,NYC,Real Estate Services,Stock,NYSE:NYC
+Realty Income Corporation,O,REIT - Retail,Stock,NYSE:O
+"Omega Healthcare Investors, Inc. Common Stock",OHI,REIT - Healthcare Facilities,Stock,NYSE:OHI
+"One Liberty Properties, Inc. Common Stock",OLP,REIT - Diversified,Stock,NYSE:OLP
+Orion Properties Inc. Common Stock,ONL,REIT - Office,Stock,NYSE:ONL
+"Orchid Island Capital, Inc. Common Stock",ORC,REIT - Mortgage,Stock,NYSE:ORC
+OUTFRONT Media Inc. Common Stock,OUT,REIT - Specialty,Stock,NYSE:OUT
+Pebblebrook Hotel Trust Common Shares of Beneficial Interest,PEB,REIT - Hotel & Motel,Stock,NYSE:PEB
+"Alpine Income Property Trust, Inc. Common Stock",PINE,REIT - Retail,Stock,NYSE:PINE
+"Prologis, Inc.",PLD,REIT - Industrial,Stock,NYSE:PLD
+PennyMac Mortgage Investment Trust Common Shares of Beneficial Interest,PMT,REIT - Mortgage,Stock,NYSE:PMT
+Public Storage,PSA,REIT - Industrial,Stock,NYSE:PSA
+"Postal Realty Trust, Inc. Class A Common Stock",PSTL,REIT - Office,Stock,NYSE:PSTL
+Ready Capital Corporation Common Stock,RC,REIT - Mortgage,Stock,NYSE:RC
+"Rexford Industrial Realty, Inc. Common Stock",REXR,REIT - Industrial,Stock,NYSE:REXR
+"Ryman Hospitality Properties, Inc. (REIT)",RHP,REIT - Hotel & Motel,Stock,NYSE:RHP
+Rithm Capital Corp. Common Stock,RITM,REIT - Mortgage,Stock,NYSE:RITM
+RLJ Lodging Trust Common Shares of Beneficial Interest $0.01 par value,RLJ,REIT - Hotel & Motel,Stock,NYSE:RLJ
+Rithm Property Trust Inc. Common stock,RPT,REIT - Mortgage,Stock,NYSE:RPT
+"Redwood Trust, Inc. Common Stock",RWT,REIT - Mortgage,Stock,NYSE:RWT
+Rayonier Inc. REIT Common Stock,RYN,REIT - Specialty,Stock,NYSE:RYN
+Safehold Inc. New Common Stock,SAFE,REIT - Diversified,Stock,NYSE:SAFE
+Tanger Inc. Common Stock,SKT,REIT - Retail,Stock,NYSE:SKT
+SL Green Realty Corp Common Stock,SLG,REIT - Office,Stock,NYSE:SLG
+"SmartStop Self Storage REIT, Inc. Common Stock",SMA,REIT - Industrial,Stock,NYSE:SMA
+"Simon Property Group, Inc.",SPG,REIT - Retail,Stock,NYSE:SPG
+"Stag Industrial, Inc. Common Stock",STAG,REIT - Industrial,Stock,NYSE:STAG
+"STARWOOD PROPERTY TRUST, INC. Starwood Property Trust Inc.",STWD,REIT - Mortgage,Stock,NYSE:STWD
+"Sun Communities, Inc. Common Stock",SUI,REIT - Residential,Stock,NYSE:SUI
+"Transcontinental Realty Investors, Inc. Common Stock",TCI,Real Estate Services,Stock,NYSE:TCI
+"TPG RE Finance Trust, Inc. Common Stock",TRTX,REIT - Mortgage,Stock,NYSE:TRTX
+"UDR, Inc.",UDR,REIT - Residential,Stock,NYSE:UDR
+Universal Health Realty Income Trust Common Stock,UHT,REIT - Healthcare Facilities,Stock,NYSE:UHT
+"UMH Properties, Inc. Common Stock",UMH,REIT - Residential,Stock,NYSE:UMH
+VICI Properties Inc.,VICI,REIT - Diversified,Stock,NYSE:VICI
+Vivmark Residential,VMRK,REIT - Residential,Stock,NYSE:VMRK
+Vornado Realty Trust Common Stock,VNO,REIT - Diversified,Stock,NYSE:VNO
+"Ventas, Inc.",VTR,REIT - Healthcare Facilities,Stock,NYSE:VTR
+Welltower Inc.,WELL,REIT - Healthcare Facilities,Stock,NYSE:WELL
+W. P. Carey Inc. REIT,WPC,REIT - Diversified,Stock,NYSE:WPC
+Weyerhaeuser Company,WY,REIT - Specialty,Stock,NYSE:WY
+Chiron Real Estate Inc. Common Stock,XRN,REIT - Healthcare Facilities,Stock,NYSE:XRN
+"Build-A-Bear Workshop, Inc. Common Stock",BBW,Specialty Retail,Stock,NYSE:BBW
+Callaway Golf Company Common Stock,CALY,Leisure,Stock,NYSE:CALY
+Acushnet Holdings Corp. Common Stock,GOLF,Leisure,Stock,NYSE:GOLF
+"YETI Holdings, Inc.",YETI,Leisure,Stock,NYSE:YETI
+"Ryder System, Inc. Common Stock",R,Rental & Leasing Services,Stock,NYSE:R
+U-Haul Holding Company Common Stock,UHAL,Rental & Leasing Services,Stock,NYSE:UHAL
+Arcos Dorados Holdings Inc. Class A Shares,ARCO,Restaurants,Stock,NYSE:ARCO
+Aramark,ARMK,Specialty Business Services,Stock,NYSE:ARMK
+Biglari Holdings Inc. Class B Common Stock,BH,Restaurants,Stock,NYSE:BH
+"Cannae Holdings, Inc. Common Stock",CNNE,Restaurants,Stock,NYSE:CNNE
+"Dine Brands Global, Inc. Common Stock",DIN,Restaurants,Stock,NYSE:DIN
+"Darden Restaurants, Inc.",DRI,Restaurants,Stock,NYSE:DRI
+"Brinker International, Inc. Common Stock",EAT,Restaurants,Stock,NYSE:EAT
+McDonald's Corporation,MCD,Restaurants,Stock,NYSE:MCD
+Restaurant Brands International Inc. Common Shares,QSR,Restaurants,Stock,NYSE:QSR
+"Sweetgreen, Inc.",SG,Restaurants,Stock,NYSE:SG
+"Shake Shack, Inc.",SHAK,Restaurants,Stock,NYSE:SHAK
+"Yum! Brands, Inc.",YUM,Restaurants,Stock,NYSE:YUM
+"Yum China Holdings, Inc.",YUMC,Restaurants,Stock,NYSE:YUMC
+Asbury Automotive Group Inc Common Stock,ABG,Auto & Truck Dealerships,Stock,NYSE:ABG
+"AutoNation, Inc. Common Stock",AN,Auto & Truck Dealerships,Stock,NYSE:AN
+"Camping World Holdings, Inc. Class A Common Stock",CWH,Auto & Truck Dealerships,Stock,NYSE:CWH
+"Group 1 Automotive, Inc. Common Stock",GPI,Auto & Truck Dealerships,Stock,NYSE:GPI
+CarMax Inc,KMX,Auto & Truck Dealerships,Stock,NYSE:KMX
+"Lithia Motors, Inc. Common Stock",LAD,Auto & Truck Dealerships,Stock,NYSE:LAD
+Murphy USA Inc. Common Stock,MUSA,Specialty Retail,Stock,NYSE:MUSA
+"OPENLANE, Inc. Common Stock",OPLN,Auto & Truck Dealerships,Stock,NYSE:OPLN
+"Penske Automotive Group, Inc. Common Stock",PAG,Auto & Truck Dealerships,Stock,NYSE:PAG
+"Sonic Automotive, Inc. Common Stock",SAH,Auto & Truck Dealerships,Stock,NYSE:SAH
+CVS Health Corporation,CVS,Healthcare Plans,Stock,NYSE:CVS
+"Guardian Pharmacy Services, Inc. Class A Common Stock",GRDN,Medical Care Facilities,Stock,NYSE:GRDN
+"Aspen Aerogels, Inc. Common Stock",ASPN,Specialty Chemicals,Stock,NYSE:ASPN
+"Boise Cascade, L.L.C. Common Stock",BCC,Lumber & Wood Production,Stock,NYSE:BCC
+"Builders FirstSource, Inc.",BLDR,Building Products & Equipment,Stock,NYSE:BLDR
+"Home Depot, Inc.",HD,Home Improvement Retail,Stock,NYSE:HD
+"Lowe's Companies, Inc.",LOW,Home Improvement Retail,Stock,NYSE:LOW
+"QXO, Inc.",QXO,Industrial Distribution,Stock,NYSE:QXO
+Sherwin-Williams Company,SHW,Specialty Chemicals,Stock,NYSE:SHW
+"ZKH Group Limited American Depositary Shares, each representing thirty-five (35) Class A Ordinary Shares",ZKH,Internet Retail,ADR,NYSE:ZKH
+Ingram Micro Holding Corporation Common Stock,INGM,Information Technology Services,Stock,NYSE:INGM
+TD SYNNEX Corporation Common Stock,SNX,Electronics & Computer Distribution,Stock,NYSE:SNX
+ASML Holding N.V.,ASML,Semiconductor Equipment & Materials,Stock,NASDAQ:ASML
+Lam Research Corporation,LRCX,Semiconductor Equipment & Materials,Stock,NASDAQ:LRCX
+"Ambiq Micro, Inc. Common Stock",AMBQ,Semiconductors,Stock,NYSE:AMBQ
+"ASE Technology Holding Co., Ltd",ASX,Semiconductors,ADR,NYSE:ASX
+"GCT Semiconductor Holding, Inc. Common Stock",GCTS,Semiconductors,Stock,NYSE:GCTS
+Magnachip Semiconductor Corporation Common Stock,MX,Semiconductors,Stock,NYSE:MX
+"Qnity Electronics, Inc. Common Stock",Q,Semiconductor Equipment & Materials,Stock,NYSE:Q
+Sequans Communications S.A. American Depositary Shares (each representing one hundred (100) Ordinary Shares),SQNS,Semiconductors,ADR,NYSE:SQNS
+STMicroelectronics N.V.,STM,Semiconductors,Stock,NYSE:STM
+Taiwan Semiconductor Manufacturing Company Ltd.,TSM,Semiconductors,Stock,NYSE:TSM
+United Microelectronics Corporation (NEW) Common Stock,UMC,Semiconductors,Stock,NYSE:UMC
+Valens Semiconductor Ltd. Ordinary Shares,VLN,Semiconductors,Stock,NYSE:VLN
+"Wolfspeed, Inc. Common Stock New",WOLF,Semiconductors,Stock,NYSE:WOLF
+Microchip Technology Incorporated,MCHP,Semiconductors,Stock,NASDAQ:MCHP
+"Accel Entertainment, Inc.",ACEL,Gambling,Stock,NYSE:ACEL
+"Brightstar Lottery PLC Trading under the Legal Name to begin at the market open on July 21, 2025. Ordinary Shares",BRSL,Gambling,Stock,NYSE:BRSL
+Walt Disney Company,DIS,Entertainment,Stock,NYSE:DIS
+Enhanced Group Inc. Class A Common Stock,ENHA,Packaged Foods,Stock,NYSE:ENHA
+Six Flags Entertainment Corporation Common Stock New,FUN,Leisure,Stock,NYSE:FUN
+Genius Sports Limited Ordinary Shares,GENI,Internet Content & Information,Stock,NYSE:GENI
+Lucky Strike Entertainment Corporation Class A Common Stock,LUCK,Leisure,Stock,NYSE:LUCK
+"Live Nation Entertainment, Inc.",LYV,Entertainment,Stock,NYSE:LYV
+Manchester United Ltd. Class A Ordinary Shares,MANU,Entertainment,Stock,NYSE:MANU
+Madison Square Garden Entertainment Corp. Class A Common Stock,MSGE,Entertainment,Stock,NYSE:MSGE
+"Vail Resorts, Inc. Common Stock",MTN,Resorts & Casinos,Stock,NYSE:MTN
+United Parks & Resorts Inc. Common Stock,PRKS,Leisure,Stock,NYSE:PRKS
+"Pursuit Attractions and Hospitality, Inc. Common Stock",PRSU,Travel Services,Stock,NYSE:PRSU
+"Rush Street Interactive, Inc. Class A Common Stock",RSI,Gambling,Stock,NYSE:RSI
+Seaport Entertainment Group Inc. Common Stock,SEG,Real Estate Services,Stock,NYSE:SEG
+Super Group (SGHC) Limited Ordinary Shares,SGHC,Gambling,Stock,NYSE:SGHC
+Sphere Entertainment Co. Class A Common Stock,SPHR,Entertainment,Stock,NYSE:SPHR
+"StubHub Holdings, Inc. Class A Common Stock",STUB,Internet Content & Information,Stock,NYSE:STUB
+"TKO Group Holdings, Inc.",TKO,Entertainment,Stock,NYSE:TKO
+"Xponential Fitness, Inc. Class A Common Stock",XPOF,Leisure,Stock,NYSE:XPOF
+"Caleres, Inc. Common Stock",CAL,Apparel Retail,Stock,NYSE:CAL
+Deckers Outdoor Corporation,DECK,Footwear & Accessories,Stock,NYSE:DECK
+"Nike, Inc.",NKE,Footwear & Accessories,Stock,NYSE:NKE
+"Wolverine World Wide, Inc. Common Stock",WWW,Footwear & Accessories,Stock,NYSE:WWW
+BlackBerry Limited Common Stock,BB,Software - Infrastructure,Stock,NYSE:BB
+"Cheetah Mobile Inc. American Depositary Shares, each representing fifty (50) Class A Ordinary Shares",CMCM,Internet Content & Information,ADR,NYSE:CMCM
+"Coursera, Inc. Common Stock",COUR,Education & Training Services,Stock,NYSE:COUR
+"Sprinklr, Inc. Class A Common Stock",CXM,Software - Application,Stock,NYSE:CXM
+3D Systems Corporation Common Stock,DDD,Computer Hardware,Stock,NYSE:DDD
+"Dynatrace, Inc. Common Stock",DT,Software - Application,Stock,NYSE:DT
+Elastic N.V. Ordinary Shares,ESTC,Software - Application,Stock,NYSE:ESTC
+"Figma, Inc. Class A Common Stock",FIG,Software - Application,Stock,NYSE:FIG
+"Guidewire Software, Inc. Common Stock",GWRE,Software - Application,Stock,NYSE:GWRE
+"Klaviyo, Inc. Series A Common Stock",KVYO,Software - Application,Stock,NYSE:KVYO
+"CS Disco, Inc. Common Stock",LAW,Software - Application,Stock,NYSE:LAW
+Lightspeed Commerce Inc. Subordinate Voting Shares,LSPD,Software - Application,Stock,NYSE:LSPD
+"N-able, Inc. Common Stock",NABL,Information Technology Services,Stock,NYSE:NABL
+"Paycom Software, Inc. Common Stock",PAYC,Software - Application,Stock,NYSE:PAYC
+"PagerDuty, Inc. Common Stock",PD,Software - Application,Stock,NYSE:PD
+"Q2 Holdings, Inc. Common Stock",QTWO,Software - Application,Stock,NYSE:QTWO
+Roblox Corporation Class A Common Stock,RBLX,Electronic Gaming & Multimedia,Stock,NYSE:RBLX
+Skillsoft Corp. Class A Common Stock,SKIL,Education & Training Services,Stock,NYSE:SKIL
+Snowflake Inc. Common Stock,SNOW,Software - Application,Stock,NYSE:SNOW
+Teradata Corporation Common Stock,TDC,Software - Infrastructure,Stock,NYSE:TDC
+"Tuya Inc. American Depositary Shares, each representing one Class A Ordinary Share",TUYA,Software - Infrastructure,ADR,NYSE:TUYA
+Twilio Inc. Class A Common Stock,TWLO,Software - Infrastructure,Stock,NYSE:TWLO
+"Tyler Technologies, Inc.",TYL,Software - Application,Stock,NYSE:TYL
+Unity Software Inc. Common Stock,U,Software - Application,Stock,NYSE:U
+"Via Transportation, Inc. Class A Common Stock",VIA,Software - Application,Stock,NYSE:VIA
+VTEX Class A Common Shares,VTEX,Software - Application,Stock,NYSE:VTEX
+Workiva Inc. Class A Common Stock,WK,Software - Application,Stock,NYSE:WK
+Xperi Inc. Common Stock,XPER,Software - Application,Stock,NYSE:XPER
+"Exzeo Group, Inc. Common Stock",XZO,Insurance - Diversified,Stock,NYSE:XZO
+Full Truck Alliance Co. Ltd. American Depositary Shares (each representing 20 Class A Ordinary Shares),YMM,Software - Application,ADR,NYSE:YMM
+"Clear Secure, Inc.",YOU,Software - Application,Stock,NYSE:YOU
+Zeta Global Holdings Corp. Class A Common Stock,ZETA,Software - Infrastructure,Stock,NYSE:ZETA
+"Blend Labs, Inc. Class A Common Stock",BLND,Software - Application,Stock,NYSE:BLND
+"DigitalOcean Holdings, Inc. Common Stock",DOCN,Software - Infrastructure,Stock,NYSE:DOCN
+FactSet Research Systems Inc.,FDS,Financial Data & Stock Exchanges,Stock,NYSE:FDS
+Flutter Entertainment plc,FLUT,Gambling,Stock,NYSE:FLUT
+Grindr Inc. Common Stock,GRND,Software - Application,Stock,NYSE:GRND
+"HUYA Inc. American depositary shares, each  representing one Class A ordinary share",HUYA,Entertainment,ADR,NYSE:HUYA
+NIQ Global Intelligence plc Ordinary Shares,NIQ,Software - Application,Stock,NYSE:NIQ
+"Pinterest, Inc. Class A Common Stock",PINS,Internet Content & Information,Stock,NYSE:PINS
+Similarweb Ltd. Ordinary Shares,SMWB,Software - Application,Stock,NYSE:SMWB
+Snap Inc. Class A Common Stock,SNAP,Internet Content & Information,Stock,NYSE:SNAP
+"Yalla Group Limited American Depositary Shares, each representing one Class A Ordinary Share",YALA,Software - Application,ADR,NYSE:YALA
+"ZipRecruiter, Inc. Class A Common Stock",ZIP,Internet Content & Information,Stock,NYSE:ZIP
+SBA Communications Corporation,SBAC,REIT - Specialty,Stock,NASDAQ:SBAC
+Ashland Inc. Common Stock,ASH,Specialty Chemicals,Stock,NYSE:ASH
+Clorox Company,CLX,Household & Personal Products,Stock,NYSE:CLX
+Carlisle Companies Incorporated Common Stock,CSL,Building Products & Equipment,Stock,NYSE:CSL
+The Hershey Company Common Stock,HSY,Confectioners,Stock,NYSE:HSY
+The Magnum Ice Cream Company N.V. Ordinary Shares,MICC,Packaged Foods,Stock,NYSE:MICC
+"Tootsie Roll Industries, Inc. Common Stock",TR,Confectioners,Stock,NYSE:TR
+Arthur J. Gallagher & Co.,AJG,Insurance Brokers,Stock,NYSE:AJG
+Aon plc,AON,Insurance Brokers,Stock,NYSE:AON
+Accelerant Holdings Class A Common Shares,ARX,Insurance Brokers,Stock,NYSE:ARX
+"Brown & Brown, Inc.",BRO,Insurance Brokers,Stock,NYSE:BRO
+"Equitable Holdings, Inc. Common Stock",EQH,Asset Management,Stock,NYSE:EQH
+First American Corporation (New) Common Stock,FAF,Insurance - Specialty,Stock,NYSE:FAF
+"Fidelity National Financial, Inc. Common Stock",FNF,Insurance - Specialty,Stock,NYSE:FNF
+"Hagerty, Inc. Class A Common Stock",HGTY,Insurance - Property & Casualty,Stock,NYSE:HGTY
+"Marsh & McLennan Companies, Inc. (Marsh)",MRSH,Insurance Brokers,Stock,NYSE:MRSH
+Neptune Insurance Holdings Inc. Class A Common Stock,NP,Insurance Brokers,Stock,NYSE:NP
+"Ryan Specialty Holdings, Inc. Class A Common Stock",RYAN,Insurance Brokers,Stock,NYSE:RYAN
+"SelectQuote, Inc. Common Stock",SLQT,Insurance Brokers,Stock,NYSE:SLQT
+Stewart Information Services Corporation Common Stock,STC,Insurance - Property & Casualty,Stock,NYSE:STC
+"Steel Dynamics, Inc.",STLD,Steel,Stock,NASDAQ:STLD
+ATI Inc.,ATI,Metal Fabrication,Stock,NYSE:ATI
+Commercial Metals Company Common Stock,CMC,Metal Fabrication,Stock,NYSE:CMC
+Carpenter Technology Corporation,CRS,Metal Fabrication,Stock,NYSE:CRS
+Gerdau S.A. Common Stock,GGB,Steel,Stock,NYSE:GGB
+"Insteel Industries, Inc. Common Stock",IIIN,Metal Fabrication,Stock,NYSE:IIIN
+Arcelor Mittal NY Registry Shares NEW,MT,Steel,Stock,NYSE:MT
+Metallus Inc. Common Shares,MTUS,Steel,Stock,NYSE:MTUS
+Nucor Corporation,NUE,Steel,Stock,NYSE:NUE
+POSCO HOLDINGS INC. American Depositary Shares (Each representing 1/4th of a share of Common Stock),PKX,Steel,ADR,NYSE:PKX
+Companhia Siderurgica Nacional S.A. Common Stock,SID,Steel,Stock,NYSE:SID
+"SunCoke Energy, Inc. Common Stock",SXC,Coking Coal,Stock,NYSE:SXC
+Tenaris S.A. American Depositary Shares,TS,Oil & Gas Equipment & Services,ADR,NYSE:TS
+"Titan International, Inc. (DE) Common Stock",TWI,Farm & Heavy Construction Machinery,Stock,NYSE:TWI
+"Ternium S.A. Ternium S.A. American Depositary Shares (each representing ten shares, USD1.00 par value)",TX,Steel,ADR,NYSE:TX
+"Worthington Enterprises, Inc. Common Shares",WOR,Metal Fabrication,Stock,NYSE:WOR
+"Worthington Steel, Inc. Common Shares",WS,Steel,Stock,NYSE:WS
+"Array Digital Infrastructure, Inc. Common Shares",AD,Telecom Services,Stock,NYSE:AD
+"BCE, Inc. Common Stock",BCE,Telecom Services,Stock,NYSE:BCE
+Belden Inc Common Stock,BDC,Communication Equipment,Stock,NYSE:BDC
+"Calix, Inc Common Stock",CALX,Software - Infrastructure,Stock,NYSE:CALX
+"Chunghwa Telecom Co., Ltd.",CHT,Telecom Services,Stock,NYSE:CHT
+ESCO Technologies Inc. Common Stock,ESE,Scientific & Technical Instruments,Stock,NYSE:ESE
+IDT Corporation Class B Common Stock,IDT,Telecom Services,Stock,NYSE:IDT
+IHS Holding Limited Ordinary Shares,IHS,Real Estate Services,Stock,NYSE:IHS
+KT Corporation Common Stock,KT,Telecom Services,Stock,NYSE:KT
+PLDT Inc. Sponsored ADR,PHI,Telecom Services,ADR,NYSE:PHI
+"SK Telecom Co., Ltd. Common Stock",SKM,Telecom Services,Stock,NYSE:SKM
+"Spire Global, Inc. Class A Common Stock",SPIR,Specialty Business Services,Stock,NYSE:SPIR
+AT&T Inc.,T,Telecom Services,Stock,NYSE:T
+"Telephone and Data Systems, Inc. Common Shares",TDS,Telecom Services,Stock,NYSE:TDS
+Telecom Argentina SA,TEO,Telecom Services,Stock,NYSE:TEO
+TIM S.A. American Depositary Shares (Each representing 5 Common Shares),TIMB,Telecom Services,ADR,NYSE:TIMB
+Turkcell Iletisim Hizmetleri AS Common Stock,TKC,Telecom Services,Stock,NYSE:TKC
+"PT Telekomunikasi Indonesia, Tbk",TLK,Telecom Services,Stock,NYSE:TLK
+Telus Corporation Ordinary Shares,TU,Telecom Services,Stock,NYSE:TU
+Telefonica Brasil S.A. American Depositary Shares (Each representing One Common Share),VIV,Telecom Services,ADR,NYSE:VIV
+Verizon Communications Inc.,VZ,Telecom Services,Stock,NYSE:VZ
+"WESCO International, Inc. Common Stock",WCC,Industrial Distribution,Stock,NYSE:WCC
+Albany International Corporation Common Stock,AIN,Textile Manufacturing,Stock,NYSE:AIN
+"Unifi, Inc. New Common Stock",UFI,Textile Manufacturing,Stock,NYSE:UFI
+"Turning Point Brands, Inc. Common Stock",TPB,Tobacco,Stock,NYSE:TPB
+Toro Company (The) Common Stock,TTC,Tools & Accessories,Stock,NYSE:TTC
+Fastenal Company,FAST,Industrial Distribution,Stock,NASDAQ:FAST
+BW LPG Limited Common Shares,BWLP,Oil & Gas Midstream,Stock,NYSE:BWLP
+GATX Corporation Common Stock,GATX,Rental & Leasing Services,Stock,NYSE:GATX
+GMR Solutions Inc. Class A Common Stock,GMRS,Medical Care Facilities,Stock,NYSE:GMRS
+"GXO Logistics, Inc. Common Stock",GXO,Integrated Freight & Logistics,Stock,NYSE:GXO
+Hafnia Limited Common Shares,HAFN,Marine Shipping,Stock,NYSE:HAFN
+"RXO, Inc.",RXO,Trucking,Stock,NYSE:RXO
+"Virgin Galactic Holdings, Inc. Common Stock",SPCE,Aerospace & Defense,Stock,NYSE:SPCE
+Surf Air Mobility Inc. Common Stock,SRFM,Airlines,Stock,NYSE:SRFM
+Wheels Up Experience Inc. Class A Common Stock,UP,Airports & Air Services,Stock,NYSE:UP
+"Bristow Group, Inc. Common Stock",VTOL,Oil & Gas Equipment & Services,Stock,NYSE:VTOL
+"XPO, Inc. Common Stock",XPO,Trucking,Stock,NYSE:XPO
+"Covenant Logistics Group, Inc. Class A Common Stock",CVLG,Trucking,Stock,NYSE:CVLG
+Knight-Swift Transportation Holdings,KNX,Trucking,Stock,NYSE:KNX
+"Schneider National, Inc. Common Stock",SNDR,Trucking,Stock,NYSE:SNDR
+TFI International Inc. Common Shares,TFII,Trucking,Stock,NYSE:TFII
+"United Parcel Service, Inc.",UPS,Integrated Freight & Logistics,Stock,NYSE:UPS
+ZTO Express (Cayman) Inc.,ZTO,Integrated Freight & Logistics,ADR,NYSE:ZTO
+"Dycom Industries, Inc. Common Stock",DY,Engineering & Construction,Stock,NYSE:DY
+Primoris Services Corporation Common Stock,PRIM,Engineering & Construction,Stock,NYSE:PRIM
+American Water Works Company,AWK,Utilities - Regulated Water,Stock,NYSE:AWK
+American States Water Company Common Stock,AWR,Utilities - Regulated Water,Stock,NYSE:AWR
+California Water Service Group Common Stock,CWT,Utilities - Regulated Water,Stock,NYSE:CWT
+Companhia de saneamento Basico Do Estado De Sao Paulo - Sabesp American Depositary Shares (Each repstg 250 Common Shares),SBS,Utilities - Regulated Water,ADR,NYSE:SBS
+"Essential Utilities, Inc.",WTRG,Utilities - Regulated Water,Stock,NYSE:WTRG
+ADI Global Distribution Inc. Common Stock,ADIG,Computer Hardware,Stock,NYSE:ADIG
+Bluelinx Holdings Inc. Common Stock,BXC,Industrial Distribution,Stock,NYSE:BXC
+"Cboe Global Markets, Inc.",CBOE,Financial Data & Stock Exchanges,Stock,BATS:CBOE
+Weibo Corporation,WB,Internet Content & Information,ADR,NASDAQ:WB
+JOYY Inc.,JOYY,Internet Content & Information,ADR,NASDAQ:JOYY
+Nextdoor Holdings,NXDR,Internet Content & Information,Stock,NASDAQ:NXDR
+Trump Media & Technology Group,DJT,Internet Content & Information,Stock,NASDAQ:DJT
+Sprout Social,SPT,Software - Application,Stock,NASDAQ:SPT
