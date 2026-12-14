@@ -79,7 +79,11 @@ def final_report(report):
     else:
         listings.sort(key=lambda r:max((s.get('trigger') is not None,s.get('score') or 0) for s in r['setups']),reverse=True)
     qualified=sum(any(s.get('state') in ELIGIBLE for s in r['setups']) for r in listings) if lifecycle_mode else len(listings)
-    family_counts=Counter(s['family'] for r in listings for s in r['setups'])
+    weekly_mode=any(s.get('lifecycle_version')=='weekly-support-v2' for r in listings for s in r['setups'])
+    shortlist=[dict(r,setups=[s for s in r['setups'] if s.get('weekly_support_validated') and s.get('eligible')]) for r in listings] if weekly_mode else listings
+    if weekly_mode:
+        shortlist=[r for r in shortlist if r['setups']]
+    family_counts=Counter(s['family'] for r in shortlist for s in r['setups'])
     stage_counts=Counter(s['state'] for r in listings for s in r['setups'])
     return dict(report,rows=rows,qualified_listings=qualified, historical_or_developing_listings=len(listings)-qualified, family_counts=dict(family_counts),
-                stage_counts=dict(stage_counts),unified_shortlist=listings[:20])
+                stage_counts=dict(stage_counts),unified_shortlist=shortlist[:20])

@@ -1,0 +1,16 @@
+name: Stock scanner release checks
+on:
+  push:
+    branches: ['fix/weekly-support-retest-gate']
+  pull_request:
+    branches: [stock-scanner-suite]
+permissions:
+  contents: read
+jobs:
+  scanner-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run scanner tests and replay
+        run: docker build -f Dockerfile.stock-suite -t stock-suite-check .

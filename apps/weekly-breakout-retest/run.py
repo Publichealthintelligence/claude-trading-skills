@@ -32,7 +32,8 @@ from supply_patterns import evaluate_supply
 from macro_amr import evaluate_amr
 from bullish_w import evaluate_bwr
 from signal_ohlcv import SignalCandles
-from lifecycle import classify, ranking, secondary_retest
+from lifecycle import classify, ranking
+from weekly_support import detect as detect_weekly_support, archive_legacy
 from unified import setups_for
 from accumulation_absorption import evaluate_asa
 
@@ -223,13 +224,12 @@ def scan(as_of, *, symbols=(), workers=8, rules=Rules(), price_floors=None, incl
             if unified_mode:
                 candidates=setups_for(final,raw=True)
                 classified=[x for item in candidates if (x:=classify(item,current_bars,volumes,as_of=market_cutoff)) is not None]
-                if classified:
-                    index=SignalCandles(current_bars,volumes,daily_next,weekly_cutoff=cutoff)
-                    for original in tuple(classified):
-                        secondary=secondary_retest(original,current_bars,volumes)
-                        if secondary:
-                            secondary['signal_ohlcv']=index.get(secondary['confirmation_date'],'daily')
-                            classified.append(secondary)
+                # The hosted scanner requires an independent weekly retest.
+                # Legacy families remain visible as historical evidence, never current entries.
+                classified=archive_legacy(classified)
+                if current_bars[-1].close >= floor:
+                    classified.extend(detect_weekly_support(current_bars,volumes,cutoff,market_cutoff,
+                        source=source,context=(result.get('demand') or {}).get('context')))
                 unique={}
                 for item in sorted(classified,key=ranking,reverse=True):
                     key=item.get('opportunity_id') or (item['family'],item.get('signal_week'))
