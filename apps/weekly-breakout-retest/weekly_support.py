@@ -61,6 +61,10 @@ def detect(daily, volumes, weekly_cutoff, market_cutoff, source=None, context=No
             departure = next((k for k in range(i+1,j) if weeks[k].close >= departure_threshold),None)
             if departure is None:
                 continue
+            # Require a completed intervening week entirely above the original
+            # support band, not merely a transient bounce within that band.
+            if not any(b.low > support+band for b in weeks[departure:j]):
+                continue
             # Original support must not have failed or already been retested
             # after the departure. A later independent swing can establish a new origin.
             if any(b.close < support-sweep for b in weeks[i+1:j]):
@@ -79,8 +83,9 @@ def detect(daily, volumes, weekly_cutoff, market_cutoff, source=None, context=No
             touch = next(b for b in session_bars if b.low <= support+band)
             subsequent = [b for b in daily if b.day > touch.day]
             # Same-day OHLC cannot establish whether its high preceded the touch.
-            # Every later high is observable after the touch and must remain near support.
-            if touch.close > expansion or any(b.high > expansion for b in subsequent):
+            # Fail closed on ambiguous excursions instead of recommending a
+            # potentially already-consumed entry. Never renew from a daily pullback.
+            if touch.high > expansion or any(b.high > expansion for b in subsequent):
                 continue
             if any(b.low < support-sweep for b in subsequent):
                 continue
