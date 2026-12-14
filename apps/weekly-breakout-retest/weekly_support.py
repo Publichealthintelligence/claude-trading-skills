@@ -80,7 +80,7 @@ def detect(daily, volumes, weekly_cutoff, market_cutoff, source=None, context=No
             subsequent = [b for b in daily if b.day > touch.day]
             # Same-day OHLC cannot establish whether its high preceded the touch.
             # Every later high is observable after the touch and must remain near support.
-            if any(b.high > expansion for b in subsequent):
+            if touch.close > expansion or any(b.high > expansion for b in subsequent):
                 continue
             if any(b.low < support-sweep for b in subsequent):
                 continue
