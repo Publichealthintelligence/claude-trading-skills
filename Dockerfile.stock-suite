@@ -1,13 +1,10 @@
 FROM python:3.12-slim
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
-COPY apps/weekly-reversal/requirements.txt requirements.txt
+COPY apps/weekly-reversal-pr2/requirements.txt requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt && useradd --create-home scanner
-COPY apps/weekly-reversal apps/weekly-reversal
-COPY apps/weekly-breakout-retest apps/weekly-breakout-retest
-COPY apps/stock-scanner-suite apps/stock-scanner-suite
-RUN PYTHONPATH=/app/apps/weekly-reversal:/app/apps/weekly-breakout-retest python -m unittest discover -s apps/weekly-reversal -p 'test_*.py' && \
-    PYTHONPATH=/app/apps/weekly-reversal:/app/apps/weekly-breakout-retest python -m unittest discover -s apps/weekly-breakout-retest -p 'test_*.py'
-RUN PYTHONPATH=/app/apps/weekly-reversal:/app/apps/weekly-breakout-retest python apps/weekly-breakout-retest/validation_replay.py
-USER root
-CMD ["python", "apps/stock-scanner-suite/start.py"]
+COPY apps/weekly-reversal-pr2 apps/weekly-reversal-pr2
+COPY apps/pr2-railway apps/pr2-railway
+RUN python -m unittest discover -s apps/weekly-reversal-pr2 -p 'test_*.py' && python -m unittest discover -s apps/pr2-railway -p 'test_*.py'
+USER scanner
+CMD ["python","apps/pr2-railway/pr2_host.py"]

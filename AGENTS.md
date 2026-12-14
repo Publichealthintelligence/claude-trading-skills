@@ -1,3 +1,8 @@
+# Active production rollback: PR 2
+Owner directive 14 December 2026: restore the original Weekly Reversal Watchlist on the existing Railway domain. Source commit 5ca816f3a92683a86e7b6a3ca9b7c15b5c433c51; exact original tree 7a172a618dadd20edf2a4007f6bbb415e9d67507 copied under apps/weekly-reversal-pr2. No changes to the algorithm, ranking, feeds, original UI source, universe or original tests. The hosted adapter provides HTTPS origin/host validation, Railway health and port, fixed original 2,189 public listings, and prevents private uploads on a public shared scan endpoint. Original local app remains intact in the copied tree. The hosted original default report is limited to its original ten-item shortlist plus full CSV/JSON. Later scan restoration, stop and clear, extra pattern families and shared cache are not active in this rollback. Preserve later code and backup branch archive/scanner-before-pr2-rollback; do not delete private data or change Railway domain. New releases must retain exact PR 2 behavior unless owner expressly changes it. Original tests and hosted adapter tests are required at build. Historical archived result counts are not expected live counts.
+
+## Archived prior suite instructions (inactive on production)
+
 # Stock Scanner Suite engineering instructions
 
 Owner directive, 12 December 2026: independently improve the stock screening experience end to end. The hosted application must have one scan button and one consolidated live results feed, not a separate HIVE mode. No fixed three-candle HIVE sequence is required. Existing standalone modules may be retained for regression and package compatibility, but must not be presented as competing hosted scanner modes.
