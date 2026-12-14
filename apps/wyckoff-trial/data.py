@@ -38,8 +38,11 @@ def evaluate(row,as_of,frames=('daily','weekly','monthly'),settings=Settings()):
                 return dict(result,status='excluded price floor',latest_close=bars[-1][4],currency=currency)
             if any(x[5] is None or x[5]<=0 for x in bars): raise ValueError('Missing or zero volume in verified history')
             setups=[]
+            next_days=dict(zip(sessions,sessions[1:]))
+            def next_day(day):
+                return next_days[day] if day in next_days else following(venue,day)
             for frame in frames:
-                grouped=aggregate(bars,frame,sessions,lambda day: following(venue,day))
+                grouped=aggregate(bars,frame,sessions,next_day)
                 setups.append(scan(grouped,frame,daily=bars, s=settings))
             return dict(result,status='evaluated',setups=setups,latest_close=bars[-1][4],market_cutoff=cutoff,currency=currency,provider=provider,source_url=url,data_access=access,attempts=attempts)
         except Exception as e:
