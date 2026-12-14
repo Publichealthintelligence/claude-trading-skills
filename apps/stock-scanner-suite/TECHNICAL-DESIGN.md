@@ -1,3 +1,8 @@
+# Active production: one original PR 2 engine, PR 24 interface
+Owner clarification 14 December 2026 supersedes the earlier rollback UI and any dual-strategy proposal. Exact original PR 2 tree 7a172a618dadd20edf2a4007f6bbb415e9d67507 under apps/weekly-reversal-pr2 is immutable. Run original.run only, with its original 2,189-listing snapshot, exchange/calendar, OHLC provider fallback, screening, score, ranking, and historical model. Never apply PR 24 filters, thresholds, lifecycle, or independent strategy. PR 24 is presentation only: original dark mobile dashboard design, one scan, stop (drains at most the current four-listing batch), clear, restore, filters, TradingView links, compact CSV, OHLC evidence CSV and complete original CSV/JSON. The presentation adapter observes original executor results without altering the evaluator. Original matched status is the only qualifying status. Historical snapshots retain original results and score but are labeled historical, not current quotes. Volume is unavailable from original OHLC feed and never fabricated. Diagrams are illustrative and inactive. Store versioned snapshots separately from earlier scanner state, persist on mounted volume if available; without volume only within current deployment. Never delete archived source or private data. Tests must demonstrate unchanged original result, ranking, UI and controls; verify Railway deployment. No claims of market-wide performance without live validation.
+
+## Earlier instructions (historical; superseded where inconsistent)
+
 # Stock Scanner Suite — living technical design
 
 Version: lifecycle-v1. Baseline: PR 20, revision 73fdfb60e6d9f763710d5424988f42cdbac9ad19.

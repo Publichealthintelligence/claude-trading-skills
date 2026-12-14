@@ -5,6 +5,7 @@ COPY apps/weekly-reversal-pr2/requirements.txt requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt && useradd --create-home scanner
 COPY apps/weekly-reversal-pr2 apps/weekly-reversal-pr2
 COPY apps/pr2-railway apps/pr2-railway
+COPY apps/stock-scanner-suite/references apps/stock-scanner-suite/references
 RUN python -m unittest discover -s apps/weekly-reversal-pr2 -p 'test_*.py' && python -m unittest discover -s apps/pr2-railway -p 'test_*.py'
-USER scanner
-CMD ["python","apps/pr2-railway/pr2_host.py"]
+USER root
+CMD ["python","apps/pr2-railway/start.py"]
