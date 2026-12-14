@@ -107,8 +107,13 @@ def rank_rows(rows):
 
 def live_cards(rows):
     ranks={(r.get('venue'),r.get('code'),r['symbol']):r['rank'] for r in rank_rows(rows)}
-    return [card for row in rows if (card:=listing_card(dict(row,rank=ranks.get(
-        (row.get('venue'),row.get('code'),row['symbol'])))) is not None]
+    cards=[]
+    for row in rows:
+        key=(row.get('venue'),row.get('code'),row['symbol'])
+        card=listing_card(dict(row,rank=ranks.get(key)))
+        if card is not None:
+            cards.append(card)
+    return cards
 
 def partial_report(rows, alerts, controls, as_of, total):
     matches=rank_rows(rows)
