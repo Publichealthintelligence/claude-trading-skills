@@ -118,6 +118,12 @@ def scan(groups, frame, daily, s=Settings()):
         ratio,change,n=volume_metrics(groups,i,s)
         if ratio is None: failures.append('Insufficient comparable volume'); continue
         confirmed=ratio>=s.high_volume and change is not None and change>0
+        follow=None
+        if not confirmed and i+1<len(groups):
+            nxt=bars[i+1]; fr,fc,fn=volume_metrics(groups,i+1,s)
+            if nxt[4]>nxt[1] and nxt[4]>c and fr is not None and fr>=s.high_volume and fc is not None and fc>0:
+                confirmed=True
+                follow=dict(date=nxt[0],relative_volume=fr,volume_change_pct=100*fc,developing=groups[i+1]['developing'],observations=fn)
         early=ratio>=s.early_volume or (change is not None and change>=.20)
         status='research_candidate' if confirmed or early else 'awaiting_volume'
         lifecycle='volume_confirmed' if confirmed else 'early_rejection' if early else 'awaiting_volume'
@@ -130,7 +136,7 @@ def scan(groups, frame, daily, s=Settings()):
                     entry_trigger=c,invalidation=origin,entry_zone_high=origin*(1+s.max_distance),
                     optional_trigger=h,distance_pct=100*(latest/origin-1),support_distance_pct=100*(latest/floor-1),
                     max_excursion_pct=100*(max(x[2] for x in path)/origin-1),
-                    volume_ratio=ratio,volume_change_pct=None if change is None else 100*change,volume_observations=n,
+                    volume_ratio=ratio,volume_change_pct=None if change is None else 100*change,volume_observations=n,follow_through_volume=follow,
                     wick_body_ratio=wick/body,close_position=loc,red_count=red,
                     resistance_reference=target,reward_risk=None if not target or latest<=origin or target<=latest else (target-latest)/(latest-origin),
                     signal_ohlcv=dict(date=d,timeframe=frame,open=o,high=h,low=l,close=c,volume=v),
