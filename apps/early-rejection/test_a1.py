@@ -27,14 +27,14 @@ class A1Tests(unittest.TestCase):
         self.assertEqual(r['fib_zone'],'preferred');self.assertEqual(r['candidate_lifecycle'],'volume_confirmed')
     def test_wick_only_bos(self):
         rows=example()
-        for i in range(30,33):
+        for i in range(30,len(rows)-1):
             d,o,h,l,c,v=rows[i];rows[i]=(d,min(o,109),h,min(l,109),109,v)
         self.assertNotEqual(scan(plain(rows))['status'],'research_candidate')
     def test_red_week_watchlist(self):
         rows=example();d,*_=rows[-1];rows[-1]=(d,105,106,101,103,200)
         self.assertEqual(scan(plain(rows))['status'],'awaiting_rejection')
     def test_deep_zone(self):
-        rows=example();d,*_=rows[-1];rows[-1]=(d,100,104,98,103,200)
+        rows=example();d,*_=rows[-1];rows[-1]=(d,100,104,98,102.8,200)
         r=scan(plain(rows));self.assertEqual(r['status'],'research_candidate',r);self.assertEqual(r['fib_zone'],'extended')
     def test_beyond_88(self):
         rows=example();d,*_=rows[-1];rows[-1]=(d,95,101,94,99,200)
