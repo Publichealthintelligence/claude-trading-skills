@@ -52,8 +52,8 @@ def evaluate(row,as_of,frames=('daily','weekly','monthly'),settings=Settings(),s
 @lru_cache(maxsize=8)
 def benchmark(as_of):
     """Optional context; one shared SPY series per as-of date; no AI calls."""
-    cutoff,_,_=calendar('NYSEARCA',as_of)
     try:
+        cutoff,_,_=calendar('NYSEARCA',as_of)
         _,_,bars,url,_=store().get('Yahoo Finance','NYSEARCA','SPY',cutoff,volume=True,history_days=100,completed_daily=True)
         return dict(status='available',source_url=url,closes={r[0]:r[4] for r in bars})
     except Exception:
