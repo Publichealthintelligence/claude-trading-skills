@@ -1,3 +1,7 @@
+# Active A1 weekly scanner
+Weekly only. Deterministic external closing break, protected low, subsequent impulse high, 61.8–75% preferred and up to 88% extended retracement. A green weekly rejection is required for candidates; awaiting rejection is a separate watchlist. Use up to 20 comparable weeks of volume, current or previous week, developing status, and 5% max distance from retest low. See AGENTS.md for provisional quantitative thresholds. No ChatGPT runtime. Actual WRB reference replay and RHI sample verified; stale data is unavailable, not a negative. Existing saved tables retained; separate weekly_a1_v1_saved table. Previous release 81b51f6bc3a0fac33ed7142b9134ae1ad9cbe207 is reversible. Historical AAPL replay is coverage only, not profitability validation.
+
+## Archived previous early-rejection rules
 # Standalone early support rejection scanner
 Owner approved 15 December 2026. Replaces active trial strategy; old engines remain archived. No AI service, web search agent, ChatGPT API or LLM key at runtime. Uses the existing verified Yahoo Finance daily chart API and Stock Analysis historical fallback, shared cache and original 2,189-listing universe. Provider access and coverage depend on service availability; no paid tier assumed.
 ## Research translation
