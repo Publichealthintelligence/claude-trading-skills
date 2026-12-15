@@ -7,7 +7,8 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.with_name('weekly-reversal')))
 import feeds
 from market_store import default_store
-from engine import aggregate, scan, Settings, structural_context, contextualize
+from engine import aggregate
+from a1 import scan, Settings
 TEMPLATE=HERE.with_name('weekly-reversal-pr2')/'stock_groups_template.csv'
 def universe():
     return feeds.universe(feeds.csv_values(TEMPLATE.read_text(encoding='utf-8-sig')))
@@ -20,7 +21,7 @@ def calendar(venue, cutoff):
 @lru_cache(maxsize=100000)
 def following(venue,day):
     return feeds.next_exchange_session(venue,day)
-def evaluate(row,as_of,frames=('daily','weekly','monthly'),settings=Settings(),spy=None):
+def evaluate(row,as_of,frames=('weekly',),settings=Settings(),spy=None):
     result=dict(row,setups=[])
     if row['instrument'].casefold() not in {'stock','adr'}:
         return dict(result,status='excluded instrument')
@@ -42,11 +43,8 @@ def evaluate(row,as_of,frames=('daily','weekly','monthly'),settings=Settings(),s
             def next_day(day):
                 return next_days[day] if day in next_days else following(venue,day)
             weekly=aggregate(bars,'weekly',sessions,next_day)
-            context=structural_context(weekly,bars[-1][4])
-            for frame in frames:
-                grouped=weekly if frame=='weekly' else aggregate(bars,frame,sessions,next_day)
-                signal=scan(grouped,frame,daily=bars,s=settings)
-                setups.append(contextualize(signal,context))
+            if not weekly or weekly[-1]['bar'][0]!=cutoff: raise ValueError('Latest weekly period missing')
+            setups.append(scan(weekly,settings))
             return dict(result,status='evaluated',setups=setups,latest_close=bars[-1][4],market_cutoff=cutoff,currency=currency,provider=provider,source_url=url,data_access=access,attempts=attempts,benchmark=relative_context(row,bars,spy or {}))
         except Exception as e:
             attempts.append({'provider':provider,'reason':type(e).__name__+': '+str(e)[:160]})
