@@ -1,7 +1,7 @@
 import unittest
 from datetime import date,timedelta
 from dataclasses import replace
-from engine import scan,plain,aggregate,Settings,volume_metrics
+from engine import scan,plain,aggregate,Settings,volume_metrics,structural_context,contextualize
 from unittest.mock import patch
 from data import universe,relative_context
 from market_store import MarketStore
@@ -89,6 +89,15 @@ class EngineTests(unittest.TestCase):
         text=server.csv_report([row])
         self.assertIn('origin low',text);self.assertIn('First green support rejection',text)
         self.assertEqual(len(server.csv_report([{'setups':[{'status':'no_setup'}]}]).splitlines()),1)
+    def test_sbux_structural_extension(self):
+        weekly=plain([(f'week{i}',lo+1,hi,lo,min(hi,lo+2),1000) for i,(lo,hi) in enumerate([(92,99),(87.35,96.73),(90.52,97.98),(96.66,102.2),(101.04,106.25),(102.29,111.5),(106.28,110.55),(102.68,110.15),(104.39,109.29),(107.98,112.12),(102.5,111.1),(102.72,104.87)])])
+        ctx=structural_context(weekly,104.43)
+        self.assertEqual(ctx['status'],'extended')
+        signal=dict(timeframe='daily',status='research_candidate')
+        self.assertEqual(contextualize(signal,ctx)['status'],'extended_context')
+        self.assertEqual(contextualize(signal,structural_context(weekly,90))['status'],'research_candidate')
+    def test_context_missing_not_qualified(self):
+        self.assertEqual(contextualize(dict(timeframe='daily',status='research_candidate'),{'status':'unavailable'})['status'],'context_unavailable')
     def test_spy_optional(self):
         self.assertEqual(relative_context({'venue':'NYSE'},series(),{}),{'status':'unavailable'})
 if __name__=='__main__': unittest.main()
