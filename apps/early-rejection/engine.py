@@ -89,7 +89,7 @@ def scan(groups, frame, daily, s=Settings()):
         if not 0<origin<=latest or latest/origin-1>s.max_distance:
             failures.append('Extended from originating low'); continue
         # A fresh low must have been touched on the rejection or immediately before it.
-        if min(x[3] for x in bars[max(leg_start,i-1):i+1])>origin*(1+s.touch_tolerance):
+        if min(x[3] for x in bars[max(leg_start,i-1):i+1])>origin*(1+1e-9):
             failures.append('Low is no longer fresh'); continue
         candidates=[]
         for j in range(max(2,i-lookback),min(leg_start,i-3)):
@@ -105,7 +105,7 @@ def scan(groups, frame, daily, s=Settings()):
             k=departures[-1]
             if any(x[4]<floor*(1-s.max_sweep) for x in bars[j+1:i]): continue
             touches=[t for t in range(k+1,i+1) if bars[t][3]<=floor*(1+s.touch_tolerance)]
-            if not touches or touches[0]<leg_start or touches[0]<i-1: continue
+            if not touches or touches[0]<leg_start: continue
             candidates.append((abs(origin-floor)/floor,-j,j,floor,touches[0]))
         if not candidates: failures.append('No established prior support and fresh retest'); continue
         _,_,j,floor,touch=min(candidates)
