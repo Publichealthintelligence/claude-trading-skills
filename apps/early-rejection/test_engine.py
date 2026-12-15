@@ -25,6 +25,14 @@ class EngineTests(unittest.TestCase):
         rows=series()
         self.assertEqual(evaluate(rows[:-1])['status'],'no_setup')
         self.assertEqual(evaluate(rows)['status'],'research_candidate')
+    def test_outer_zone_touch_precedes_fresh_low(self):
+        rows=series();x=rows[-3];rows[-3]=(x[0],103.8,104.5,101.4,102.8,90)
+        result=evaluate(rows)
+        self.assertEqual(result['status'],'research_candidate',result)
+        self.assertEqual(result['origin_low'],100.2)
+    def test_old_low_not_renamed(self):
+        rows=series();x=rows[-3];rows[-3]=(x[0],103.8,104.5,99.9,102.8,90)
+        self.assertEqual(evaluate(rows)['status'],'no_setup')
     def test_extended(self):
         rows=series()+[('2026-01-20',102,110,101,109,300)]
         self.assertEqual(evaluate(rows)['status'],'no_setup')
