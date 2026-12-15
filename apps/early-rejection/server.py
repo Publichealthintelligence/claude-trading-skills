@@ -57,11 +57,11 @@ def compact_csv(rows):
     return buf.getvalue()
 def csv_report(rows):
     buf=io.StringIO(); w=csv.writer(buf)
-    w.writerow(['ticker','stock name','setup type','exchange','timeframe','state','signal date','developing','entry','invalidation','price','support','support date','origin low','distance pct','relative volume','volume change pct','open','high','low','close','volume','data source','source URL','market cutoff'])
+    w.writerow(['ticker','stock name','setup type','exchange','timeframe','state','signal date','developing','entry','invalidation','price','support','support date','origin low','distance pct','relative volume','volume change pct','open','high','low','close','volume','data source','source URL','market cutoff','weekly structural low','weekly low date','weekly context','weekly retracement pct','follow-through volume ratio','follow-through date'])
     def cell(v):
         return "'"+v if isinstance(v,str) and v.startswith(('=','+','-','@','\t','\r')) else v
     for r,s in candidate_rows(rows):
-        w.writerow([cell(v) for v in [r['symbol'],r['company'],s['setup'],r.get('venue'),s['timeframe'],s.get('candidate_lifecycle'),s['confirmation_date'],s['developing'],s['entry_trigger'],s['invalidation'],r.get('latest_close'),s['support'],s['support_date'],s['origin_low'],s['distance_pct'],s['volume_ratio'],s['volume_change_pct'],*[s['signal_ohlcv'][k] for k in ('open','high','low','close','volume')],r.get('provider'),r.get('source_url'),r.get('market_cutoff')]])
+        w.writerow([cell(v) for v in [r['symbol'],r['company'],s['setup'],r.get('venue'),s['timeframe'],s.get('candidate_lifecycle'),s['confirmation_date'],s['developing'],s['entry_trigger'],s['invalidation'],r.get('latest_close'),s['support'],s['support_date'],s['origin_low'],s['distance_pct'],s['volume_ratio'],s['volume_change_pct'],*[s['signal_ohlcv'][k] for k in ('open','high','low','close','volume')],r.get('provider'),r.get('source_url'),r.get('market_cutoff'),s.get('weekly_context',{}).get('structural_low'),s.get('weekly_context',{}).get('structural_low_date'),s.get('weekly_context',{}).get('status'),s.get('weekly_context',{}).get('retracement_pct'),(s.get('follow_through_volume') or {}).get('relative_volume'),(s.get('follow_through_volume') or {}).get('date')]])
     return buf.getvalue()
 class Handler(BaseHTTPRequestHandler):
     def send(self,data,code=200,mime='application/json'):
