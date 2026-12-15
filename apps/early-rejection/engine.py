@@ -142,3 +142,31 @@ def scan(groups, frame, daily, s=Settings()):
                     signal_ohlcv=dict(date=d,timeframe=frame,open=o,high=h,low=l,close=c,volume=v),
                     reason='Fresh rejection; volume confirmed' if confirmed else 'Fresh rejection; stronger demand confirmation pending')
     return no('; '.join(dict.fromkeys(failures)) or 'No fresh rejection')
+
+def structural_context(weeks, latest):
+    """Causal 13-week impulse context. Distinguish minor daily retests from a fresh structural low."""
+    if len(weeks)<8 or latest<=0:
+        return dict(status='unavailable')
+    bars=[g['bar'] for g in weeks[-13:]]
+    j=min(range(len(bars)),key=lambda k:bars[k][3])
+    low=bars[j][3]
+    later=bars[j+1:]
+    if not later:
+        return dict(status='not_extended',structural_low=low,structural_low_date=bars[j][0])
+    peak=max(b[2] for b in later)
+    advance=peak/low-1
+    retracement=(peak-latest)/(peak-low) if peak>low else None
+    distance=latest/low-1
+    extended=advance>=.12 and distance>.08 and retracement is not None and retracement<.50
+    return dict(status='extended' if extended else 'not_extended',structural_low=low,
+                structural_low_date=bars[j][0],subsequent_peak=peak,advance_pct=100*advance,
+                distance_pct=100*distance,retracement_pct=None if retracement is None else 100*retracement)
+
+def contextualize(signal,context):
+    result=dict(signal,weekly_context=context)
+    if signal.get('timeframe') in ('daily','weekly') and signal.get('status') in ('research_candidate','awaiting_volume'):
+        if context.get('status')=='extended':
+            result.update(status='extended_context',reason='Minor retest within an already extended weekly recovery')
+        elif context.get('status')=='unavailable':
+            result.update(status='context_unavailable',reason='Insufficient weekly history to verify structural extension')
+    return result
