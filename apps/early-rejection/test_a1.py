@@ -5,8 +5,8 @@ from dataclasses import replace
 from unittest.mock import patch
 import tempfile
 from pathlib import Path
-from market_store import MarketStore
 import server
+from market_store import MarketStore
 
 def example():
     # Prior external high 110, protected low 90, impulse high 130, retest 101 (72.5%).
