@@ -7,7 +7,7 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.with_name('weekly-reversal')))
 import feeds
 from market_store import default_store
-from engine import aggregate, scan, Settings
+from engine import aggregate, scan, Settings, structural_context, contextualize
 TEMPLATE=HERE.with_name('weekly-reversal-pr2')/'stock_groups_template.csv'
 def universe():
     return feeds.universe(feeds.csv_values(TEMPLATE.read_text(encoding='utf-8-sig')))
@@ -41,9 +41,12 @@ def evaluate(row,as_of,frames=('daily','weekly','monthly'),settings=Settings(),s
             next_days=dict(zip(sessions,sessions[1:]))
             def next_day(day):
                 return next_days[day] if day in next_days else following(venue,day)
+            weekly=aggregate(bars,'weekly',sessions,next_day)
+            context=structural_context(weekly,bars[-1][4])
             for frame in frames:
-                grouped=aggregate(bars,frame,sessions,next_day)
-                setups.append(scan(grouped,frame,daily=bars, s=settings))
+                grouped=weekly if frame=='weekly' else aggregate(bars,frame,sessions,next_day)
+                signal=scan(grouped,frame,daily=bars,s=settings)
+                setups.append(contextualize(signal,context))
             return dict(result,status='evaluated',setups=setups,latest_close=bars[-1][4],market_cutoff=cutoff,currency=currency,provider=provider,source_url=url,data_access=access,attempts=attempts,benchmark=relative_context(row,bars,spy or {}))
         except Exception as e:
             attempts.append({'provider':provider,'reason':type(e).__name__+': '+str(e)[:160]})
