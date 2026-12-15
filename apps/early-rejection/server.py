@@ -46,6 +46,15 @@ def candidate_rows(rows):
     for r in rows:
         for s in r.get('setups',[]):
             if s.get('status')=='research_candidate': yield r,s
+def compact_csv(rows):
+    buf=io.StringIO(); w=csv.writer(buf); w.writerow(['ticker','stock name','setup type'])
+    def safe(v): return "'"+v if isinstance(v,str) and v.startswith(('=','+','-','@','\t','\r')) else v
+    seen=set()
+    for r,s in candidate_rows(rows):
+        key=(r.get('venue'),r.get('code'),s['setup'],s['timeframe'])
+        if key in seen: continue
+        seen.add(key); w.writerow([safe(r['symbol']),safe(r['company']),safe(s['setup']+' ('+s['timeframe']+')')])
+    return buf.getvalue()
 def csv_report(rows):
     buf=io.StringIO(); w=csv.writer(buf)
     w.writerow(['ticker','stock name','setup type','exchange','timeframe','state','signal date','developing','entry','invalidation','price','support','support date','origin low','distance pct','relative volume','volume change pct','open','high','low','close','volume','data source','source URL','market cutoff'])
@@ -67,7 +76,8 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/': return self.send((HERE/'dashboard.html').read_text(),mime='text/html')
         data=snapshot()
         if path=='/status': return self.send(data)
-        if path=='/results.csv': return self.send(csv_report(data['rows']),mime='text/csv')
+        if path=='/results.csv': return self.send(compact_csv(data['rows']),mime='text/csv')
+        if path=='/evidence.csv': return self.send(csv_report(data['rows']),mime='text/csv')
         if path=='/results.json': return self.send(data)
         return self.send({'error':'Unknown endpoint'},404)
     def do_POST(self):
