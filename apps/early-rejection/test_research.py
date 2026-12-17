@@ -1,6 +1,6 @@
 import unittest
 from datetime import date,timedelta
-from research import discover,ranked,STRONG
+from research import discover,ranked,STRONG,RANK_WEIGHTS
 from research_examples import DATA,history
 
 def synthetic(last):
@@ -29,6 +29,31 @@ class ResearchTests(unittest.TestCase):
     def test_rank(self):
         s=discover(history('HUT'));r=dict(symbol='AAA',venue='NYSE',code='AAA',groups=['Group','Group'],market_cutoff='2026-12-16',status='evaluated',setups=[s])
         other=dict(r,symbol='BBB',code='BBB')
-        out=ranked([r,other]);self.assertEqual(len(out),2);self.assertEqual(out[0][1]['group_context'][0]['strong'],2);self.assertEqual(out[0][1]['rank_score'],round(s['quality_score']+2,2))
+        out=ranked([r,other]);self.assertEqual(len(out),2);self.assertEqual(out[0][1]['group_context'][0]['strong'],2);self.assertEqual(out[0][1]['rank_score'],round(sum(out[0][1]['score_components'].values()),2));self.assertEqual(sum(RANK_WEIGHTS.values()),100)
         self.assertEqual(len(ranked([dict(r,status='unavailable')])),0)
+    def test_weighted_quality_not_entry_status(self):
+        strong=discover(history('HUT'))
+        weak=dict(strong,status='strong_near_support',support_kind='recent repeated support',independent_touches=1,lower_wick_pct=50,close_position=.65,volume_ratio=.3,distance_pct=2,distance_from_low_pct=2,signal_ohlcv=dict(low=100,close=102),support=100,risk_reward_at_close=None,nearest_resistance=None)
+        rows=[dict(symbol=t,venue='NASDAQ',code=t,groups=[],market_cutoff='2026-12-16',status='evaluated',setups=[s]) for t,s in [('HUT',strong),('WEAK',weak)]]
+        result=ranked(rows)
+        self.assertEqual(result[0][0]['symbol'],'HUT')
+        self.assertEqual(result[0][1]['status'],'strong_await_pullback')
+        for _,s in result:
+            self.assertGreaterEqual(s['rank_score'],0);self.assertLessEqual(s['rank_score'],100)
+            for k,v in s['score_components'].items():self.assertTrue(0<=v<=RANK_WEIGHTS[k])
+        self.assertEqual(ranked([dict(rows[0],setups=[dict(strong,status='unverified_support')])]),[])
+    def test_missing_inputs_and_group_momentum(self):
+        row=dict(symbol='A',venue='NASDAQ',code='A',groups=['G'],market_cutoff='2026-12-16',status='evaluated',daily_change_pct=3,setups=[dict(status='strong_near_support',setup='test')])
+        others=[dict(row,symbol=t,code=t) for t in ('B','C')]
+        s=ranked([row,*others])[0][1]
+        self.assertEqual(s['score_components']['group_momentum'],15)
+        self.assertEqual(s['score_components']['volume'],0)
+        self.assertEqual(s['score_components']['freshness'],0)
+        self.assertEqual(ranked([row])[0][1]['score_components']['group_momentum'],0)
+    def test_reference_scores_preserve_entry_safeguard(self):
+        rows=[dict(symbol=t,venue='NASDAQ',code=t,groups=['Reference'],market_cutoff='2026-12-16',status='evaluated',setups=[discover(history(t))]) for t in DATA]
+        result=ranked(rows)
+        self.assertEqual(len(result),len(DATA))
+        self.assertTrue(all(s['status']=='strong_await_pullback' for _,s in result))
+        self.assertTrue(all(s['rank_score']>0 for _,s in result))
 if __name__=='__main__':unittest.main()
