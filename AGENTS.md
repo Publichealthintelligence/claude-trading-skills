@@ -1,3 +1,6 @@
+# Active owner directive: simple sortable stock table, copy and ETF sector focus (17 December 2026)
+Display only ranking number, ticker, score /100 and TradingView link per stock. Default top 20; offer all qualifying scope and search; rank/ticker/score sortable. Copy all qualifying distinct tickers in global rank order, symbols only, regardless of visible filters. Keep all-ranked CSV exactly ticker, stock name, ranking number. Show up to four ETF sector research proxies using verified stock breadth and median return, explicitly not ETF returns or fund flow. Retain full evidence backend and all existing qualification, ranking, cache, universe and manual controls. No extra providers or automatic scan. See apps/early-rejection/RESEARCH.md.
+
 # Active owner directive: all qualifying ranked spreadsheet (17 December 2026)
 Keep the default dashboard top 20, but provide a primary downloadable CSV of every distinct qualifying strong candidate (both near support and await pullback) in global rank order, exactly ticker, stock name, ranking number. Exclude nonqualifiers and unavailable rows, no ticker exceptions. Preserve previous top-20 CSV endpoint and all evidence, scan controls, ranking and qualification. Flag partial exports; no scheduled or automatic scan. See apps/early-rejection/RESEARCH.md.
 
