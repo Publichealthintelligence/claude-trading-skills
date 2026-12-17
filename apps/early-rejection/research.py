@@ -143,3 +143,51 @@ def ranked(rows):
             out.append((row,dict(s,rank_score=round(sum(parts.values()),2),score_components=parts,
                 ranking_version=RANKING_VERSION,group_context=peers)))
     return sorted(out,key=lambda x:(-x[1]['rank_score'],x[1]['status']!='strong_near_support',x[0].get('venue',''),x[0].get('code','')))
+
+# Broad US sector ETF research proxies; explicit industry classifications, not ETF holdings.
+SECTOR_GROUPS = {
+ 'XLK': ('Technology', 'Software - Application|Software - Infrastructure|Computer Hardware|Communication Equipment|Electronic Components|Information Technology Services|Semiconductors|Semiconductor Equipment & Materials|Scientific & Technical Instruments|Electronics & Computer Distribution|Consumer Electronics'),
+ 'XLF': ('Financials', 'Capital Markets|Financial Data & Stock Exchanges|Credit Services|Asset Management|Banks - Regional|Banks - Diversified|Insurance - Property & Casualty|Insurance - Diversified|Insurance - Life|Insurance - Reinsurance|Insurance - Specialty|Insurance Brokers|Financial Conglomerates|Mortgage Finance'),
+ 'XLV': ('Health Care', 'Health Information Services|Drug Manufacturers - General|Drug Manufacturers - Specialty & Generic|Biotechnology|Diagnostics & Research|Medical Devices|Medical Distribution|Medical Instruments & Supplies|Medical Care Facilities|Healthcare Plans'),
+ 'XLI': ('Industrials', 'Aerospace & Defense|Electrical Equipment & Parts|Specialty Industrial Machinery|Building Products & Equipment|Engineering & Construction|Waste Management|Airports & Air Services|Specialty Business Services|Railroads|Rental & Leasing Services|Industrial Distribution|Integrated Freight & Logistics|Farm & Heavy Construction Machinery|Airlines|Conglomerates|Consulting Services|Staffing & Employment Services|Security & Protection Services|Pollution & Treatment Controls|Marine Shipping|Business Equipment & Supplies|Metal Fabrication'),
+ 'XLB': ('Materials', 'Specialty Chemicals|Other Industrial Metals & Mining|Copper|Gold|Silver|Tin Mining|Other Precious Metals & Mining|Platinum Group Metals Mining|Gold & Silver Mining|Lithium Mining & Development|Rare Earths Mining & Development|Mining Royalties|Agricultural Inputs|Aluminum|Chemicals|Steel|Paper & Paper Products|Lumber & Wood Production|Packaging & Containers|Building Materials|Coking Coal'),
+ 'XLE': ('Energy', 'Oil & Gas Integrated|Oil & Gas Exploration & Production|Oil & Gas Drilling|Oil & Gas Equipment & Services|Oil & Gas Refining & Marketing|Oil & Gas Midstream|Thermal Coal'),
+ 'XLU': ('Utilities', 'Utilities - Independent Power Producers|Utilities - Regulated Electric|Utilities - Renewable|Utilities - Diversified|Utilities - Regulated Gas|Utilities - Regulated Water'),
+ 'XLC': ('Communication Services', 'Internet Content & Information|Telecom Services|Electronic Gaming & Multimedia|Entertainment|Advertising Agencies|Publishing|Broadcasting'),
+ 'XLY': ('Consumer Discretionary', 'Auto Manufacturers|Auto & Truck Dealerships|Restaurants|Internet Retail|Footwear & Accessories|Travel Services|Specialty Retail|Apparel Manufacturing|Luxury Goods|Home Improvement Retail|Resorts & Casinos|Leisure|Gambling|Lodging|Apparel Retail|Auto Parts|Recreational Vehicles|Department Stores|Residential Construction'),
+ 'XLP': ('Consumer Staples', 'Discount Stores|Packaged Foods|Beverages - Non-Alcoholic|Household & Personal Products|Beverages - Brewers|Beverages - Wineries & Distilleries|Grocery Stores|Tobacco|Confectioners|Farm Products|Food Distribution'),
+ 'XLRE': ('Real Estate', 'Real Estate Services|Real Estate - Development|Real Estate - Diversified|REIT - Specialty|REIT - Hotel & Motel|REIT - Retail|REIT - Office|REIT - Diversified|REIT - Industrial|REIT - Residential|REIT - Healthcare Facilities'),
+}
+
+def sector_focus(rows):
+    """Top four sector proxies from the latest verified US session, not ETF returns."""
+    eligible=[r for r in rows if r.get('venue') in {'NYSE','NASDAQ','NYSEAMERICAN','NYSEARCA','BATS'}
+              and r.get('status')=='evaluated' and r.get('market_cutoff')]
+    if not eligible:return []
+    session=max(r['market_cutoff'] for r in eligible)
+    # Only uniquely mapped groups; leave ambiguous and unclassified stocks out.
+    memberships={}
+    for etf,(_,groups) in SECTOR_GROUPS.items():
+        for group in groups.split('|'):memberships.setdefault(group,set()).add(etf)
+    buckets={}; seen=set()
+    for r in sorted(eligible,key=lambda x:(x.get('symbol','').upper(),x.get('venue',''),x.get('code',''))):
+        if r['market_cutoff']!=session:continue
+        symbol=r.get('symbol','').upper()
+        if not symbol or symbol in seen:continue
+        matches=set().union(*(memberships.get(g,set()) for g in r.get('groups',[])))
+        if len(matches)!=1:continue
+        s=next(iter(r.get('setups',[])),{})
+        change=number(r.get('daily_change_pct',s.get('daily_change_pct')))
+        if change is None or s.get('status')=='unavailable':continue
+        seen.add(symbol)
+        buckets.setdefault(next(iter(matches)),[]).append((change,s.get('status') in STRONG))
+    out=[]
+    for etf,samples in buckets.items():
+        n=len(samples); strong=sum(x[1] for x in samples); momentum=median(x[0] for x in samples)
+        if n<5 or strong<1:continue
+        breadth=strong/n
+        score=round(60*clamp(breadth/.20)+40*clamp(momentum/3),2)
+        out.append(dict(etf=etf,sector=SECTOR_GROUPS[etf][0],score=score,evaluated=n,strong=strong,
+                        median_daily_change_pct=round(momentum,4),session=session))
+    out.sort(key=lambda s:(-s['score'],-s['strong'],s['etf']))
+    return [dict(s,rank=i) for i,s in enumerate(out[:4],1)]

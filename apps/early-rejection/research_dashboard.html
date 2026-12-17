@@ -1,35 +1,69 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily Bullish Reversal Scanner</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily Bullish Reversal Scanner</title>
 <style>
-:root{color-scheme:dark;font:15px system-ui;background:#0c1422;color:#e9f0fa}*{box-sizing:border-box}body{margin:auto;max-width:1150px;padding:20px}h1{font-size:1.6rem;margin:0}h2{font-size:1.1rem}p{color:#b4c5d8;line-height:1.5}section,article{background:#142136;border:1px solid #30445b;border-radius:12px;padding:16px;margin:12px 0}label{display:inline-flex;gap:8px;align-items:center}button,input,select{font:inherit;background:#203650;border:1px solid #48617a;border-radius:8px;color:inherit;padding:10px;max-width:100%}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button.primary{background:#17684f}a{color:#89ddff}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}progress{width:100%;height:12px}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px}article{margin:0}small{color:#b4c5d8}#message{min-height:1.5em;color:#ffd38c}.metric{display:inline-block;margin-right:12px}svg{width:100%;height:auto;overflow:visible}table{width:100%;font-size:.9rem}td{padding:5px}strong{color:#fff}
-</style><body><header><h1>Daily Bullish Reversal Scanner</h1><p>Top 20 by weighted opportunity quality. Entry readiness is separate: strong extended candles require a pullback. Research candidates, not buy orders.</p></header>
-<section><div class="controls"><button id="run" class="primary">Run scan</button><button id="stop">Stop scan</button><button id="clear">Clear results</button><button id="restore">Restore last scan</button><a id="download-all" href="/ranked.csv">Download all qualifying stocks (CSV)</a><a href="/results.csv" download="daily-strong.csv">Top 20 CSV</a><a href="/evidence.csv" download="daily-evidence.csv">Evidence CSV</a><a href="/results.json" download="daily-results.json">Full evidence</a></div><p id="message" role="status"></p><progress id="progress" value="0" max="1"></progress><p id="stats"></p><small id="export-note">All qualifying CSV includes every distinct strong candidate, ranked from best to lowest. Await-pullback candidates are not immediate entries. Wait for scan completion for final ranks.</small><p id="clusters"></p></section>
-<section><div class="controls"><input id="search" placeholder="Search ticker or company"><select id="status" aria-label="Filter results"><option value="strong">Top 20 overall quality</option><option value="strong_near_support">Near support</option><option value="strong_await_pullback">Strong, await pullback</option><option value="moderate_rejection">Moderate watchlist</option><option value="developing_support">Developing support</option><option value="unverified_support">Unverified support</option></select><select id="group" aria-label="Industry group"><option value="">All industry groups</option></select></div><p id="limit"></p><div id="diagnostics"></div><div class="controls"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div><div id="cards"></div></section>
+:root{color-scheme:dark;font:15px system-ui;background:#0c1422;color:#e9f0fa}*{box-sizing:border-box}body{margin:auto;max-width:960px;padding:16px}h1{font-size:1.45rem;margin:0}h2{font-size:1.05rem;margin:0 0 8px}p{color:#b4c5d8;line-height:1.45}section{background:#142136;border:1px solid #30445b;border-radius:12px;padding:12px;margin:12px 0}button,input,select{font:inherit;background:#203650;border:1px solid #48617a;border-radius:8px;color:inherit;padding:10px;max-width:100%}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button.primary{background:#17684f}a{color:#89ddff}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}progress{width:100%;height:12px}small{color:#b4c5d8}#message{color:#ffd38c}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:left}th,td{padding:11px 6px;border-bottom:1px solid #30445b}th{font-size:.85rem;color:#b4c5d8}th button{font:inherit;color:inherit;background:none;border:0;padding:4px 0;white-space:nowrap;text-align:left}td:nth-child(2){font-weight:650}td:last-child a{white-space:nowrap}#search{flex:1;min-width:120px}#stats,#limit{font-size:.9rem;margin:8px 0}.table-wrap{overflow-x:auto}#sector-body td{padding:8px 5px}#copy-fallback{width:100%;min-height:80px;font:inherit}@media(max-width:420px){body{padding:9px}section{padding:9px}th,td{padding:10px 5px}table{font-size:.9rem}}
+</style></head><body>
+<header><h1>Daily Bullish Reversal Scanner</h1><p>Ranked research candidates. Some require a pullback before entry.</p></header>
+<section><div class="controls"><button id="run" class="primary">Run scan</button><button id="stop">Stop scan</button><button id="clear">Clear results</button><button id="restore">Restore last scan</button></div><p id="message" role="status"></p><progress id="progress" value="0" max="1"></progress><p id="stats"></p><div class="controls"><a id="download-all" href="/ranked.csv">Download all qualifying stocks (CSV)</a><button id="copy-all" type="button" disabled>Copy all tickers</button></div><textarea id="copy-fallback" aria-label="Ticker list for manual copy" readonly hidden></textarea><p id="copy-message" role="status"></p><small id="export-note"></small></section>
+<section id="sector-section"><h2>Top ETF sectors to focus on</h2><p id="sector-note"></p><div class="table-wrap"><table id="sector-table"><thead><tr><th scope="col">Rank</th><th scope="col">ETF</th><th scope="col">Sector</th><th scope="col">Score /100</th></tr></thead><tbody id="sector-body"></tbody></table></div><small>Based on screened US stock breadth and momentum, not ETF price returns or fund flows. Research watchlist only.</small></section>
+<section><div class="controls"><input id="search" aria-label="Search ticker" placeholder="Search ticker"><select id="scope" aria-label="Result scope"><option value="top">Top 20</option><option value="all">All qualifying stocks</option></select></div><p id="limit" role="status"></p>
+<div class="table-wrap"><table id="results-table"><thead><tr><th id="rank-heading" scope="col" aria-sort="ascending"><button id="sort-rank" type="button">Rank ↑</button></th><th id="ticker-heading" scope="col" aria-sort="none"><button id="sort-ticker" type="button">Ticker</button></th><th id="score-heading" scope="col" aria-sort="none"><button id="sort-score" type="button">Score /100</button></th><th scope="col">TradingView</th></tr></thead><tbody id="results-body"></tbody></table></div></section>
 <script>
-const $=id=>document.getElementById(id);let latest={rows:[],ranked:[]},busy=false,page=0;const perPage=20;
+const $=id=>document.getElementById(id);
+let latest={rows:[],ranked:[]},busy=false,sortKey='rank',sortDirection=1;
 const el=(tag,text)=>{let e=document.createElement(tag);e.textContent=text??'';return e};
-const fmt=(v,d=2)=>v==null?'Unavailable':Number(v).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+function allQualified(data){
+  return (data.rows||[]).flatMap(r=>(r.setups||[]).filter(s=>Number.isInteger(s.rank_position)&&Number.isFinite(s.rank_score)).map(s=>({listing:r,setup:s})));
+}
+function compareRows(a,b,key,direction){
+  let delta=key==='ticker'?a.listing.symbol.localeCompare(b.listing.symbol,'en',{sensitivity:'base'}):key==='score'?a.setup.rank_score-b.setup.rank_score:a.setup.rank_position-b.setup.rank_position;
+  return direction*delta||a.setup.rank_position-b.setup.rank_position;
+}
+function visibleRows(data,scope,query,key,direction){
+  let q=query.trim().toLowerCase();
+  let source=scope==='all'||q?allQualified(data):(data.ranked||[]);
+  return source.filter(({listing:r})=>r.symbol.toLowerCase().includes(q)).slice().sort((a,b)=>compareRows(a,b,key,direction));
+}
+function tickerList(data){
+  return allQualified(data).sort((a,b)=>compareRows(a,b,'rank',1)).map(x=>x.listing.symbol).join('\n');
+}
+function chartLink(venue,code,label){
+  let a=el('a',label);a.href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(venue+':'+code)+'&interval=D';a.target='_blank';a.rel='noopener noreferrer';return a;
+}
 function render(){
-let rows=latest.rows||[],strong=latest.ranked||[],st=$('status').value,q=$('search').value.toLowerCase(),g=$('group').value;
-let groups=[...new Set(rows.flatMap(r=>r.groups||[]))].sort();let select=$('group');select.replaceChildren(new Option('All industry groups',''),...groups.map(x=>new Option(x,x)));select.value=groups.includes(g)?g:'';
-let qualified=rows.flatMap(r=>(r.setups||[]).filter(s=>s.rank_position!=null).map(s=>({listing:r,setup:s}))).sort((a,b)=>a.setup.rank_position-b.setup.rank_position);
-let all=st==='strong'?(q.trim()||g?qualified:strong):st.startsWith('strong_')?qualified.filter(x=>x.setup.status===st):rows.flatMap(r=>(r.setups||[]).filter(s=>s.status===st).map(s=>({listing:r,setup:s}))).sort((a,b)=>(b.setup.quality_score??0)-(a.setup.quality_score??0));
-let matched=all.filter(({listing:r})=>(!g||(r.groups||[]).includes(g))&&(r.symbol+' '+r.company).toLowerCase().includes(q));
-matched=matched.slice(0,20);let max=0;page=Math.min(page,max);$('page').textContent=(page+1)+' / '+(max+1);$('prev').disabled=page===0;$('next').disabled=page===max;$('limit').textContent=matched.length+' matching setups in this view (maximum 20).';
-$('diagnostics').replaceChildren();
-if(q.trim()){let hits=rows.filter(r=>(r.symbol+' '+r.company).toLowerCase().includes(q.trim())).slice(0,20);for(let r of hits){let s=(r.setups||[])[0]||{};let inTop=strong.some(x=>x.listing.venue===r.venue&&x.listing.code===r.code);$('diagnostics').append(el('p',r.symbol+' · '+r.status+' · '+(s.status||'')+' · '+(inTop?'In top 20':s.rank_position?'Overall rank #'+s.rank_position+' (outside top 20)':s.rank_score!=null?'Duplicate listing, best ticker ranked elsewhere':'Not qualified / not ranked')+' · '+(r.reason||s.reason||'')+' '+(r.attempts||[]).map(a=>a.provider+': '+a.reason).join('; ')))}if(!hits.length)$('diagnostics').append(el('p','No processed listing matches yet; this does not prove absence from the universe.'))}
-$('cards').replaceChildren();
-for(let {listing:r,setup:s} of matched.slice(page*perPage,(page+1)*perPage)){let a=el('article');a.append(el('h2',(s.rank_position?'#'+s.rank_position+' · ':'')+r.symbol+' · '+(r.currency||'')),el('p',r.company),el('strong',s.setup),el('p',s.status.replaceAll('_',' ')),el('p','Close '+fmt(r.latest_close)+' | Daily change '+fmt(s.daily_change_pct)+'% | Signal '+(s.confirmation_date||'Unavailable')),el('p','Lower wick '+fmt(s.lower_wick_pct,1)+'% | Wick/body '+fmt(s.wick_body_ratio)+' | Close position '+fmt(s.close_position==null?null:s.close_position*100,1)+'%'),el('p','Support '+fmt(s.support)+' · '+(s.support_kind||'Unverified')+' · '+(s.support_date||'')),el('p','Prior tests: '+(s.support_dates||[]).join(', ')),el('p','Distance from low '+fmt(s.distance_from_low_pct)+'% | Relative volume '+fmt(s.volume_ratio)+'×'),el('p','Pullback '+(s.pullback_zone||[]).map(x=>fmt(x)).join(' to ')+' | Confirmation '+fmt(s.confirmation_above)+' | Invalidation '+fmt(s.invalidation)),el('small','Opportunity quality '+fmt(s.rank_score,1)+'/100 · '+(s.group_context||[]).map(x=>x.group+' '+x.strong+'/'+x.evaluated+' strong').join(' · ')),el('p',s.reason));
-if(s.score_components){let details=el('details');details.append(el('summary','Why this score?'));let names={structure:'Market structure',rejection:'Rejection strength',sweep_reclaim:'Sweep and reclaim',group_momentum:'Group momentum proxy',volume:'Relative volume',entry_risk_reward:'Entry proximity / reward',freshness:'Signal freshness'};for(let [k,v] of Object.entries(s.score_components)){let max=(latest.rank_weights||{})[k];details.append(el('p',(names[k]||k)+' '+fmt(v,1)+' / '+(max??'?')))}details.append(el('small','Unverified inputs earn no points. Group momentum uses same-session peer breadth and median daily return, not fund flows. Freshness is relative to the scan session.'));a.append(details)}
-if(s.status==='strong_await_pullback')a.append(el('strong','Await pullback: not an immediate entry.'));
-let d=s.signal_ohlcv;if(d)a.append(el('small','OHLC '+[d.open,d.high,d.low,d.close].map(x=>fmt(x)).join(' / ')+' · Volume '+(d.volume==null?'Unavailable':fmt(d.volume,0))));
-let link=el('a','Open TradingView chart');link.href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(r.venue+':'+r.code)+'&interval=D';link.target='_blank';link.rel='noopener noreferrer';a.append(link);if(r.source_url){let src=el('a','Data source');src.href=r.source_url;src.target='_blank';src.rel='noopener noreferrer';a.append(el('p',''),src)}$('cards').append(a)}
-let counts={};for(let r of rows)counts[r.status]=(counts[r.status]||0)+1;let cls=new Map();for(let x of strong)for(let y of x.setup.group_context||[])cls.set(x.listing.market_cutoff+' '+y.group,y);
-$('clusters').textContent='Industry clusters: '+[...cls].sort((a,b)=>b[1].strong-a[1].strong||b[1].strong/b[1].evaluated-a[1].strong/a[1].evaluated).filter(x=>x[1].strong>1).slice(0,12).map(([k,v])=>k+': '+v.strong+'/'+v.evaluated).join(' · ');
-$('stats').textContent=(latest.done||0)+' / '+(latest.total||0)+' listings · '+(latest.strong_count??strong.length)+' strong · '+strong.length+' shortlisted · '+Object.entries(counts).map(([k,v])=>k+': '+v).join(' · ')+(latest.partial?' · Partial':'')+(latest.restored?' · Restored historical results':'');
-$('export-note').textContent=(latest.running||latest.partial?'Partial scan: export ranks can change until completion. ':latest.restored?'Restored historical scan. ':'')+'All qualifying CSV: '+(latest.distinct_strong_count??strong.length)+' distinct strong candidates, including await pullback; not all are immediate entries.';
-$('progress').max=latest.total||1;$('progress').value=latest.done||0;$('run').disabled=!!latest.running;$('stop').disabled=!latest.running;$('clear').disabled=$('restore').disabled=!!latest.running;if(latest.error||latest.save_error)$('message').textContent=latest.error||latest.save_error;
+  let strong=latest.ranked||[],all=latest.distinct_strong_count??strong.length;
+  let matched=visibleRows(latest,$('scope').value,$('search').value,sortKey,sortDirection);
+  $('limit').textContent=matched.length+' shown · '+all+' qualifying'+($('search').value.trim()&&!matched.length?' · No qualifying match':'');
+  let fragment=document.createDocumentFragment();
+  for(let {listing:r,setup:s} of matched){
+    let tr=el('tr'),link=el('td');link.append(chartLink(r.venue,r.code,'Open chart'));tr.append(el('td',s.rank_position),el('td',r.symbol),el('td',s.rank_score.toFixed(2)),link);fragment.append(tr);
+  }
+  $('results-body').replaceChildren(fragment);
+  for(let [key,label] of [['rank','Rank'],['ticker','Ticker'],['score','Score /100']]){
+    $(key+'-heading').setAttribute('aria-sort',key===sortKey?(sortDirection===1?'ascending':'descending'):'none');
+    $('sort-'+key).textContent=label+(key===sortKey?(sortDirection===1?' ↑':' ↓'):'');
+  }
+  let sectorFragment=document.createDocumentFragment(),sectors=latest.sector_focus||[];
+  for(let s of sectors){
+    let tr=el('tr'),ticker=el('td');ticker.append(chartLink('AMEX',s.etf,s.etf));tr.append(el('td',s.rank),ticker,el('td',s.sector),el('td',s.score.toFixed(1)));sectorFragment.append(tr);
+  }
+  $('sector-body').replaceChildren(sectorFragment);
+  $('sector-note').textContent=sectors.length?(latest.partial||latest.running?'Provisional: scan not complete.':latest.restored?'Historical scan: '+(sectors[0].session||''):'Session: '+(sectors[0].session||'')):'No qualifying sector evidence yet.';
+  $('stats').textContent=(latest.done||0)+' / '+(latest.total||0)+' scanned · '+all+' qualifying'+(latest.partial?' · Partial':'')+(latest.restored?' · Restored historical results':'');
+  $('export-note').textContent=latest.running||latest.partial?'Partial scan: ranks may change.':all+' qualifying tickers in CSV.';
+  $('copy-all').disabled=!allQualified(latest).length;$('progress').max=latest.total||1;$('progress').value=latest.done||0;$('run').disabled=!!latest.running;$('stop').disabled=!latest.running;$('clear').disabled=$('restore').disabled=!!latest.running;
+  if(latest.error||latest.save_error)$('message').textContent=latest.error||latest.save_error;
+}
+async function copyAll(){
+  let value=tickerList(latest);if(!value)return;
+  let field=$('copy-fallback');field.hidden=true;
+  try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(value);$('copy-message').textContent='Copied '+value.split('\n').length+' tickers.'}
+  catch(e){field.value=value;field.hidden=false;field.focus();field.select();let copied=false;try{copied=document.execCommand('copy')}catch(_){}if(copied){field.hidden=true;$('copy-message').textContent='Copied '+value.split('\n').length+' tickers.'}else $('copy-message').textContent='Select and copy the ticker list below.'}
 }
 async function poll(){if(busy)return;busy=true;try{let r=await fetch('/status',{cache:'no-store'});if(!r.ok)throw Error('Status unavailable');latest=await r.json();render()}catch(e){$('message').textContent=e.message}finally{busy=false}}
-async function act(path){try{let r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});let a=await r.json();if(!r.ok)throw Error(a.error||'Request failed');$('message').textContent=path==='restore'&&!a.restored?'No saved daily research scan':path==='stop'?'Stopping after current batch':path==='scan'?'Scan started':path==='clear'?'Results cleared':'Saved results restored';page=0;await poll()}catch(e){$('message').textContent=e.message}}
-for(let x of ['run','stop','clear','restore'])$(x).onclick=()=>act(x==='run'?'scan':x);for(let x of ['search','status','group'])$(x).oninput=()=>{page=0;render()};$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};poll();setInterval(poll,3000);
+async function act(path){try{let r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});let a=await r.json();if(!r.ok)throw Error(a.error||'Request failed');$('message').textContent=path==='restore'&&!a.restored?'No saved daily research scan':path==='stop'?'Stopping after current batch':path==='scan'?'Scan started':path==='clear'?'Results cleared':'Saved results restored';$('copy-message').textContent='';$('copy-fallback').hidden=true;await poll()}catch(e){$('message').textContent=e.message}}
+for(let x of ['run','stop','clear','restore'])$(x).onclick=()=>act(x==='run'?'scan':x);
+$('search').oninput=render;$('scope').onchange=render;$('copy-all').onclick=copyAll;
+for(let key of ['rank','ticker','score'])$('sort-'+key).onclick=()=>{if(sortKey===key)sortDirection=-sortDirection;else{sortKey=key;sortDirection=key==='score'?-1:1}render()};
+poll();setInterval(poll,3000);
 </script></body></html>
