@@ -1,3 +1,37 @@
+# Mandatory Codebase Optimisation and Engineering Standards
+
+All software development, maintenance, refactoring and feature implementation must comply with the following principles.
+
+1. Analyse the computational time and space complexity of critical algorithms.
+
+2. Select appropriate data structures and algorithms based on actual workload requirements.
+
+3. Eliminate unnecessary nested loops, redundant computations, duplicate records and repeated API requests.
+
+4. Implement appropriate database indexing, efficient queries, batching and caching where justified.
+
+5. Prevent race conditions, overlapping executions, memory leaks and uncontrolled storage growth.
+
+6. Maintain modular architecture, separation of concerns and a single source of truth for business logic.
+
+7. Preserve all existing approved business rules, security controls and functional requirements.
+
+8. Establish performance baselines before implementing significant optimisations.
+
+9. Add or update unit, integration, regression and performance tests.
+
+10. Verify improvements using measurable performance metrics rather than theoretical assumptions alone.
+
+11. Do not introduce unnecessary architectural complexity or premature optimisation.
+
+12. Investigate and resolve all applicable automated test failures before merging.
+
+13. Commit, review, merge, deploy and verify authorised changes in the intended environment.
+
+14. Document the original problem, root cause, implemented correction, benchmark results and any remaining limitations.
+
+No optimisation shall be considered complete until its correctness, reliability and measurable benefits have been verified.
+
 # Active owner directive: simple sortable stock table, copy and ETF sector focus (17 December 2026)
 Display only ranking number, ticker, score /100 and TradingView link per stock. Default top 20; offer all qualifying scope and search; rank/ticker/score sortable. Copy all qualifying distinct tickers in global rank order, symbols only, regardless of visible filters. Keep all-ranked CSV exactly ticker, stock name, ranking number. Show up to four ETF sector research proxies using verified stock breadth and median return, explicitly not ETF returns or fund flow. Retain full evidence backend and all existing qualification, ranking, cache, universe and manual controls. No extra providers or automatic scan. See apps/early-rejection/RESEARCH.md.
 
