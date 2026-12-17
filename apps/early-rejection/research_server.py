@@ -1,13 +1,14 @@
 """Standalone early rejection scanner; no ChatGPT or LLM dependency."""
-import csv, io, json, os, threading, logging
+import csv, io, json, os, threading, logging, zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
-from research_data import universe, evaluate, store, benchmark
+from research_data import universe, evaluate, store, benchmark, cache_path
 from research import VERSION, ranked, STRONG
+from research_cache import cache_status, clear_market_cache
 HERE=Path(__file__).resolve().parent
 lock=threading.RLock(); cancel=threading.Event()
 state={'running':False,'rows':[],'done':0,'total':0}
@@ -15,10 +16,10 @@ def saved(value=None):
     with store().connect() as db:
         db.execute('CREATE TABLE IF NOT EXISTS daily_research_v2_saved (id INTEGER PRIMARY KEY CHECK(id=1),payload TEXT NOT NULL)')
         if value is not None:
-            db.execute('INSERT OR REPLACE INTO daily_research_v2_saved VALUES (1,?)',(json.dumps(value,allow_nan=False),))
+            db.execute('INSERT OR REPLACE INTO daily_research_v2_saved VALUES (1,?)',(zlib.compress(json.dumps(value,allow_nan=False,separators=(',',':')).encode()),))
             return value
         row=db.execute('SELECT payload FROM daily_research_v2_saved WHERE id=1').fetchone()
-        return json.loads(row[0]) if row else None
+        return json.loads(zlib.decompress(row[0]) if isinstance(row[0],bytes) else row[0]) if row else None
 def restore():
     value=saved()
     if value is not None: state.clear(); state.update(value,running=False,restored=True)
@@ -34,7 +35,8 @@ def work(as_of,listings):
                         state['rows'].append(result); state['done']+=1
         with lock:
             state.update(running=False,partial=state['done']<state['total'],unavailable=sum(r['status']=='unavailable' for r in state['rows']),completed_at=datetime.now(timezone.utc).isoformat())
-            try: saved(state)
+            try:
+                state.pop('save_error',None);saved(state)
             except Exception: logging.exception('Could not save scan'); state['save_error']='Save failed; download now.'
     except Exception:
         logging.exception('Early rejection scan failed')
@@ -75,6 +77,11 @@ class Handler(BaseHTTPRequestHandler):
             except (OSError,ValueError): return self.send({'error':'Build receipt unavailable'},503)
         if not self.allowed(): return self.send({'error':'Invalid host'},403)
         if path=='/': return self.send((HERE/'research_dashboard.html').read_text(),mime='text/html')
+        if path=='/cache-status':
+            with lock:
+                try:return self.send(cache_status(cache_path()))
+                except Exception:
+                    logging.exception('Cache status unavailable');return self.send({'error':'Cache status unavailable'},503)
         data=snapshot()
         if path=='/status': return self.send(response_data(data))
         if path=='/results.csv': return self.send(compact_csv(data['rows']),mime='text/csv')
@@ -93,11 +100,25 @@ class Handler(BaseHTTPRequestHandler):
             if self.headers.get_content_type()!='application/json' or not 0<length<4096: raise ValueError('Invalid request')
             body=json.loads(self.rfile.read(length))
             if not isinstance(body,dict): raise ValueError('Expected JSON object')
-            if set(body)-({'as_of'} if path=='/scan' else set()): raise ValueError('Unknown fields')
+            if set(body)-({'as_of'} if path=='/scan' else {'confirm'} if path=='/clear-cache' else set()): raise ValueError('Unknown fields')
+            if path=='/clear-cache' and (body.get('confirm') is not True or origin!=f'{scheme}://{host}'):raise ValueError('Explicit same-origin cache confirmation required')
         except (ValueError,TypeError): return self.send({'error':'Invalid request'},400)
         with lock:
             if path=='/stop': cancel.set(); return self.send({'stopping':state['running']},202)
             if state['running']: return self.send({'error':'Scan already running'},409)
+            if path=='/clear-cache':
+                try:
+                    result=clear_market_cache(cache_path())
+                    store.cache_clear()
+                    benchmark.cache_clear()
+                    if state.get('save_error') and state.get('rows'):
+                        value=dict(state);value.pop('save_error',None)
+                        try:saved(value);state.pop('save_error',None)
+                        except Exception:logging.exception('Could not preserve current scan after clearing cache')
+                    result['current_results_saved']=not bool(state.get('save_error'))
+                    return self.send(result)
+                except Exception:
+                    logging.exception('Cache clear incomplete');return self.send({'error':'Cache clear could not complete safely. Saved results were not targeted; retry after checking storage.'},503)
             if path=='/clear':
                 state.clear(); state.update(running=False,rows=[],done=0,total=0); return self.send({'cleared':True})
             if path=='/restore':
