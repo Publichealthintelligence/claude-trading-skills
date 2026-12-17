@@ -69,7 +69,7 @@ def all_ranked_csv(rows):
 
 def evidence_csv(rows):
     buf=io.StringIO(); w=csv.writer(buf)
-    fields=['status','setup','confirmation_date','support','support_date','support_kind','support_dates','lower_wick_pct','upper_wick_pct','wick_body_ratio','close_position','volume_ratio','distance_pct','distance_from_low_pct','entry_trigger','confirmation_above','invalidation','nearest_resistance','quality_score','rank_score','rank_position','score_components','ranking_version','structure_evidence','reason']
+    fields=['status','setup','confirmation_date','support','support_date','support_kind','support_dates','lower_wick_pct','upper_wick_pct','wick_body_ratio','close_position','volume_ratio','distance_pct','distance_from_low_pct','entry_trigger','confirmation_above','invalidation','nearest_resistance','quality_score','rank_score','rank_position','score_components','ranking_version','reason']
     w.writerow(['ticker','stock name','exchange','groups','provider','source URL','open','high','low','close','volume']+fields)
     candidates=ranked(rows)
     scores={(r.get('venue'),r.get('code')):s for r,s in candidates}
@@ -79,7 +79,7 @@ def evidence_csv(rows):
             if not s.get('setup'):continue
             key=(r.get('venue'),r.get('code'))
             scored=scores.get(key,{})
-            s=dict(s,rank_score=scored.get('rank_score'),rank_position=positions.get(key),score_components=json.dumps(scored['score_components'],sort_keys=True) if 'score_components' in scored else None,ranking_version=scored.get('ranking_version'),structure_evidence=json.dumps(s['structure_evidence'],sort_keys=True) if s.get('structure_evidence') else None)
+            s=dict(s,rank_score=scored.get('rank_score'),rank_position=positions.get(key),score_components=json.dumps(scored['score_components'],sort_keys=True) if 'score_components' in scored else None,ranking_version=scored.get('ranking_version'))
             w.writerow([safe(v) for v in [r['symbol'],r['company'],r.get('venue'),'; '.join(r.get('groups',[])),r.get('provider'),r.get('source_url')]+[s.get('signal_ohlcv',{}).get(k) for k in ('open','high','low','close','volume')]+[s.get(k) for k in fields]])
     return buf.getvalue()
 def response_data(data):
@@ -92,7 +92,7 @@ def response_data(data):
         key=(r.get('venue'),r.get('code'))
         score=scores.get(key)
         rows.append(dict(r,setups=[dict(score,rank_position=positions.get(key)) if score is not None and s.get('status') in STRONG else s for s in r.get('setups',[])]))
-    return dict(data,rows=rows,requires_structural_rescan=any((s.get('structure_evidence') or {}).get('version')!=RANKING_VERSION for _,s in candidates),sector_focus=sector_focus(data['rows']),strong_count=len(candidates),distinct_strong_count=len(unique),ranking_version=RANKING_VERSION,rank_weights=RANK_WEIGHTS,
+    return dict(data,rows=rows,sector_focus=sector_focus(data['rows']),strong_count=len(candidates),distinct_strong_count=len(unique),ranking_version=RANKING_VERSION,rank_weights=RANK_WEIGHTS,
         ranked=[dict(listing={k:v for k,v in r.items() if k!='setups'},setup=s) for r,s in unique[:20]])
 class Handler(BaseHTTPRequestHandler):
     def send(self,data,code=200,mime='application/json',filename=None):
