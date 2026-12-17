@@ -1,0 +1,54 @@
+import unittest
+from unittest.mock import patch
+from tempfile import TemporaryDirectory
+from pathlib import Path
+from research import discover
+from research_examples import history
+import research_server as server
+import research_data as data
+from datetime import date
+from market_store import MarketStore
+class ResearchIntegrationTests(unittest.TestCase):
+    def test_exports_rank_and_archives(self):
+        r=dict(symbol='TEST',company='Example',venue='NYSE',code='TEST',groups=['Group'],market_cutoff='2026-12-16',status='evaluated',setups=[discover(history('APLD'))])
+        self.assertIn('TEST',server.compact_csv([r]))
+        self.assertIn('support_kind',server.evidence_csv([r]))
+        self.assertEqual(server.response_data({'rows':[r]})['ranked'][0]['setup']['status'],'strong_await_pullback')
+        with TemporaryDirectory() as tmp:
+            db=MarketStore(Path(tmp)/'ohlcv.sqlite3')
+            with db.connect() as con:
+                con.execute('CREATE TABLE daily_discovery_v1_saved (id INTEGER PRIMARY KEY,payload TEXT NOT NULL)')
+                con.execute("INSERT INTO daily_discovery_v1_saved VALUES (1,'old')")
+            with patch.object(server,'store',return_value=db):
+                self.assertIsNone(server.saved())
+                server.saved({'rows':[r]})
+                self.assertEqual(server.saved()['rows'][0]['symbol'],'TEST')
+                with db.connect() as con:self.assertEqual(con.execute('SELECT payload FROM daily_discovery_v1_saved').fetchone()[0],'old')
+    def test_daily_provider_and_single_setup(self):
+        rows=history('APLD')
+        days=[b[0] for b in rows]
+        row=dict(symbol='TEST',company='Example',venue='NASDAQ',code='TEST',instrument='Stock',groups=['Group'])
+        with patch.object(data,'calendar',return_value=(days[-1],None,days)),patch.object(data,'store') as cache:
+            cache.return_value.get.return_value=('Yahoo Finance','USD',rows,'https://example.com','verified cache')
+            result=data.evaluate(row,'2026-12-16')
+            self.assertEqual(result['status'],'evaluated')
+            self.assertEqual(len(result['setups']),1)
+            self.assertEqual(result['setups'][0]['timeframe'],'daily')
+            self.assertEqual(result['setups'][0]['status'],'strong_await_pullback')
+    def test_work_and_controls_do_not_run_weekly(self):
+        row=dict(symbol='TEST',company='Example',venue='NYSE',code='TEST',groups=['Group'])
+        result=dict(row,status='evaluated',setups=[discover(history('APLD'))])
+        old=server.snapshot()
+        try:
+            server.state.clear();server.state.update(running=True,rows=[],done=0,total=1)
+            server.cancel.clear()
+            with patch.object(server,'benchmark',return_value={}),patch.object(server,'evaluate',return_value=result) as evaluate,patch.object(server,'saved') as saved:
+                server.work('2026-12-16',[row])
+                evaluate.assert_called_once_with(row,'2026-12-16',{})
+                self.assertEqual(server.state['done'],1)
+                self.assertFalse(server.state['running'])
+                self.assertFalse(server.state['partial'])
+                saved.assert_called_once()
+        finally:
+            server.state.clear();server.state.update(old);server.cancel.clear()
+if __name__=='__main__':unittest.main()
