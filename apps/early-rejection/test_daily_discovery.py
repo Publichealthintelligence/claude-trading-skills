@@ -26,7 +26,7 @@ class DailyDiscoveryTests(unittest.TestCase):
         r=discover(fixture((102.5,103,99.5,102.2,150)))
         self.assertEqual(r['status'],'daily_candidate',r)
     def test_ordinary_green_not_signal(self):
-        r=discover(fixture((102,106,101,105,150)))
+        r=discover(fixture((102,106,101,104,150)))
         self.assertNotEqual(r['status'],'daily_candidate',r)
     def test_extended_is_watchlist(self):
         r=discover(fixture((106,110,99.5,109,200)))
