@@ -34,10 +34,14 @@ def _usage(db, path):
 
 def cache_status(path):
     path=Path(path)
-    fs=shutil.disk_usage(path.parent)
+    directory=next(p for p in (path.parent,*path.parent.parents) if p.exists())
+    fs=shutil.disk_usage(directory)
     if not path.exists():
         return dict(cached_listings=0,market_payload_bytes=0,reusable_database_bytes=0,storage_total_bytes=fs.total,storage_used_bytes=fs.used,storage_free_bytes=fs.free,retention_sessions=RETAIN_SESSIONS,retrieval_days=RETRIEVAL_DAYS,cache_budget_bytes=MAX_CACHE_BYTES,reserve_bytes=RESERVE_BYTES)
     with closing(sqlite3.connect(path,timeout=30)) as db:
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='snapshots'").fetchone() is None:
+            page=db.execute('PRAGMA page_size').fetchone()[0]
+            return dict(cached_listings=0,market_payload_bytes=0,reusable_database_bytes=db.execute('PRAGMA freelist_count').fetchone()[0]*page,storage_total_bytes=fs.total,storage_used_bytes=fs.used,storage_free_bytes=fs.free,retention_sessions=RETAIN_SESSIONS,retrieval_days=RETRIEVAL_DAYS,cache_budget_bytes=MAX_CACHE_BYTES,reserve_bytes=RESERVE_BYTES)
         return _usage(db,path)
 
 def clear_market_cache(path):
@@ -48,6 +52,8 @@ def clear_market_cache(path):
     path=Path(path)
     if not path.exists():return dict(cache_status(path),cleared=True,removed=0,compacted=False)
     before=cache_status(path)
+    if not before['cached_listings']:
+        return dict(before,cleared=True,removed=0,compacted=False)
     with closing(sqlite3.connect(path,timeout=30)) as db:
         _checkpoint(db)
         # One row per transaction keeps WAL growth bounded with almost no disk headroom.
@@ -84,8 +90,9 @@ def clear_market_cache(path):
         logging.warning('Physical compaction unavailable; cleared pages remain reusable',exc_info=True)
     finally:
         if tmp:
-            try:os.unlink(tmp)
-            except FileNotFoundError:pass
+            for name in (tmp,tmp+'-journal',tmp+'-wal',tmp+'-shm'):
+                try:os.unlink(name)
+                except FileNotFoundError:pass
     return dict(cache_status(path),cleared=True,removed=before['cached_listings'],compacted=compacted)
 
 class DailyMarketStore(MarketStore):

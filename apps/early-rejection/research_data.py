@@ -11,11 +11,13 @@ from research import discover
 TEMPLATE=HERE.with_name('weekly-reversal-pr2')/'stock_groups_template.csv'
 def universe():
     return feeds.universe(feeds.csv_values(TEMPLATE.read_text(encoding='utf-8-sig')))
-@lru_cache(maxsize=1)
-def store():
+def cache_path():
     path=os.environ.get('SCANNER_CACHE_PATH')
     mount=os.environ.get('RAILWAY_VOLUME_MOUNT_PATH')
-    return DailyMarketStore(path or (str(Path(mount)/'ohlcv.sqlite3') if mount else '/tmp/stock-scanner/ohlcv.sqlite3'))
+    return Path(path or (str(Path(mount)/'ohlcv.sqlite3') if mount else '/tmp/stock-scanner/ohlcv.sqlite3'))
+@lru_cache(maxsize=1)
+def store():
+    return DailyMarketStore(cache_path())
 @lru_cache(maxsize=128)
 def calendar(venue, cutoff):
     return feeds.exchange_sessions(venue,cutoff,history_days=3000,completed_daily=True)

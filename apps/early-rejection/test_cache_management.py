@@ -46,4 +46,16 @@ class CacheManagementTests(unittest.TestCase):
             with patch('research_cache.tempfile.mkstemp',side_effect=OSError('no space')):
                 r=clear_market_cache(db.path)
             self.assertFalse(r['compacted']);self.assertEqual(r['cached_listings'],0)
+    def test_missing_cache_and_no_market_table(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'absent'/'test.sqlite3'
+            self.assertEqual(cache_status(path)['cached_listings'],0)
+            self.assertEqual(clear_market_cache(path)['removed'],0)
+            path.parent.mkdir()
+            with sqlite3.connect(path) as c:
+                c.execute('CREATE TABLE saved_results(payload TEXT)')
+                c.execute("INSERT INTO saved_results VALUES('preserved')")
+            self.assertEqual(clear_market_cache(path)['removed'],0)
+            with sqlite3.connect(path) as c:
+                self.assertEqual(c.execute('SELECT payload FROM saved_results').fetchone()[0],'preserved')
 if __name__=='__main__':unittest.main()

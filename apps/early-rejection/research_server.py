@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
-from research_data import universe, evaluate, store, benchmark
+from research_data import universe, evaluate, store, benchmark, cache_path
 from research import VERSION, ranked, STRONG
 from research_cache import cache_status, clear_market_cache
 HERE=Path(__file__).resolve().parent
@@ -79,7 +79,7 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/': return self.send((HERE/'research_dashboard.html').read_text(),mime='text/html')
         if path=='/cache-status':
             with lock:
-                try:return self.send(cache_status(store().path))
+                try:return self.send(cache_status(cache_path()))
                 except Exception:
                     logging.exception('Cache status unavailable');return self.send({'error':'Cache status unavailable'},503)
         data=snapshot()
@@ -108,8 +108,8 @@ class Handler(BaseHTTPRequestHandler):
             if state['running']: return self.send({'error':'Scan already running'},409)
             if path=='/clear-cache':
                 try:
-                    path_db=store().path
-                    result=clear_market_cache(path_db)
+                    result=clear_market_cache(cache_path())
+                    store.cache_clear()
                     benchmark.cache_clear()
                     if state.get('save_error') and state.get('rows'):
                         value=dict(state);value.pop('save_error',None)
