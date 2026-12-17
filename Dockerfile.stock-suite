@@ -1,4 +1,4 @@
-# Weekly A1 active engine; archived engines remain unchanged.
+# Daily reversal research active; archived engines and tests remain unchanged.
 FROM python:3.12-slim
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
@@ -14,4 +14,4 @@ RUN python -m unittest discover -s apps/weekly-reversal-pr2 -p 'test_*.py' && py
 COPY apps/early-rejection apps/early-rejection
 RUN python -m unittest discover -v -s apps/early-rejection -p 'test_*.py' && python -m compileall -q apps/early-rejection && python apps/early-rejection/validation_replay.py && python apps/early-rejection/a1_replay.py
 USER root
-CMD ["python","apps/early-rejection/start.py"]
+CMD ["python","apps/early-rejection/research_start.py"]

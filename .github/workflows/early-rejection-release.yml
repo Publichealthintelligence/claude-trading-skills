@@ -1,9 +1,9 @@
-name: Weekly A1 release gates
+name: Daily research release gates
 on:
   pull_request:
     branches: ['trial/wyckoff-bullish']
   push:
-    branches: ['feature/weekly-a1-structure']
+    branches: ['feature/daily-research-only', 'trial/wyckoff-bullish']
 permissions:
   contents: read
 jobs:
@@ -22,5 +22,5 @@ jobs:
             if curl -fsS http://127.0.0.1:8080/health -o health.json; then break; fi
             sleep 1
           done
-          python -c 'import json; d=json.load(open("health.json")); assert d["scanner"]=="weekly-a1-structure-v1" and d["ai_required"] is False'
-          curl -fsS http://127.0.0.1:8080/ | grep -q 'A1 Weekly Structure Scanner'
+          python -c 'import json; d=json.load(open("health.json")); assert d["scanner"]=="daily-reversal-research-v2" and d["ai_required"] is False'
+          curl -fsS http://127.0.0.1:8080/ | grep -q 'Daily Bullish Reversal Scanner'
