@@ -71,7 +71,7 @@ def discover(bars):
         support_tolerance_pct=100*tol,distance_pct=distance,distance_from_low_pct=origin_distance,
         volume_ratio=rv,entry_trigger=c,confirmation_above=h,invalidation=l,origin_low=l,entry_zone_high=h,
         pullback_zone=[max(l,floor*(1-tol)),min(c,max(floor,l)+.5*atr)],nearest_resistance=nearest,
-        risk_reward_at_close=(nearest-c)/(c-l) if nearest and c>l else None,quality_score=score,structure_evidence=structural_sequence(bars[-81:],floor,tol,atr,rv),**evidence)
+        risk_reward_at_close=(nearest-c)/(c-l) if nearest and c>l else None,quality_score=score,structure_evidence=best_structural_sequence(bars[-81:],candidates,atr,rv),**evidence)
 
 def number(value):
     return float(value) if isinstance(value,(int,float)) and isfinite(value) else None
@@ -135,6 +135,22 @@ def structural_sequence(bars,floor,tol,atr,rv):
             break
     if candidates:return max(candidates,key=lambda x:x[0])[1]
     return result
+
+def best_structural_sequence(bars,candidates,atr,rv):
+    """Choose the strongest chronological sequence among independently verified support levels.
+    Never prefer an arbitrary support solely because it resembles a reference screenshot.
+    """
+    stages={'rejection_only':0,'first_retest':1,'double_retest':2,'A+':3}
+    distinct={}
+    for quality,floor,tol,*_ in candidates:
+        key=(floor,tol)
+        if key not in distinct or quality>distinct[key]:distinct[key]=quality
+    evaluated=[]
+    for (floor,tol),quality in distinct.items():
+        e=structural_sequence(bars,floor,tol,atr,rv)
+        e.update(defended_support=floor,support_tolerance_pct=100*tol)
+        evaluated.append(((stages[e['stage']],quality),e))
+    return max(evaluated,key=lambda x:x[0])[1]
 
 def quality_components(row,s,peers):
     """Structural priority: every fully evidenced A+ scores at least 80; other setups <=75."""
