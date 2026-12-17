@@ -41,7 +41,7 @@ def evaluate(row,as_of,spy=None):
                 raise ValueError('Missing recent daily sessions')
             setups=[discover(bars)]
             if setups[0]['status']=='unavailable': raise ValueError(setups[0]['reason'])
-            return dict(result,status='evaluated',setups=setups,latest_close=bars[-1][4],market_cutoff=cutoff,currency=currency,provider=provider,source_url=url,data_access=access,attempts=attempts,benchmark=relative_context(row,bars,spy or {}))
+            return dict(result,status='evaluated',setups=setups,latest_close=bars[-1][4],daily_change_pct=100*(bars[-1][4]/bars[-2][4]-1),market_cutoff=cutoff,currency=currency,provider=provider,source_url=url,data_access=access,attempts=attempts,benchmark=relative_context(row,bars,spy or {}))
         except Exception as e:
             attempts.append({'provider':provider,'reason':type(e).__name__+': '+str(e)[:160]})
     return dict(result,status='unavailable',reason='No verified daily history',attempts=attempts)
