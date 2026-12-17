@@ -60,6 +60,13 @@ def compact_csv(rows):
     buf=io.StringIO(); w=csv.writer(buf); w.writerow(['ticker','stock name','setup type'])
     for r,s in shortlist(rows):w.writerow([safe(r['symbol']),safe(r['company']),safe(s['setup'])])
     return buf.getvalue()
+def all_ranked_csv(rows):
+    """Export all distinct qualifying stocks, with the global opportunity rank."""
+    buf=io.StringIO(); w=csv.writer(buf); w.writerow(['ticker','stock name','ranking number'])
+    for r,s in distinct_ranked(ranked(rows)):
+        w.writerow([safe(r['symbol']),safe(r['company']),s['rank_position']])
+    return buf.getvalue()
+
 def evidence_csv(rows):
     buf=io.StringIO(); w=csv.writer(buf)
     fields=['status','setup','confirmation_date','support','support_date','support_kind','support_dates','lower_wick_pct','upper_wick_pct','wick_body_ratio','close_position','volume_ratio','distance_pct','distance_from_low_pct','entry_trigger','confirmation_above','invalidation','nearest_resistance','quality_score','rank_score','rank_position','score_components','ranking_version','reason']
@@ -88,9 +95,11 @@ def response_data(data):
     return dict(data,rows=rows,strong_count=len(candidates),distinct_strong_count=len(unique),ranking_version=RANKING_VERSION,rank_weights=RANK_WEIGHTS,
         ranked=[dict(listing={k:v for k,v in r.items() if k!='setups'},setup=s) for r,s in unique[:20]])
 class Handler(BaseHTTPRequestHandler):
-    def send(self,data,code=200,mime='application/json'):
+    def send(self,data,code=200,mime='application/json',filename=None):
         raw=(json.dumps(data,allow_nan=False) if mime=='application/json' else data).encode()
-        self.send_response(code); self.send_header('Content-Type',mime+'; charset=utf-8'); self.send_header('Content-Length',str(len(raw))); self.send_header('X-Content-Type-Options','nosniff'); self.send_header('Cache-Control','no-store'); self.end_headers(); self.wfile.write(raw)
+        self.send_response(code); self.send_header('Content-Type',mime+'; charset=utf-8'); self.send_header('Content-Length',str(len(raw))); self.send_header('X-Content-Type-Options','nosniff'); self.send_header('Cache-Control','no-store'); 
+        if filename: self.send_header('Content-Disposition',f'attachment; filename="{filename}"')
+        self.end_headers(); self.wfile.write(raw)
     def allowed(self):
         return self.headers.get('Host') in {f'localhost:{self.server.server_port}',f'127.0.0.1:{self.server.server_port}',os.environ.get('RAILWAY_PUBLIC_DOMAIN')}
     def do_GET(self):
@@ -103,6 +112,10 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/': return self.send((HERE/'research_dashboard.html').read_text(),mime='text/html')
         data=snapshot()
         if path=='/status': return self.send(response_data(data))
+        if path=='/ranked.csv':
+            partial=data.get('running') or data.get('partial') or data.get('done',0)<data.get('total',0)
+            filename='all-qualifying-stocks-partial.csv' if partial else 'all-qualifying-stocks.csv'
+            return self.send(all_ranked_csv(data['rows']),mime='text/csv',filename=filename)
         if path=='/results.csv': return self.send(compact_csv(data['rows']),mime='text/csv')
         if path=='/discovery.csv': return self.send(evidence_csv(data['rows']),mime='text/csv')
         if path=='/evidence.csv': return self.send(evidence_csv(data['rows']),mime='text/csv')
