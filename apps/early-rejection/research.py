@@ -3,8 +3,8 @@ from math import isfinite
 from statistics import mean, median
 
 VERSION = 'daily-reversal-research-v2'
-RANKING_VERSION = 'weighted-quality-v1'
-RANK_WEIGHTS = dict(structure=25,rejection=20,sweep_reclaim=15,group_momentum=15,volume=10,entry_risk_reward=10,freshness=5)
+RANKING_VERSION = 'structural-retest-v2'
+RANK_WEIGHTS = dict(structure=30,retests=25,supply_exhaustion=25,rejection=10,accumulation=5,entry_risk_reward=3,group_momentum=2)
 STRONG = frozenset(('strong_near_support','strong_await_pullback'))
 
 def positive(x):
@@ -71,7 +71,7 @@ def discover(bars):
         support_tolerance_pct=100*tol,distance_pct=distance,distance_from_low_pct=origin_distance,
         volume_ratio=rv,entry_trigger=c,confirmation_above=h,invalidation=l,origin_low=l,entry_zone_high=h,
         pullback_zone=[max(l,floor*(1-tol)),min(c,max(floor,l)+.5*atr)],nearest_resistance=nearest,
-        risk_reward_at_close=(nearest-c)/(c-l) if nearest and c>l else None,quality_score=score,**evidence)
+        risk_reward_at_close=(nearest-c)/(c-l) if nearest and c>l else None,quality_score=score,structure_evidence=best_structural_sequence(bars[-81:],candidates,atr,rv),**evidence)
 
 def number(value):
     return float(value) if isinstance(value,(int,float)) and isfinite(value) else None
@@ -79,41 +79,105 @@ def number(value):
 def clamp(value):
     return min(1.,max(0.,value))
 
+def structural_sequence(bars,floor,tol,atr,rv):
+    """Confirmed prior swing break, distinct defended-support tests and thin stress candle.
+    A deep support retest below the broken high is not a retest of that high.
+    All pivots, breakout and first test must precede the signal.
+    """
+    result=dict(version='structural-retest-v2',stage='rejection_only',breakout_date=None,
+        external_high=None,retest_dates=[],stress_confirmed=False,body_fraction=None,
+        volume_ratio=rv,breakout_volume_ratio=None,retest_of_breakout_level=False)
+    if len(bars)<21 or not positive(atr):return result
+    last=len(bars)-1
+    d,o,h,l,c,v=bars[-1]
+    if h<=l:return result
+    body=abs(c-o)/(h-l)
+    lower=(min(o,c)-l)/(h-l); loc=(c-l)/(h-l)
+    result['body_fraction']=round(body,4)
+    candidates=[]
+    for j in range(2,last-4):
+        pivot=bars[j][2]
+        if pivot!=max(b[2] for b in bars[j-2:j+3]) or not any(b[2]<pivot for b in bars[j-2:j]) or not any(b[2]<pivot for b in bars[j+1:j+3]):continue
+        # A meaningful intervening decline, not a local wiggle.
+        for k in range(j+3,last-2):
+            if last-k>30:continue
+            if bars[k-1][4]>pivot or bars[k][4]<=pivot+.10*atr:continue
+            if pivot-min(b[3] for b in bars[j+1:k])<max(.08*pivot,1.5*atr):continue
+            if any(b[4]>pivot+.10*atr for b in bars[j+1:k]):continue
+            if bars[k][4]<floor+max(.05*floor,atr):continue
+            # The defended floor must already exist in the base before the break.
+            if not any(abs(b[3]/floor-1)<=tol for b in bars[j+1:k]):continue
+            if any(b[4]<floor*(1-tol) for b in bars[k+1:]):continue
+            tests=[];armed=True;rebound=None
+            for t in range(k+1,last+1):
+                b=bars[t]
+                touch=floor*(1-tol)<=b[3]<=floor*(1+tol) and b[4]>=floor*(1-tol)
+                if armed and touch:
+                    tests.append(t);armed=False
+                elif not armed and b[4]>=floor+max(.05*floor,atr):
+                    armed=True;rebound=t
+            # Latest candle must belong to the final test, not a runaway bounce.
+            active=bool(tests) and last-tests[-1]<=3 and not armed and floor*(1-tol)<=l<=floor*(1+tol) and c>floor
+            if not active:continue
+            first=tests[0]
+            breakout_vols=[b[5] for b in bars[k:first] if positive(b[5])]
+            phase_ratio=v/mean(breakout_vols) if positive(v) and len(breakout_vols)>=2 else None
+            earlier_vols=[b[5] for b in bars[tests[0]:tests[0]+2] if positive(b[5])] if len(tests)>=2 else []
+            first_ratio=v/mean(earlier_vols) if positive(v) and len(earlier_vols)==2 else None
+            stress=len(tests)>=2 and body<=.20 and lower>=.50 and loc>=.65 and rv is not None and rv<=.80 and phase_ratio is not None and phase_ratio<=.80 and first_ratio is not None and first_ratio<=.90
+            stage='A+' if stress else 'double_retest' if len(tests)>=2 else 'first_retest'
+            score=(int(stress),min(len(tests),2),pivot,k)
+            candidates.append((score,dict(result,stage=stage,breakout_date=bars[k][0],external_high=pivot,
+                breakout_close=bars[k][4],retest_dates=[bars[t][0] for t in tests],stress_confirmed=stress,
+                breakout_volume_ratio=round(phase_ratio,4) if phase_ratio is not None else None,
+                first_test_volume_ratio=round(first_ratio,4) if first_ratio is not None else None,
+                retest_of_breakout_level=abs(floor/pivot-1)<=tol)))
+            break
+    if candidates:return max(candidates,key=lambda x:x[0])[1]
+    return result
+
+def best_structural_sequence(bars,candidates,atr,rv):
+    """Choose the strongest chronological sequence among independently verified support levels.
+    Never prefer an arbitrary support solely because it resembles a reference screenshot.
+    """
+    stages={'rejection_only':0,'first_retest':1,'double_retest':2,'A+':3}
+    distinct={}
+    for quality,floor,tol,*_ in candidates:
+        key=(floor,tol)
+        if key not in distinct or quality>distinct[key]:distinct[key]=quality
+    evaluated=[]
+    for (floor,tol),quality in distinct.items():
+        e=structural_sequence(bars,floor,tol,atr,rv)
+        e.update(defended_support=floor,support_tolerance_pct=100*tol)
+        evaluated.append(((stages[e['stage']],quality),e))
+    return max(evaluated,key=lambda x:x[0])[1]
+
 def quality_components(row,s,peers):
-    """Bounded additive research score. Missing evidence earns no invented points."""
-    kind=s.get('support_kind')
-    touches=number(s.get('independent_touches'))
-    structure=(15 if kind=='established pivot' else 11 if kind=='recent repeated support' else 0)
-    structure+=10*clamp((touches or 0)/3)
+    """Structural priority: every fully evidenced A+ scores at least 80; other setups <=75."""
+    e=s.get('structure_evidence') or {}
+    verified=e.get('version')==RANKING_VERSION and e.get('stage') in ('first_retest','double_retest','A+')
+    tests=min(2,len(e.get('retest_dates',[]))) if verified else 0
+    structure=30 if verified else 0
+    retests=12.5*tests
+    supply=25 if verified and tests==2 and e.get('stage')=='A+' and e.get('stress_confirmed') is True else 0
     wick=number(s.get('lower_wick_pct'))
     loc=number(s.get('close_position'))
     shape=clamp(wick/75) if wick is not None else 0.
-    pattern=s.get('setup','')
-    if 'Bullish engulfing' in pattern or 'Bullish outside bar' in pattern:
+    if 'Bullish engulfing' in s.get('setup','') or 'Bullish outside bar' in s.get('setup',''):
         ohlc=s.get('signal_ohlcv') or {}
         o,h,l,c=(number(ohlc.get(k)) for k in ('open','high','low','close'))
         if None not in (o,h,l,c) and h>l:shape=max(shape,clamp((c-o)/(h-l)/.75))
-    rejection=12*shape+8*clamp(loc or 0)
-    ohlc=s.get('signal_ohlcv') or {}
-    low,close,floor=(number(v) for v in (ohlc.get('low'),ohlc.get('close'),s.get('support')))
-    swept=None not in (low,close,floor) and low<floor<close
-    sweep_reclaim=15*clamp(loc or 0) if swept else 0.
-    # Same-session peer breadth and median return, not actual fund flows.
-    momentum=max((8*clamp(p['strong']/p['evaluated']/.20)+
-                  (7*clamp(p['median_daily_change_pct']/3) if p['median_daily_change_pct'] is not None else 0.)
-                  for p in peers if p['evaluated']>=3),default=0.)
-    rv=number(s.get('volume_ratio'))
-    volume=10*clamp(rv/2) if rv is not None else 0.
-    distance=number(s.get('distance_pct'))
-    origin=number(s.get('distance_from_low_pct'))
-    proximity=6*clamp(1-max(0,distance,origin)/20) if None not in (distance,origin) else 0.
+    rejection=6*shape+4*clamp(loc or 0)
+    kind=s.get('support_kind')
+    accumulation=(3 if kind=='established pivot' else 2 if kind=='recent repeated support' else 0)+2*clamp((number(s.get('independent_touches')) or 0)/3)
+    distance=number(s.get('distance_pct'));origin=number(s.get('distance_from_low_pct'))
     rr=number(s.get('risk_reward_at_close'))
-    if rr is None and None not in (low,close):
-        resistance=number(s.get('nearest_resistance'))
-        if resistance is not None and close>low:rr=(resistance-close)/(close-low)
-    entry=proximity+4*clamp(rr/3) if rr is not None else proximity
-    freshness=5. if s.get('confirmation_date') and s['confirmation_date']==row.get('market_cutoff') else 0.
-    values=(structure,rejection,sweep_reclaim,momentum,volume,entry,freshness)
+    entry=2*clamp(1-max(0,distance,origin)/20) if None not in (distance,origin) else 0.
+    entry+=clamp(rr/3) if rr is not None else 0.
+    momentum=max((1*clamp(p['strong']/p['evaluated']/.20)+
+                  (clamp(p['median_daily_change_pct']/3) if p['median_daily_change_pct'] is not None else 0.)
+                  for p in peers if p['evaluated']>=3),default=0.)
+    values=(structure,retests,supply,rejection,accumulation,entry,momentum)
     return {k:round(min(RANK_WEIGHTS[k],max(0.,v)),2) for k,v in zip(RANK_WEIGHTS,values)}
 
 def ranked(rows):

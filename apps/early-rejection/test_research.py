@@ -46,9 +46,9 @@ class ResearchTests(unittest.TestCase):
         row=dict(symbol='A',venue='NASDAQ',code='A',groups=['G'],market_cutoff='2026-12-16',status='evaluated',daily_change_pct=3,setups=[dict(status='strong_near_support',setup='test')])
         others=[dict(row,symbol=t,code=t) for t in ('B','C')]
         s=ranked([row,*others])[0][1]
-        self.assertEqual(s['score_components']['group_momentum'],15)
-        self.assertEqual(s['score_components']['volume'],0)
-        self.assertEqual(s['score_components']['freshness'],0)
+        self.assertEqual(s['score_components']['group_momentum'],2)
+        self.assertEqual(s['score_components']['supply_exhaustion'],0)
+        self.assertEqual(s['score_components']['structure'],0)
         self.assertEqual(ranked([row])[0][1]['score_components']['group_momentum'],0)
     def test_reference_scores_preserve_entry_safeguard(self):
         rows=[dict(symbol=t,venue='NASDAQ',code=t,groups=['Reference'],market_cutoff='2026-12-16',status='evaluated',setups=[discover(history(t))]) for t in DATA]
@@ -56,4 +56,31 @@ class ResearchTests(unittest.TestCase):
         self.assertEqual(len(result),len(DATA))
         self.assertTrue(all(s['status']=='strong_await_pullback' for _,s in result))
         self.assertTrue(all(s['rank_score']>0 for _,s in result))
+        self.assertEqual(result[0][0]['symbol'],'HUT')
+        self.assertEqual(result[0][1]['structure_evidence']['stage'],'A+')
+    def test_structure_replay_and_price_scale_invariance(self):
+        bars=history('HUT'); s=discover(bars); e=s['structure_evidence']
+        self.assertEqual(e['stage'],'A+')
+        self.assertEqual(e['breakout_date'],'2026-12-01')
+        self.assertEqual(e['retest_dates'],['2026-12-07','2026-12-14'])
+        self.assertFalse(e['retest_of_breakout_level'])
+        self.assertLess(e['body_fraction'],.03)
+        self.assertLess(e['volume_ratio'],.60)
+        for scale in (.1,10):
+            scaled=[(d,o*scale,h*scale,l*scale,c*scale,v*3) for d,o,h,l,c,v in bars]
+            es=discover(scaled)['structure_evidence']
+            self.assertEqual(es['stage'],'A+')
+            self.assertEqual(es['retest_dates'],e['retest_dates'])
+        row=dict(symbol='UNRELATED',venue='NYSE',code='UNRELATED',status='evaluated',groups=[],setups=[s])
+        self.assertGreaterEqual(ranked([row])[0][1]['rank_score'],80)
+        hot=[*bars[:-1],(*bars[-1][:-1],bars[-1][-1]*5)]
+        self.assertNotEqual(discover(hot)['structure_evidence']['stage'],'A+')
+        unknown=[*bars[:-1],(*bars[-1][:-1],None)]
+        self.assertNotEqual(discover(unknown)['structure_evidence']['stage'],'A+')
+        other=discover(history('CORZ'))
+        self.assertEqual(other['structure_evidence']['stage'],'rejection_only')
+        row2=dict(row,symbol='OTHER',code='OTHER',setups=[other])
+        self.assertEqual(ranked([row2,row])[0][0]['symbol'],'UNRELATED')
+        legacy=dict(s);legacy.pop('structure_evidence')
+        self.assertLessEqual(ranked([dict(row,setups=[legacy])])[0][1]['rank_score'],20)
 if __name__=='__main__':unittest.main()
