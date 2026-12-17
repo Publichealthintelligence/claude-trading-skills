@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
 from research_data import universe, evaluate, store, benchmark
-from research import VERSION, ranked, STRONG
+from research import VERSION, ranked, STRONG, RANKING_VERSION, RANK_WEIGHTS
 HERE=Path(__file__).resolve().parent
 lock=threading.RLock(); cancel=threading.Event()
 state={'running':False,'rows':[],'done':0,'total':0}
@@ -44,16 +44,17 @@ def snapshot():
         return dict(state,rows=list(state['rows']))
 def safe(v):
     return "'"+v if isinstance(v,str) and v.startswith(('=','+','-','@','\t','\r')) else v
-def shortlist(rows):
-    """At most twenty distinct tickers; actionable strong setups first."""
-    candidates=sorted(ranked(rows),key=lambda x:(x[1]['status']!='strong_near_support',-x[1]['rank_score'],x[0].get('venue',''),x[0].get('code','')))
+def distinct_ranked(candidates):
+    """Best listing per ticker, sorted on quality rather than entry readiness."""
     seen=set(); out=[]
     for row,setup in candidates:
         symbol=row['symbol'].upper()
         if symbol in seen: continue
-        seen.add(symbol); out.append((row,setup))
-        if len(out)==20: break
+        seen.add(symbol); out.append((row,dict(setup,rank_position=len(out)+1)))
     return out
+
+def shortlist(rows):
+    return distinct_ranked(ranked(rows))[:20]
 
 def compact_csv(rows):
     buf=io.StringIO(); w=csv.writer(buf); w.writerow(['ticker','stock name','setup type'])
@@ -61,17 +62,31 @@ def compact_csv(rows):
     return buf.getvalue()
 def evidence_csv(rows):
     buf=io.StringIO(); w=csv.writer(buf)
-    fields=['status','setup','confirmation_date','support','support_date','support_kind','support_dates','lower_wick_pct','upper_wick_pct','wick_body_ratio','close_position','volume_ratio','distance_pct','distance_from_low_pct','entry_trigger','confirmation_above','invalidation','nearest_resistance','quality_score','rank_score','reason']
+    fields=['status','setup','confirmation_date','support','support_date','support_kind','support_dates','lower_wick_pct','upper_wick_pct','wick_body_ratio','close_position','volume_ratio','distance_pct','distance_from_low_pct','entry_trigger','confirmation_above','invalidation','nearest_resistance','quality_score','rank_score','rank_position','score_components','ranking_version','reason']
     w.writerow(['ticker','stock name','exchange','groups','provider','source URL','open','high','low','close','volume']+fields)
-    scores={(r.get('venue'),r.get('code')):s['rank_score'] for r,s in ranked(rows)}
+    candidates=ranked(rows)
+    scores={(r.get('venue'),r.get('code')):s for r,s in candidates}
+    positions={(r.get('venue'),r.get('code')):s['rank_position'] for r,s in distinct_ranked(candidates)}
     for r in rows:
         for s in r.get('setups',[]):
             if not s.get('setup'):continue
-            s=dict(s,rank_score=scores.get((r.get('venue'),r.get('code'))))
+            key=(r.get('venue'),r.get('code'))
+            scored=scores.get(key,{})
+            s=dict(s,rank_score=scored.get('rank_score'),rank_position=positions.get(key),score_components=json.dumps(scored['score_components'],sort_keys=True) if 'score_components' in scored else None,ranking_version=scored.get('ranking_version'))
             w.writerow([safe(v) for v in [r['symbol'],r['company'],r.get('venue'),'; '.join(r.get('groups',[])),r.get('provider'),r.get('source_url')]+[s.get('signal_ohlcv',{}).get(k) for k in ('open','high','low','close','volume')]+[s.get(k) for k in fields]])
     return buf.getvalue()
 def response_data(data):
-    return dict(data,strong_count=len(ranked(data['rows'])),ranked=[dict(listing={k:v for k,v in r.items() if k!='setups'},setup=s) for r,s in shortlist(data['rows'])])
+    candidates=ranked(data['rows'])
+    unique=distinct_ranked(candidates)
+    scores={(r.get('venue'),r.get('code')):s for r,s in candidates}
+    positions={(r.get('venue'),r.get('code')):s['rank_position'] for r,s in unique}
+    rows=[]
+    for r in data['rows']:
+        key=(r.get('venue'),r.get('code'))
+        score=scores.get(key)
+        rows.append(dict(r,setups=[dict(score,rank_position=positions.get(key)) if score is not None and s.get('status') in STRONG else s for s in r.get('setups',[])]))
+    return dict(data,rows=rows,strong_count=len(candidates),distinct_strong_count=len(unique),ranking_version=RANKING_VERSION,rank_weights=RANK_WEIGHTS,
+        ranked=[dict(listing={k:v for k,v in r.items() if k!='setups'},setup=s) for r,s in unique[:20]])
 class Handler(BaseHTTPRequestHandler):
     def send(self,data,code=200,mime='application/json'):
         raw=(json.dumps(data,allow_nan=False) if mime=='application/json' else data).encode()
