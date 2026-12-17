@@ -44,9 +44,20 @@ def snapshot():
         return dict(state,rows=list(state['rows']))
 def safe(v):
     return "'"+v if isinstance(v,str) and v.startswith(('=','+','-','@','\t','\r')) else v
+def shortlist(rows):
+    """At most twenty distinct tickers; actionable strong setups first."""
+    candidates=sorted(ranked(rows),key=lambda x:(x[1]['status']!='strong_near_support',-x[1]['rank_score'],x[0].get('venue',''),x[0].get('code','')))
+    seen=set(); out=[]
+    for row,setup in candidates:
+        symbol=row['symbol'].upper()
+        if symbol in seen: continue
+        seen.add(symbol); out.append((row,setup))
+        if len(out)==20: break
+    return out
+
 def compact_csv(rows):
     buf=io.StringIO(); w=csv.writer(buf); w.writerow(['ticker','stock name','setup type'])
-    for r,s in ranked(rows):w.writerow([safe(r['symbol']),safe(r['company']),safe(s['setup'])])
+    for r,s in shortlist(rows):w.writerow([safe(r['symbol']),safe(r['company']),safe(s['setup'])])
     return buf.getvalue()
 def evidence_csv(rows):
     buf=io.StringIO(); w=csv.writer(buf)
@@ -60,7 +71,7 @@ def evidence_csv(rows):
             w.writerow([safe(v) for v in [r['symbol'],r['company'],r.get('venue'),'; '.join(r.get('groups',[])),r.get('provider'),r.get('source_url')]+[s.get('signal_ohlcv',{}).get(k) for k in ('open','high','low','close','volume')]+[s.get(k) for k in fields]])
     return buf.getvalue()
 def response_data(data):
-    return dict(data,ranked=[dict(listing={k:v for k,v in r.items() if k!='setups'},setup=s) for r,s in ranked(data['rows'])])
+    return dict(data,strong_count=len(ranked(data['rows'])),ranked=[dict(listing={k:v for k,v in r.items() if k!='setups'},setup=s) for r,s in shortlist(data['rows'])])
 class Handler(BaseHTTPRequestHandler):
     def send(self,data,code=200,mime='application/json'):
         raw=(json.dumps(data,allow_nan=False) if mime=='application/json' else data).encode()
