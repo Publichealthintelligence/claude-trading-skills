@@ -1,15 +1,60 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily Bullish Reversal Scanner</title>
 <style>
 :root{color-scheme:dark;font:15px system-ui;background:#0c1422;color:#e9f0fa}*{box-sizing:border-box}body{margin:auto;max-width:1150px;padding:20px}h1{font-size:1.6rem;margin:0}h2{font-size:1.1rem}p{color:#b4c5d8;line-height:1.5}section,article{background:#142136;border:1px solid #30445b;border-radius:12px;padding:16px;margin:12px 0}label{display:inline-flex;gap:8px;align-items:center}button,input,select{font:inherit;background:#203650;border:1px solid #48617a;border-radius:8px;color:inherit;padding:10px;max-width:100%}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button.primary{background:#17684f}a{color:#89ddff}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}progress{width:100%;height:12px}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px}article{margin:0}small{color:#b4c5d8}#message{min-height:1.5em;color:#ffd38c}.metric{display:inline-block;margin-right:12px}svg{width:100%;height:auto;overflow:visible}table{width:100%;font-size:.9rem}td{padding:5px}strong{color:#fff}
+#copy-status{min-height:1.5em;margin:8px 0;color:#b4c5d8}#copy-fallback{width:100%;min-height:85px;font:inherit;background:#203650;color:inherit;border:1px solid #48617a;border-radius:8px;padding:10px;resize:vertical}#copy-actions button{background:#17684f}#copy-actions button:disabled{opacity:.5}
 </style><body><header><h1>Daily Bullish Reversal Scanner</h1><p>Strong daily rejection at independently established support or a fresh repeated support zone. Research candidates, not buy orders.</p></header>
 <section><div class="controls"><button id="run" class="primary">Run scan</button><button id="stop">Stop scan</button><button id="clear">Clear results</button><button id="restore">Restore last scan</button><a href="/results.csv" download="daily-strong.csv">Strong candidates CSV</a><a href="/evidence.csv" download="daily-evidence.csv">Evidence CSV</a><a href="/results.json" download="daily-results.json">Full evidence</a></div><p id="message" role="status"></p><progress id="progress" value="0" max="1"></progress><p id="stats"></p><p id="clusters"></p></section>
+<section><h2>Copy stock shortlist</h2><div class="controls" id="copy-actions"><button id="copy-all" type="button" disabled>Copy all qualifying stocks</button><button id="copy-top5" type="button" disabled>Copy top 5</button><button id="copy-top10" type="button" disabled>Copy top 10</button></div><p id="copy-note">Copies ticker symbols from all strong rejections, in research rank order, across every page and filter. Pullback candidates are included; this is a research shortlist, not a buy recommendation.</p><p id="copy-status" role="status" aria-live="polite"></p><div id="copy-manual" hidden><label for="copy-fallback">Select and copy these tickers manually if your browser blocks clipboard access.</label><textarea id="copy-fallback" readonly aria-label="Ticker list to copy"></textarea><button id="copy-dismiss" type="button">Close</button></div></section>
 <section><div class="controls"><input id="search" placeholder="Search ticker or company"><select id="status" aria-label="Filter results"><option value="strong">All strong rejections</option><option value="strong_near_support">Near support</option><option value="strong_await_pullback">Strong, await pullback</option><option value="moderate_rejection">Moderate watchlist</option><option value="developing_support">Developing support</option><option value="unverified_support">Unverified support</option></select><select id="group" aria-label="Industry group"><option value="">All industry groups</option></select></div><p id="limit"></p><div class="controls"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div><div id="cards"></div></section>
 <script>
+/* BEGIN COPY HELPERS */
+function copyTickers(ranked, limit=Infinity) {
+  const valid=[],seen=new Set(),counts=new Map();
+  for(const item of ranked||[]){
+    const r=item?.listing,s=item?.setup;
+    if(!r||!s||!['strong_near_support','strong_await_pullback'].includes(s.status))continue;
+    const symbol=String(r.symbol||r.code||'').trim().toUpperCase();
+    const venue=String(r.venue||'').trim().toUpperCase(),code=String(r.code||symbol).trim().toUpperCase();
+    if(!symbol)continue;
+    const key=venue+':'+code;
+    if(seen.has(key))continue;
+    seen.add(key);valid.push({symbol,venue,code});counts.set(symbol,(counts.get(symbol)||0)+1);
+  }
+  return valid.slice(0,limit).map(r=>counts.get(r.symbol)>1&&r.venue?r.venue+':'+r.code:r.symbol);
+}
+async function writeTickerList(text,clipboard,manual) {
+  if(!text)return 'empty';
+  if(clipboard&&typeof clipboard.writeText==='function'){
+    try{await clipboard.writeText(text);return 'copied'}catch(e){/* manual fallback */}
+  }
+  return manual(text)?'copied':'manual';
+}
+/* END COPY HELPERS */
 const $=id=>document.getElementById(id);let latest={rows:[],ranked:[]},busy=false,page=0;const perPage=30;
 const el=(tag,text)=>{let e=document.createElement(tag);e.textContent=text??'';return e};
 const fmt=(v,d=2)=>v==null?'Unavailable':Number(v).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+function manualCopy(text){
+  const panel=$('copy-manual'),box=$('copy-fallback');
+  panel.hidden=false;box.value=text;box.focus();box.select();box.setSelectionRange(0,text.length);
+  let copied=false;
+  try{copied=typeof document.execCommand==='function'&&document.execCommand('copy')}catch(e){/* keep selectable text */}
+  if(copied)panel.hidden=true;
+  return copied;
+}
+async function copyList(limit){
+  const tickers=copyTickers(latest.ranked,limit), partial=!!(latest.running||latest.partial);
+  $('copy-manual').hidden=true;
+  if(!tickers.length){$('copy-status').textContent='No qualifying stocks to copy.';return;}
+  const result=await writeTickerList(tickers.join(', '),navigator.clipboard,manualCopy);
+  const suffix=partial?' (partial scan; ranking may change).':'.';
+  $('copy-status').textContent=result==='copied'?'Copied '+tickers.length+' ticker'+(tickers.length===1?'':'s')+suffix:'Clipboard unavailable. Select and copy the '+tickers.length+' ticker'+(tickers.length===1?'':'s')+' shown below'+suffix;
+}
 function render(){
 let rows=latest.rows||[],strong=latest.ranked||[],st=$('status').value,q=$('search').value.toLowerCase(),g=$('group').value;
+let eligible=copyTickers(strong).length;
+for(const id of ['copy-all','copy-top5','copy-top10'])$(id).disabled=eligible===0;
+$('copy-all').textContent='Copy all qualifying stocks ('+eligible+')';
+$('copy-note').textContent='Copies ticker symbols from all strong rejections in research rank order, across every page and filter. Pullback candidates are included. '+(latest.running||latest.partial?'Partial scan; rankings may change. ':'')+'Research shortlist, not a buy recommendation.';
 let groups=[...new Set(rows.flatMap(r=>r.groups||[]))].sort();let select=$('group');select.replaceChildren(new Option('All industry groups',''),...groups.map(x=>new Option(x,x)));select.value=groups.includes(g)?g:'';
 let all=st==='strong'?strong:st.startsWith('strong_')?strong.filter(x=>x.setup.status===st):rows.flatMap(r=>(r.setups||[]).filter(s=>s.status===st).map(s=>({listing:r,setup:s}))).sort((a,b)=>(b.setup.quality_score??0)-(a.setup.quality_score??0));
 let matched=all.filter(({listing:r})=>(!g||(r.groups||[]).includes(g))&&(r.symbol+' '+r.company).toLowerCase().includes(q));
@@ -25,5 +70,5 @@ $('progress').max=latest.total||1;$('progress').value=latest.done||0;$('run').di
 }
 async function poll(){if(busy)return;busy=true;try{let r=await fetch('/status',{cache:'no-store'});if(!r.ok)throw Error('Status unavailable');latest=await r.json();render()}catch(e){$('message').textContent=e.message}finally{busy=false}}
 async function act(path){try{let r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});let a=await r.json();if(!r.ok)throw Error(a.error||'Request failed');$('message').textContent=path==='restore'&&!a.restored?'No saved daily research scan':path==='stop'?'Stopping after current batch':path==='scan'?'Scan started':path==='clear'?'Results cleared':'Saved results restored';page=0;await poll()}catch(e){$('message').textContent=e.message}}
-for(let x of ['run','stop','clear','restore'])$(x).onclick=()=>act(x==='run'?'scan':x);for(let x of ['search','status','group'])$(x).oninput=()=>{page=0;render()};$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};poll();setInterval(poll,3000);
+for(let x of ['run','stop','clear','restore'])$(x).onclick=()=>act(x==='run'?'scan':x);for(let x of ['search','status','group'])$(x).oninput=()=>{page=0;render()};$('copy-all').onclick=()=>copyList(Infinity);$('copy-top5').onclick=()=>copyList(5);$('copy-top10').onclick=()=>copyList(10);$('copy-dismiss').onclick=()=>{$('copy-manual').hidden=true};$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};poll();setInterval(poll,3000);
 </script></body></html>
