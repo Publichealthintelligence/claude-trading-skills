@@ -1,0 +1,16 @@
+name: Daily scanner release gates
+on:
+  pull_request:
+    branches: [trial/wyckoff-bullish]
+permissions:
+  contents: read
+jobs:
+  scanner-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Build production image and execute all release gates
+        run: docker build -f Dockerfile.stock-suite -t scanner-release-check .
+      - name: Validate build receipt
+        run: docker run --rm --entrypoint python scanner-release-check -c "import json; p=json.load(open('/app/apps/early-rejection/build_receipt.json')); assert all(g['status']=='passed' for g in p['gates']); print(json.dumps(p,indent=2))"

@@ -1,8 +1,10 @@
 """Daily support rejection research. Independent of every archived weekly strategy."""
 from math import isfinite
-from statistics import mean
+from statistics import mean, median
 
 VERSION = 'daily-reversal-research-v2'
+RANKING_VERSION = 'weighted-quality-v1'
+RANK_WEIGHTS = dict(structure=25,rejection=20,sweep_reclaim=15,group_momentum=15,volume=10,entry_risk_reward=10,freshness=5)
 STRONG = frozenset(('strong_near_support','strong_await_pullback'))
 
 def positive(x):
@@ -71,8 +73,51 @@ def discover(bars):
         pullback_zone=[max(l,floor*(1-tol)),min(c,max(floor,l)+.5*atr)],nearest_resistance=nearest,
         risk_reward_at_close=(nearest-c)/(c-l) if nearest and c>l else None,quality_score=score,**evidence)
 
+def number(value):
+    return float(value) if isinstance(value,(int,float)) and isfinite(value) else None
+
+def clamp(value):
+    return min(1.,max(0.,value))
+
+def quality_components(row,s,peers):
+    """Bounded additive research score. Missing evidence earns no invented points."""
+    kind=s.get('support_kind')
+    touches=number(s.get('independent_touches'))
+    structure=(15 if kind=='established pivot' else 11 if kind=='recent repeated support' else 0)
+    structure+=10*clamp((touches or 0)/3)
+    wick=number(s.get('lower_wick_pct'))
+    loc=number(s.get('close_position'))
+    shape=clamp(wick/75) if wick is not None else 0.
+    pattern=s.get('setup','')
+    if 'Bullish engulfing' in pattern or 'Bullish outside bar' in pattern:
+        ohlc=s.get('signal_ohlcv') or {}
+        o,h,l,c=(number(ohlc.get(k)) for k in ('open','high','low','close'))
+        if None not in (o,h,l,c) and h>l:shape=max(shape,clamp((c-o)/(h-l)/.75))
+    rejection=12*shape+8*clamp(loc or 0)
+    ohlc=s.get('signal_ohlcv') or {}
+    low,close,floor=(number(v) for v in (ohlc.get('low'),ohlc.get('close'),s.get('support')))
+    swept=None not in (low,close,floor) and low<floor<close
+    sweep_reclaim=15*clamp(loc or 0) if swept else 0.
+    # Same-session peer breadth and median return, not actual fund flows.
+    momentum=max((8*clamp(p['strong']/p['evaluated']/.20)+
+                  (7*clamp(p['median_daily_change_pct']/3) if p['median_daily_change_pct'] is not None else 0.)
+                  for p in peers if p['evaluated']>=3),default=0.)
+    rv=number(s.get('volume_ratio'))
+    volume=10*clamp(rv/2) if rv is not None else 0.
+    distance=number(s.get('distance_pct'))
+    origin=number(s.get('distance_from_low_pct'))
+    proximity=6*clamp(1-max(0,distance,origin)/20) if None not in (distance,origin) else 0.
+    rr=number(s.get('risk_reward_at_close'))
+    if rr is None and None not in (low,close):
+        resistance=number(s.get('nearest_resistance'))
+        if resistance is not None and close>low:rr=(resistance-close)/(close-low)
+    entry=proximity+4*clamp(rr/3) if rr is not None else proximity
+    freshness=5. if s.get('confirmation_date') and s['confirmation_date']==row.get('market_cutoff') else 0.
+    values=(structure,rejection,sweep_reclaim,momentum,volume,entry,freshness)
+    return {k:round(min(RANK_WEIGHTS[k],max(0.,v)),2) for k,v in zip(RANK_WEIGHTS,values)}
+
 def ranked(rows):
-    """Rank strong candidates, with descriptive same-session group participation."""
+    """Only independently qualified strong setups; entry readiness is separate."""
     groups={}
     for row in rows:
         if row.get('status')!='evaluated':continue
@@ -80,12 +125,21 @@ def ranked(rows):
         if s.get('status')=='unavailable':continue
         for g in set(row.get('groups',[])):
             key=(row.get('market_cutoff'),g)
-            n=groups.setdefault(key,[0,0]);n[0]+=1;n[1]+=int(s.get('status') in STRONG)
+            n=groups.setdefault(key,[0,0,[]]);n[0]+=1;n[1]+=int(s.get('status') in STRONG)
+            change=number(row.get('daily_change_pct',s.get('daily_change_pct')))
+            if change is not None:n[2].append(change)
     out=[]
     for row in rows:
         for s in row.get('setups',[]):
             if row.get('status')!='evaluated' or s.get('status') not in STRONG:continue
-            peers=[(g,*groups[(row.get('market_cutoff'),g)]) for g in sorted(set(row.get('groups',[]))) if (row.get('market_cutoff'),g) in groups]
-            boost=max((min(8,2*(k-1)) for _,n,k in peers),default=0)
-            out.append((row,dict(s,rank_score=round(s['quality_score']+boost,2),group_context=[dict(group=g,evaluated=n,strong=k) for g,n,k in peers])))
-    return sorted(out,key=lambda x:(-x[1]['rank_score'],x[0].get('venue',''),x[0].get('code','')))
+            peers=[]
+            for g in sorted(set(row.get('groups',[]))):
+                key=(row.get('market_cutoff'),g)
+                if key not in groups:continue
+                n,k,changes=groups[key]
+                peers.append(dict(group=g,evaluated=n,strong=k,return_samples=len(changes),
+                    median_daily_change_pct=round(median(changes),4) if len(changes)>=3 else None))
+            parts=quality_components(row,s,peers)
+            out.append((row,dict(s,rank_score=round(sum(parts.values()),2),score_components=parts,
+                ranking_version=RANKING_VERSION,group_context=peers)))
+    return sorted(out,key=lambda x:(-x[1]['rank_score'],x[1]['status']!='strong_near_support',x[0].get('venue',''),x[0].get('code','')))
