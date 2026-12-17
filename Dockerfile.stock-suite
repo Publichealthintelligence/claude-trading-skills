@@ -1,11 +1,16 @@
+# Daily reversal research active; archived engines and tests remain unchanged.
 FROM python:3.12-slim
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
-COPY apps/weekly-reversal-pr2/requirements.txt requirements.txt
+COPY apps/weekly-reversal/requirements.txt requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt && useradd --create-home scanner
 COPY apps/weekly-reversal-pr2 apps/weekly-reversal-pr2
 COPY apps/pr2-railway apps/pr2-railway
 COPY apps/stock-scanner-suite/references apps/stock-scanner-suite/references
-RUN python -m unittest discover -s apps/weekly-reversal-pr2 -p 'test_*.py' && python -m unittest discover -s apps/pr2-railway -p 'test_*.py'
+COPY apps/weekly-reversal apps/weekly-reversal
+COPY apps/weekly-breakout-retest/validation apps/weekly-breakout-retest/validation
+COPY apps/wyckoff-trial apps/wyckoff-trial
+COPY apps/early-rejection apps/early-rejection
+RUN python apps/early-rejection/run_research_gates.py
 USER root
-CMD ["python","apps/pr2-railway/start.py"]
+CMD ["python","apps/early-rejection/research_start.py"]
