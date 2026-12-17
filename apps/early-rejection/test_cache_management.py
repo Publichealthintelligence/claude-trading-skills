@@ -1,4 +1,6 @@
-import json,sqlite3,tempfile,unittest,zlib
+import json,sqlite3,tempfile,unittest,zlib,threading
+from http.client import HTTPConnection
+from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
 from datetime import date,timedelta
@@ -58,4 +60,34 @@ class CacheManagementTests(unittest.TestCase):
             self.assertEqual(clear_market_cache(path)['removed'],0)
             with sqlite3.connect(path) as c:
                 self.assertEqual(c.execute('SELECT payload FROM saved_results').fetchone()[0],'preserved')
+    def test_clear_route_requires_idle_and_explicit_same_origin(self):
+        old=server.snapshot()
+        httpd=ThreadingHTTPServer(('127.0.0.1',0),server.Handler)
+        thread=threading.Thread(target=httpd.serve_forever,daemon=True)
+        thread.start()
+        origin='http://127.0.0.1:'+str(httpd.server_port)
+        def post(body,include_origin=True):
+            headers={'Content-Type':'application/json'}
+            if include_origin:headers['Origin']=origin
+            connection=HTTPConnection('127.0.0.1',httpd.server_port,timeout=5)
+            try:
+                connection.request('POST','/clear-cache',json.dumps(body),headers)
+                response=connection.getresponse();return response.status,json.loads(response.read())
+            finally:connection.close()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                db=DailyMarketStore(Path(tmp)/'test.sqlite3')
+                with patch.object(server,'cache_path',return_value=db.path),patch.object(server,'store',return_value=db),patch.object(server,'benchmark') as bench,patch.object(server,'work') as work,patch.object(server,'universe') as universe:
+                    server.state.clear();server.state.update(running=True,rows=[],done=0,total=0)
+                    self.assertEqual(post({'confirm':True})[0],409)
+                    server.state.update(running=False)
+                    self.assertEqual(post({'confirm':True},False)[0],400)
+                    self.assertEqual(post({'confirm':False})[0],400)
+                    code,result=post({'confirm':True})
+                    self.assertEqual(code,200);self.assertTrue(result['cleared'])
+                    self.assertFalse(server.state['running'])
+                    bench.cache_clear.assert_called_once();work.assert_not_called();universe.assert_not_called()
+        finally:
+            httpd.shutdown();httpd.server_close();thread.join()
+            server.state.clear();server.state.update(old)
 if __name__=='__main__':unittest.main()

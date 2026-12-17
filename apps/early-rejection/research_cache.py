@@ -1,5 +1,6 @@
 """Bounded daily-only cache. Legacy scanners and saved result tables are not modified."""
 import json
+import zlib
 import logging
 import os
 import shutil
@@ -52,8 +53,12 @@ def clear_market_cache(path):
     path=Path(path)
     if not path.exists():return dict(cache_status(path),cleared=True,removed=0,compacted=False)
     before=cache_status(path)
-    if not before['cached_listings']:
+    if not before['cached_listings'] and not before['reusable_database_bytes']:
         return dict(before,cleared=True,removed=0,compacted=False)
+    if not before['cached_listings']:
+        with closing(sqlite3.connect(path,timeout=30)) as db:
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='snapshots'").fetchone() is None:
+                return dict(before,cleared=True,removed=0,compacted=False)
     with closing(sqlite3.connect(path,timeout=30)) as db:
         _checkpoint(db)
         # One row per transaction keeps WAL growth bounded with almost no disk headroom.
@@ -112,12 +117,18 @@ class DailyMarketStore(MarketStore):
         return self.clean([r for r in records if first<=r[0]<=cutoff],cutoff,sessions,ends)
     def save_daily(self,key,cutoff,currency,url,now,full_refresh,records,access):
         rows=records[-RETAIN_SESSIONS:]
+        payload_size=len(zlib.compress(json.dumps(rows,separators=(',',':'),allow_nan=False).encode()))
         with self.write_lock:
             try:
                 with self.connect() as db:
                     info=_usage(db,self.path)
                     # Do not grow into reserved report capacity; old archived cache can be cleared from UI.
-                    if info['storage_free_bytes']+info['reusable_database_bytes']<RESERVE_BYTES or info['market_payload_bytes']>=MAX_CACHE_BYTES:
+                    old=db.execute('SELECT length(payload) FROM snapshots WHERE venue=? AND code=? AND provider=?',key).fetchone()
+                    old_size=old[0] if old else 0
+                    growth=max(0,payload_size-old_size)
+                    if (info['storage_free_bytes']<512*1024 or
+                            info['storage_free_bytes']+info['reusable_database_bytes']-growth<RESERVE_BYTES or
+                            info['market_payload_bytes']-old_size+payload_size>MAX_CACHE_BYTES):
                         return access+'; cache capacity limited'
                 super().save(key,cutoff,currency,url,now,full_refresh,rows)
             except (OSError,sqlite3.Error):
