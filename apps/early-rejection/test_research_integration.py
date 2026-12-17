@@ -66,6 +66,23 @@ class ResearchIntegrationTests(unittest.TestCase):
         self.assertEqual(len(data),result['distinct_strong_count'])
         self.assertEqual(server.all_ranked_csv([]),'ticker,stock name,ranking number\r\n')
         self.assertIn("'=FORMULA",server.all_ranked_csv([dict(rows[0],company='=FORMULA')]))
+    def test_sector_focus_uses_qualified_breadth_and_same_session(self):
+        from research import sector_focus
+        rows=[]
+        for g in ('Semiconductors','Capital Markets','Biotechnology','Aerospace & Defense','Restaurants'):
+            for i in range(6):
+                rows.append(dict(symbol=g+str(i),venue='NASDAQ',code=g+str(i),groups=[g],status='evaluated',market_cutoff='2026-12-16',
+                    daily_change_pct=3 if g=='Semiconductors' else 1,setups=[dict(status='strong_near_support' if i<2 else 'no_setup')]))
+        rows.extend([dict(rows[0],symbol='OLD',market_cutoff='2026-12-15'),dict(rows[0],venue='LSE',symbol='FOREIGN'),dict(rows[0],symbol='AMBIG',groups=['Semiconductors','Capital Markets']),dict(rows[0],venue='NYSE')])
+        out=sector_focus(rows)
+        self.assertEqual(len(out),4)
+        self.assertEqual(out[0]['etf'],'XLK')
+        self.assertEqual(out[0]['evaluated'],6)
+        self.assertEqual(out[0]['score'],100)
+        self.assertEqual([s['rank'] for s in out],[1,2,3,4])
+        self.assertEqual(sector_focus(rows[:4]),[])
+        self.assertEqual(sector_focus([]),[])
+        self.assertEqual(server.response_data({'rows':[]})['sector_focus'],[])
     def test_daily_provider_and_single_setup(self):
         rows=history('APLD')
         days=[b[0] for b in rows]
