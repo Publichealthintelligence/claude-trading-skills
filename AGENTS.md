@@ -1,3 +1,6 @@
+# Active owner directive: all qualifying ranked spreadsheet (17 December 2026)
+Keep the default dashboard top 20, but provide a primary downloadable CSV of every distinct qualifying strong candidate (both near support and await pullback) in global rank order, exactly ticker, stock name, ranking number. Exclude nonqualifiers and unavailable rows, no ticker exceptions. Preserve previous top-20 CSV endpoint and all evidence, scan controls, ranking and qualification. Flag partial exports; no scheduled or automatic scan. See apps/early-rejection/RESEARCH.md.
+
 # Active owner directive: weighted daily opportunity ranking (17 December 2026)
 Retain standalone daily qualification and strong-await-pullback safeguards; owner authorises 100-point quality ranking independent of entry readiness (tie breaker only). Weights 25 structure, 20 rejection, 15 sweep/reclaim, 15 group momentum proxy, 10 relative volume, 10 entry proximity/reward, 5 freshness. Top 20 distinct tickers overall; exact search and filters may show ranked candidates outside the overall 20, with position and evidence. No forced ticker placement, no invented evidence or trading orders, no new providers, paid services or automatic scan. Preserve universe, saved results, existing controls, archived strategy code and volume. Update tests and docs; never bypass checks. See apps/early-rejection/RESEARCH.md.
 
