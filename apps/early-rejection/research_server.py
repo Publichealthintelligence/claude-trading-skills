@@ -70,6 +70,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path=urlsplit(self.path).path
         if path=='/health': return self.send({'status':'ok','scanner':VERSION,'discovery':VERSION,'ai_required':False})
+        if path=='/build-verification':
+            try: return self.send(json.loads((HERE/'build_receipt.json').read_text()))
+            except (OSError,ValueError): return self.send({'error':'Build receipt unavailable'},503)
         if not self.allowed(): return self.send({'error':'Invalid host'},403)
         if path=='/': return self.send((HERE/'research_dashboard.html').read_text(),mime='text/html')
         data=snapshot()
