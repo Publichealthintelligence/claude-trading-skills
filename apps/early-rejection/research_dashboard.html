@@ -4,6 +4,7 @@
 #copy-status{min-height:1.5em;margin:8px 0;color:#b4c5d8}#copy-fallback{width:100%;min-height:85px;font:inherit;background:#203650;color:inherit;border:1px solid #48617a;border-radius:8px;padding:10px;resize:vertical}#copy-actions button{background:#17684f}#copy-actions button:disabled{opacity:.5}
 </style><body><header><h1>Daily Bullish Reversal Scanner</h1><p>Strong daily rejection at independently established support or a fresh repeated support zone. Research candidates, not buy orders.</p></header>
 <section><div class="controls"><button id="run" class="primary">Run scan</button><button id="stop">Stop scan</button><button id="clear">Clear results</button><button id="restore">Restore last scan</button><a href="/results.csv" download="daily-strong.csv">Strong candidates CSV</a><a href="/evidence.csv" download="daily-evidence.csv">Evidence CSV</a><a href="/results.json" download="daily-results.json">Full evidence</a></div><p id="message" role="status"></p><progress id="progress" value="0" max="1"></progress><p id="stats"></p><p id="clusters"></p></section>
+<section><h2>Cache management</h2><p>Historical price cache only. Clearing it does not delete saved scan reports, the stock universe or start a scan.</p><progress id="cache-progress" max="100" value="0" aria-label="Storage utilisation"></progress><p id="cache-info">Checking storage…</p><div class="controls"><button id="clear-cache" type="button" disabled>Clear market data cache</button></div><p id="cache-message" role="status" aria-live="polite"></p></section>
 <section><h2>Copy stock shortlist</h2><div class="controls" id="copy-actions"><button id="copy-all" type="button" disabled>Copy all qualifying stocks</button><button id="copy-top5" type="button" disabled>Copy top 5</button><button id="copy-top10" type="button" disabled>Copy top 10</button></div><p id="copy-note">Copies ticker symbols from all strong rejections, in research rank order, across every page and filter. Pullback candidates are included; this is a research shortlist, not a buy recommendation.</p><p id="copy-status" role="status" aria-live="polite"></p><div id="copy-manual" hidden><label for="copy-fallback">Select and copy these tickers manually if your browser blocks clipboard access.</label><textarea id="copy-fallback" readonly aria-label="Ticker list to copy"></textarea><button id="copy-dismiss" type="button">Close</button></div></section>
 <section><div class="controls"><input id="search" placeholder="Search ticker or company"><select id="status" aria-label="Filter results"><option value="strong">All strong rejections</option><option value="strong_near_support">Near support</option><option value="strong_await_pullback">Strong, await pullback</option><option value="moderate_rejection">Moderate watchlist</option><option value="developing_support">Developing support</option><option value="unverified_support">Unverified support</option></select><select id="group" aria-label="Industry group"><option value="">All industry groups</option></select></div><p id="limit"></p><div class="controls"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div><div id="cards"></div></section>
 <script>
@@ -30,7 +31,7 @@ async function writeTickerList(text,clipboard,manual) {
   return manual(text)?'copied':'manual';
 }
 /* END COPY HELPERS */
-const $=id=>document.getElementById(id);let latest={rows:[],ranked:[]},busy=false,page=0;const perPage=30;
+const $=id=>document.getElementById(id);let latest={rows:[],ranked:[]},busy=false,page=0,cacheBusy=false,cacheKnown=false;const perPage=30;
 const el=(tag,text)=>{let e=document.createElement(tag);e.textContent=text??'';return e};
 const fmt=(v,d=2)=>v==null?'Unavailable':Number(v).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
 function manualCopy(text){
@@ -50,6 +51,7 @@ async function copyList(limit){
   $('copy-status').textContent=result==='copied'?'Copied '+tickers.length+' ticker'+(tickers.length===1?'':'s')+suffix:'Clipboard unavailable. Select and copy the '+tickers.length+' ticker'+(tickers.length===1?'':'s')+' shown below'+suffix;
 }
 function render(){
+$('clear-cache').disabled=!!latest.running||cacheBusy||!cacheKnown;
 let rows=latest.rows||[],strong=latest.ranked||[],st=$('status').value,q=$('search').value.toLowerCase(),g=$('group').value;
 let eligible=copyTickers(strong).length;
 for(const id of ['copy-all','copy-top5','copy-top10'])$(id).disabled=eligible===0;
@@ -66,9 +68,27 @@ let link=el('a','Open TradingView chart');link.href='https://www.tradingview.com
 let counts={};for(let r of rows)counts[r.status]=(counts[r.status]||0)+1;let cls=new Map();for(let x of strong)for(let y of x.setup.group_context||[])cls.set(x.listing.market_cutoff+' '+y.group,y);
 $('clusters').textContent='Industry clusters: '+[...cls].sort((a,b)=>b[1].strong-a[1].strong||b[1].strong/b[1].evaluated-a[1].strong/a[1].evaluated).filter(x=>x[1].strong>1).slice(0,12).map(([k,v])=>k+': '+v.strong+'/'+v.evaluated).join(' · ');
 $('stats').textContent=(latest.done||0)+' / '+(latest.total||0)+' listings · '+strong.length+' strong · '+Object.entries(counts).map(([k,v])=>k+': '+v).join(' · ')+(latest.partial?' · Partial':'')+(latest.restored?' · Restored historical results':'');
-$('progress').max=latest.total||1;$('progress').value=latest.done||0;$('run').disabled=!!latest.running;$('stop').disabled=!latest.running;$('clear').disabled=$('restore').disabled=!!latest.running;if(latest.error||latest.save_error)$('message').textContent=latest.error||latest.save_error;
+$('progress').max=latest.total||1;$('progress').value=latest.done||0;$('run').disabled=!!latest.running||cacheBusy;$('stop').disabled=!latest.running;$('clear').disabled=$('restore').disabled=!!latest.running||cacheBusy;if(latest.error||latest.save_error)$('message').textContent=latest.error||latest.save_error;
+}
+function mb(n){return (Number(n)/1000000).toFixed(2)+' MB'}
+async function refreshCache(){
+  if(cacheBusy)return;
+  try{const r=await fetch('/cache-status',{cache:'no-store'});if(!r.ok)throw Error('Cache status unavailable');const c=await r.json();cacheKnown=true;
+      $('cache-progress').value=c.storage_total_bytes?100*c.storage_used_bytes/c.storage_total_bytes:0;
+      $('cache-info').textContent=mb(c.storage_used_bytes)+' used of '+mb(c.storage_total_bytes)+' · '+mb(c.market_payload_bytes)+' market cache · '+mb(c.reusable_database_bytes)+' reusable database space · '+c.cached_listings+' cached listings · '+c.retention_sessions+' daily sessions retained per listing.';
+  }catch(e){cacheKnown=false;$('cache-info').textContent=e.message}
+  $('clear-cache').disabled=!!latest.running||cacheBusy||!cacheKnown;
+}
+async function clearCache(){
+  if(cacheBusy||latest.running||!cacheKnown)return;
+  if(!confirm('Clear only cached market prices? Saved scan results are kept. Fresh prices load only when you press Run scan.'))return;
+  cacheBusy=true;render();$('run').disabled=true;$('clear').disabled=true;$('restore').disabled=true;
+  try{const r=await fetch('/clear-cache',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({confirm:true})});const c=await r.json();if(!r.ok)throw Error(c.error||'Cache clear failed');
+    $('cache-message').textContent='Cleared '+c.removed+' cached listings. '+(c.compacted?'Disk space reclaimed. ':'Freed database pages can be reused. ')+(c.current_results_saved?'Saved results retained. ':'Current report still could not be saved; download it. ')+'No scan started.';
+  }catch(e){$('cache-message').textContent=e.message}
+  finally{cacheBusy=false;await refreshCache();await poll();render()}
 }
 async function poll(){if(busy)return;busy=true;try{let r=await fetch('/status',{cache:'no-store'});if(!r.ok)throw Error('Status unavailable');latest=await r.json();render()}catch(e){$('message').textContent=e.message}finally{busy=false}}
 async function act(path){try{let r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});let a=await r.json();if(!r.ok)throw Error(a.error||'Request failed');$('message').textContent=path==='restore'&&!a.restored?'No saved daily research scan':path==='stop'?'Stopping after current batch':path==='scan'?'Scan started':path==='clear'?'Results cleared':'Saved results restored';page=0;await poll()}catch(e){$('message').textContent=e.message}}
-for(let x of ['run','stop','clear','restore'])$(x).onclick=()=>act(x==='run'?'scan':x);for(let x of ['search','status','group'])$(x).oninput=()=>{page=0;render()};$('copy-all').onclick=()=>copyList(Infinity);$('copy-top5').onclick=()=>copyList(5);$('copy-top10').onclick=()=>copyList(10);$('copy-dismiss').onclick=()=>{$('copy-manual').hidden=true};$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};poll();setInterval(poll,3000);
+for(let x of ['run','stop','clear','restore'])$(x).onclick=()=>act(x==='run'?'scan':x);for(let x of ['search','status','group'])$(x).oninput=()=>{page=0;render()};$('copy-all').onclick=()=>copyList(Infinity);$('copy-top5').onclick=()=>copyList(5);$('copy-top10').onclick=()=>copyList(10);$('copy-dismiss').onclick=()=>{$('copy-manual').hidden=true};$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};$('clear-cache').onclick=clearCache;poll();refreshCache();setInterval(poll,3000);setInterval(refreshCache,15000);
 </script></body></html>

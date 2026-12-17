@@ -1,19 +1,21 @@
 """Reuse archived shared OHLCV cache and immutable PR2 stock universe."""
-import sys
+import sys,os
 from pathlib import Path
 from datetime import date
 from functools import lru_cache
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.with_name('weekly-reversal')))
 import feeds
-from market_store import default_store
+from research_cache import DailyMarketStore, RETRIEVAL_DAYS
 from research import discover
 TEMPLATE=HERE.with_name('weekly-reversal-pr2')/'stock_groups_template.csv'
 def universe():
     return feeds.universe(feeds.csv_values(TEMPLATE.read_text(encoding='utf-8-sig')))
 @lru_cache(maxsize=1)
 def store():
-    return default_store()
+    path=os.environ.get('SCANNER_CACHE_PATH')
+    mount=os.environ.get('RAILWAY_VOLUME_MOUNT_PATH')
+    return DailyMarketStore(path or (str(Path(mount)/'ohlcv.sqlite3') if mount else '/tmp/stock-scanner/ohlcv.sqlite3'))
 @lru_cache(maxsize=128)
 def calendar(venue, cutoff):
     return feeds.exchange_sessions(venue,cutoff,history_days=3000,completed_daily=True)
@@ -32,7 +34,7 @@ def evaluate(row,as_of,spy=None):
     except Exception as e: return dict(result,status='unavailable',reason='Exchange calendar unavailable')
     for provider in ('Yahoo Finance','Stock Analysis'):
         try:
-            _,currency,bars,url,access=store().get(provider,venue,code,cutoff,volume=True,history_days=2922,completed_daily=True)
+            _,currency,bars,url,access=store().get(provider,venue,code,cutoff,volume=True,history_days=RETRIEVAL_DAYS,completed_daily=True)
             if not bars or bars[-1][0]!=cutoff: raise ValueError('Stale history')
             if bars[-1][4]<feeds.FLOORS[currency]:
                 return dict(result,status='excluded price floor',latest_close=bars[-1][4],currency=currency)
