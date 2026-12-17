@@ -43,6 +43,29 @@ class ResearchIntegrationTests(unittest.TestCase):
         self.assertEqual(result['ranked'][0]['setup']['status'],'strong_await_pullback')
         self.assertEqual(result['ranked'][0]['setup']['rank_position'],1)
         self.assertIn('score_components',server.evidence_csv(rows))
+    def test_all_ranked_export_unlimited_and_qualified_only(self):
+        import csv, io
+        rows=[]
+        for i in range(35):
+            setup=dict(status='strong_near_support' if i%2 else 'strong_await_pullback',
+                lower_wick_pct=50+i*.5,close_position=.8,setup='test')
+            rows.append(dict(symbol=f'Q{i}',company='Example, Inc.',venue='NYSE',code=f'Q{i}',status='evaluated',setups=[setup]))
+        rows.append(dict(rows[5],venue='NASDAQ',symbol='q5'))
+        for status in ('moderate_rejection','developing_support','unverified_support','no_setup'):
+            rows.append(dict(symbol=status,company='Excluded',venue='NYSE',code=status,status='evaluated',setups=[dict(status=status,setup='test')]))
+        rows.append(dict(rows[0],symbol='UNAVAILABLE',code='UNAVAILABLE',status='unavailable'))
+        reader=csv.DictReader(io.StringIO(server.all_ranked_csv(rows)))
+        self.assertEqual(reader.fieldnames,['ticker','stock name','ranking number'])
+        data=list(reader)
+        self.assertEqual(len(data),35)
+        self.assertEqual([int(r['ranking number']) for r in data],list(range(1,36)))
+        self.assertEqual([r['ticker'].upper() for r in data],[f'Q{i}' for i in range(34,-1,-1)])
+        self.assertTrue(all(r['stock name']=='Example, Inc.' for r in data))
+        result=server.response_data({'rows':rows})
+        self.assertEqual([r['ticker'] for r in data[:20]],[x['listing']['symbol'] for x in result['ranked']])
+        self.assertEqual(len(data),result['distinct_strong_count'])
+        self.assertEqual(server.all_ranked_csv([]),'ticker,stock name,ranking number\r\n')
+        self.assertIn("'=FORMULA",server.all_ranked_csv([dict(rows[0],company='=FORMULA')]))
     def test_daily_provider_and_single_setup(self):
         rows=history('APLD')
         days=[b[0] for b in rows]
