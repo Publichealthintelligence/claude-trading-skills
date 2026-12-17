@@ -28,16 +28,21 @@ class ResearchIntegrationTests(unittest.TestCase):
         import csv, io
         rows=[]
         for i in range(30):
-            setup=dict(status='strong_near_support' if i<25 else 'strong_await_pullback',quality_score=i,setup='test')
+            setup=dict(status='strong_near_support' if i<25 else 'strong_await_pullback',quality_score=i,setup='test',lower_wick_pct=50+i*.5,close_position=.8)
             rows.append(dict(symbol=f'T{i}',company='Example',venue='NYSE',code=f'T{i}',status='evaluated',setups=[setup]))
         rows.append(dict(rows[24],venue='NASDAQ'))
         result=server.response_data({'rows':rows})
         symbols=[x['listing']['symbol'] for x in result['ranked']]
-        self.assertEqual(symbols,[f'T{i}' for i in range(24,4,-1)])
+        self.assertEqual(symbols,[f'T{i}' for i in range(29,9,-1)])
         self.assertEqual(result['strong_count'],31)
         self.assertEqual([r['ticker'] for r in csv.DictReader(io.StringIO(server.compact_csv(rows)))],symbols)
         self.assertEqual(len(server.shortlist(rows[:2])),2)
         self.assertEqual(len(result['rows']),31)
+        self.assertEqual(result['distinct_strong_count'],30)
+        self.assertEqual(result['rows'][0]['setups'][0]['rank_position'],30)
+        self.assertEqual(result['ranked'][0]['setup']['status'],'strong_await_pullback')
+        self.assertEqual(result['ranked'][0]['setup']['rank_position'],1)
+        self.assertIn('score_components',server.evidence_csv(rows))
     def test_daily_provider_and_single_setup(self):
         rows=history('APLD')
         days=[b[0] for b in rows]
