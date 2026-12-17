@@ -9,6 +9,7 @@ import feeds
 from market_store import default_store
 from engine import aggregate
 from a1 import scan, Settings
+from daily_discovery import discover
 TEMPLATE=HERE.with_name('weekly-reversal-pr2')/'stock_groups_template.csv'
 def universe():
     return feeds.universe(feeds.csv_values(TEMPLATE.read_text(encoding='utf-8-sig')))
@@ -45,6 +46,13 @@ def evaluate(row,as_of,frames=('weekly',),settings=Settings(),spy=None):
             weekly=aggregate(bars,'weekly',sessions,next_day)
             if not weekly or weekly[-1]['bar'][0]!=cutoff: raise ValueError('Latest weekly period missing')
             setups.append(scan(weekly,settings))
+            if 'daily' in frames:
+                # Do not use missing sessions as a continuous historical sequence.
+                expected=sessions[-min(253,len(bars)):]
+                if [b[0] for b in bars[-len(expected):]]==list(expected):
+                    setups.append(discover(bars, setups[0]['status']))
+                else:
+                    setups.append(dict(status='unavailable',timeframe='daily',reason='Missing daily sessions'))
             return dict(result,status='evaluated',setups=setups,latest_close=bars[-1][4],market_cutoff=cutoff,currency=currency,provider=provider,source_url=url,data_access=access,attempts=attempts,benchmark=relative_context(row,bars,spy or {}))
         except Exception as e:
             attempts.append({'provider':provider,'reason':type(e).__name__+': '+str(e)[:160]})
