@@ -121,6 +121,23 @@ class CacheTests(unittest.TestCase):
         with isolated.connect() as db:
             self.assertEqual(db.execute('SELECT count(*) FROM snapshots').fetchone()[0],0)
 
+    def test_offline_compaction_preserves_reports_and_reduces_disk(self):
+        with patch.object(feeds,'yahoo',side_effect=self.provider):
+            for code in ('ABC','DEF','XYZ'):
+                self.store.get(YAHOO,'NYSE',code,self.cutoff)
+        with self.store.connect() as db:
+            db.execute('CREATE TABLE archived_saved (id INTEGER PRIMARY KEY,payload BLOB)')
+            db.execute('INSERT INTO archived_saved VALUES (1,?)',(b'keep the archive',))
+        size=self.path.stat().st_size
+        isolated=MarketStore(self.path,cache_path=Path(self.tmp.name)/'transient.sqlite3')
+        self.assertEqual(isolated.recover_full_legacy_cache(),3)
+        self.assertLess(self.path.stat().st_size,size)
+        with isolated.connect() as db:
+            self.assertEqual(db.execute('SELECT payload FROM archived_saved').fetchone()[0],b'keep the archive')
+            self.assertEqual(db.execute('SELECT count(*) FROM snapshots').fetchone()[0],0)
+            self.assertEqual(db.execute('PRAGMA integrity_check').fetchone()[0],'ok')
+        self.assertFalse(self.path.with_name(self.path.name+'.archive-recovery.gz').exists())
+
     def test_gate_recovers_after_retry_after(self):
         now=[100.]
         gate=Gate(interval=0,clock=lambda:now[0],sleep=lambda x:None)
