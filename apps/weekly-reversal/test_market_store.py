@@ -1,3 +1,4 @@
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -87,6 +88,38 @@ class CacheTests(unittest.TestCase):
             with self.assertRaises(feeds.FeedError):
                 self.store.get(YAHOO,'NYSE','ABC',self.cutoff)
         self.assertIsNone(self.store.get_saved(('NYSE','ABC',YAHOO)))
+
+    def test_full_cache_still_returns_verified_market_data(self):
+        with patch.object(feeds,'yahoo',side_effect=self.provider), patch.object(self.store,'save',side_effect=sqlite3.OperationalError('database or disk is full')):
+            result=self.store.get(YAHOO,'NYSE','ABC',self.cutoff,volume=True)
+            self.assertEqual(result[2][-1][0],self.cutoff)
+            self.assertIn('cache write unavailable',result[-1])
+        with patch.object(feeds,'yahoo',side_effect=self.provider), patch.object(self.store,'get_saved',side_effect=sqlite3.OperationalError('disk I/O error')):
+            result=self.store.get(YAHOO,'NYSE','DEF',self.cutoff)
+            self.assertEqual(result[2][-1][0],self.cutoff)
+
+    def test_cache_failure_never_accepts_stale_or_malformed_data(self):
+        with patch.object(feeds,'yahoo',return_value=(YAHOO,'USD',self.records(self.cutoff),'https://example.test/chart')), patch.object(self.store,'save',side_effect=sqlite3.OperationalError('database or disk is full')):
+            with self.assertRaises(feeds.FeedError):
+                self.store.get(YAHOO,'NYSE','ABC',self.next_cutoff)
+
+    def test_separate_cache_cleanup_preserves_archived_reports(self):
+        with patch.object(feeds,'yahoo',side_effect=self.provider):
+            self.store.get(YAHOO,'NYSE','ABC',self.cutoff)
+        with self.store.connect() as db:
+            db.execute('CREATE TABLE archived_saved (id INTEGER PRIMARY KEY,payload TEXT)')
+            db.execute("INSERT INTO archived_saved VALUES (1,'keep me')")
+        isolated=MarketStore(self.path,cache_path=Path(self.tmp.name)/'transient.sqlite3',clock=lambda:self.now)
+        self.assertEqual(isolated.reclaim_legacy_cache(),1)
+        with isolated.connect() as db:
+            self.assertEqual(db.execute('SELECT payload FROM archived_saved').fetchone()[0],'keep me')
+            self.assertEqual(db.execute('SELECT count(*) FROM snapshots').fetchone()[0],0)
+            self.assertEqual(db.execute('PRAGMA integrity_check').fetchone()[0],'ok')
+        with patch.object(feeds,'yahoo',side_effect=self.provider):
+            isolated.get(YAHOO,'NYSE','ABC',self.cutoff)
+        self.assertIsNotNone(isolated.get_saved(('NYSE','ABC',YAHOO)))
+        with isolated.connect() as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM snapshots').fetchone()[0],0)
 
     def test_gate_recovers_after_retry_after(self):
         now=[100.]

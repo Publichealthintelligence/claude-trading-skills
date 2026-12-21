@@ -1,5 +1,6 @@
 """Verified market data cache shared by hosted scans; never cache failed feeds."""
 import json
+import logging
 import os
 import sqlite3
 import threading
@@ -17,6 +18,12 @@ HISTORY = 2922
 OVERLAP = 21
 FULL_REFRESH_SECONDS = 7 * 86400
 SAME_SESSION_TTL = 6 * 3600
+CACHE_LIMIT_BYTES = 200 * 1024 * 1024
+
+def storage_error(exc):
+    """Capacity / availability errors; programming and integrity errors still propagate."""
+    return (getattr(exc, "sqlite_errorcode", 0) & 255) in {sqlite3.SQLITE_FULL, sqlite3.SQLITE_IOERR, sqlite3.SQLITE_READONLY, sqlite3.SQLITE_CANTOPEN} or any(
+        msg in str(exc).lower() for msg in ("database or disk is full", "disk i/o error", "readonly database", "unable to open database file"))
 
 
 class Gate:
@@ -62,20 +69,81 @@ class Gate:
 
 
 class MarketStore:
-    def __init__(self, path, *, clock=time.time, yahoo_gate=None, fallback_gate=None):
+    def __init__(self, path, *, clock=time.time, yahoo_gate=None, fallback_gate=None, cache_path=None):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.cache_path = Path(cache_path) if cache_path else self.path
+        self.cache_path.parent.mkdir(parents=True, exist_ok=True)
+        self.cache_warning = False
+        self.cache_ready = False
+        self.cache_write_lock = threading.Lock()
         self.clock = clock
         self.gates = {'Yahoo Finance': yahoo_gate or Gate(),
                       'Stock Analysis': fallback_gate or Gate(interval=1)}
         self.locks = [threading.Lock() for _ in range(64)]
-        with self.connect() as db:
-            db.execute('PRAGMA journal_mode=WAL')
-            db.execute("""CREATE TABLE IF NOT EXISTS snapshots (
+        try:
+            with self.cache_connect() as db:
+                db.execute('PRAGMA journal_mode=WAL')
+                db.execute("""CREATE TABLE IF NOT EXISTS snapshots (
                 venue TEXT NOT NULL, code TEXT NOT NULL, provider TEXT NOT NULL,
                 cutoff TEXT NOT NULL, currency TEXT NOT NULL, source_url TEXT NOT NULL,
                 fetched REAL NOT NULL, full_refresh REAL NOT NULL, payload BLOB NOT NULL,
                 PRIMARY KEY(venue,code,provider))""")
+            self.cache_ready = True
+        except sqlite3.OperationalError as exc:
+            if not storage_error(exc): raise
+            self.warn_cache(exc)
+
+    def warn_cache(self, exc):
+        if not self.cache_warning:
+            logging.warning("Market cache unavailable; verified downloads remain usable: %s", exc)
+            self.cache_warning = True
+
+    @contextmanager
+    def cache_connect(self):
+        with closing(sqlite3.connect(self.cache_path, timeout=30)) as db, db:
+            yield db
+
+    def reclaim_legacy_cache(self):
+        """Only remove replaceable provider candles, never saved/archived report tables.
+
+        Short transactions can reuse database pages even on a nearly full volume.
+        Leave archive data in place, even if the host cannot compact the file.
+        """
+        if self.cache_path == self.path or not self.path.exists(): return 0
+        removed = 0
+        try:
+            with self.connect() as db:
+                if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='snapshots'").fetchone(): return 0
+                db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+                db.execute("PRAGMA secure_delete=OFF")
+                batch = 8
+                while True:
+                    try:
+                        n = db.execute("DELETE FROM snapshots WHERE rowid IN (SELECT rowid FROM snapshots LIMIT ?)",(batch,)).rowcount
+                    except sqlite3.OperationalError as exc:
+                        db.rollback()
+                        if not storage_error(exc) or batch == 1: raise
+                        batch = 1
+                        continue
+                    db.commit()
+                    db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+                    removed += n
+                    if not n: break
+                # VACUUM is transactional; if temporary space is insufficient SQLite
+                # keeps the intact database with reusable pages. Never replace its file.
+                try:
+                    if not removed: return 0
+                    db.execute("VACUUM")
+                    db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+                except sqlite3.OperationalError as exc:
+                    if not storage_error(exc): raise
+                    logging.warning("Physical cache compaction deferred: %s",exc)
+        except sqlite3.OperationalError as exc:
+            if not storage_error(exc): raise
+            logging.warning("Legacy cache cleanup stopped safely: %s",exc)
+        logging.info("Removed %d replaceable market-cache records", removed)
+        return removed
 
     @contextmanager
     def connect(self):
@@ -90,7 +158,7 @@ class MarketStore:
             return feeds.exchange_sessions(venue, cutoff, completed_daily=completed_daily)
 
     def get_saved(self, key):
-        with self.connect() as db:
+        with self.cache_connect() as db:
             row = db.execute("""SELECT cutoff,currency,source_url,fetched,full_refresh,payload
                 FROM snapshots WHERE venue=? AND code=? AND provider=?""", key).fetchone()
         if row is None:
@@ -102,7 +170,16 @@ class MarketStore:
 
     def save(self, key, cutoff, currency, url, now, full_refresh, records):
         payload = zlib.compress(json.dumps(records, separators=(',', ':'), allow_nan=False).encode())
-        with self.connect() as db:
+        with self.cache_write_lock, self.cache_connect() as db:
+            if self.cache_path != self.path:
+                # Keep actual DB pages bounded, accounting for SQLite overhead;
+                # evict oldest replaceable candles before the page limit is reached.
+                page_size = db.execute("PRAGMA page_size").fetchone()[0]
+                limit = CACHE_LIMIT_BYTES // page_size
+                db.execute(f"PRAGMA max_page_count={limit}")
+                used = db.execute("PRAGMA page_count").fetchone()[0] - db.execute("PRAGMA freelist_count").fetchone()[0]
+                if used*page_size + len(payload) + 1024*1024 > CACHE_LIMIT_BYTES:
+                    db.execute("DELETE FROM snapshots WHERE rowid IN (SELECT rowid FROM snapshots ORDER BY fetched LIMIT 32)")
             db.execute("""INSERT INTO snapshots VALUES (?,?,?,?,?,?,?,?,?)
                 ON CONFLICT(venue,code,provider) DO UPDATE SET
                 cutoff=excluded.cutoff,currency=excluded.currency,source_url=excluded.source_url,
@@ -146,7 +223,12 @@ class MarketStore:
         with self.locks[hash(key) % len(self.locks)]:
             _, ends, sessions = self.calendar(venue, cutoff, completed_daily)
             now = self.clock()
-            old = self.get_saved(key)
+            try:
+                old = self.get_saved(key) if self.cache_ready else None
+            except sqlite3.OperationalError as exc:
+                if not storage_error(exc): raise
+                self.warn_cache(exc)
+                old = None
             def result(currency, url, rows, access):
                 if provider == 'Yahoo Finance':
                     start = (date.fromisoformat(cutoff) - timedelta(days=history_days-2)).isoformat()
@@ -202,7 +284,13 @@ class MarketStore:
                 rows = self.clean_snapshot(new,cutoff,sessions,ends)
             if currency not in feeds.FLOORS:
                 raise feeds.FeedError('unresolved currency', f'Unsupported currency {currency!r}')
-            self.save(key,cutoff,currency,url,now,full_time,rows)
+            try:
+                if not self.cache_ready: raise sqlite3.OperationalError("unable to open database file")
+                self.save(key,cutoff,currency,url,now,full_time,rows)
+            except sqlite3.OperationalError as exc:
+                if not storage_error(exc): raise
+                self.warn_cache(exc)
+                access += " (cache write unavailable)"
             return result(currency,url,rows,access)
 
 
@@ -233,7 +321,9 @@ def coverage(rows, *, wide=False):
                     for r in rows) if wide else None)
 
 
-def default_store():
+def default_store(*, separate_cache=False):
     path = os.environ.get('SCANNER_CACHE_PATH')
     mount = os.environ.get('RAILWAY_VOLUME_MOUNT_PATH')
-    return MarketStore(path or (str(Path(mount)/'ohlcv.sqlite3') if mount else '/tmp/stock-scanner/ohlcv.sqlite3'))
+    persistent = path or (str(Path(mount)/'ohlcv.sqlite3') if mount else '/tmp/stock-scanner/ohlcv.sqlite3')
+    cache = '/tmp/stock-scanner/market-cache.sqlite3' if separate_cache and mount else None
+    return MarketStore(persistent, cache_path=cache)

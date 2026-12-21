@@ -1,5 +1,5 @@
 """Standalone early rejection scanner; no ChatGPT or LLM dependency."""
-import csv, io, json, os, threading, logging
+import csv, io, json, os, threading, logging, zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -12,14 +12,15 @@ from research import VERSION, ranked, STRONG, RANKING_VERSION, RANK_WEIGHTS, sec
 HERE=Path(__file__).resolve().parent
 lock=threading.RLock(); cancel=threading.Event()
 state={'running':False,'rows':[],'done':0,'total':0}
+storage_maintenance={}
 def saved(value=None):
     with store().connect() as db:
         db.execute('CREATE TABLE IF NOT EXISTS daily_research_v2_saved (id INTEGER PRIMARY KEY CHECK(id=1),payload TEXT NOT NULL)')
         if value is not None:
-            db.execute('INSERT OR REPLACE INTO daily_research_v2_saved VALUES (1,?)',(json.dumps(value,allow_nan=False),))
+            db.execute('INSERT OR REPLACE INTO daily_research_v2_saved VALUES (1,?)',(zlib.compress(json.dumps(value,allow_nan=False).encode()),))
             return value
         row=db.execute('SELECT payload FROM daily_research_v2_saved WHERE id=1').fetchone()
-        return json.loads(row[0]) if row else None
+        return json.loads(zlib.decompress(row[0]) if isinstance(row[0],bytes) else row[0]) if row else None
 def restore():
     value=saved()
     if value is not None:
@@ -100,7 +101,14 @@ def response_data(data):
         key=(r.get('venue'),r.get('code'))
         score=scores.get(key)
         rows.append(dict(r,setups=[dict(score,rank_position=positions.get(key)) if score is not None and s.get('status') in STRONG else s for s in r.get('setups',[])]))
-    return dict(data,rows=rows,thematic=reports(data['rows'],universe()),sector_focus=sector_focus(data['rows']),strong_count=len(candidates),distinct_strong_count=len(unique),ranking_version=RANKING_VERSION,rank_weights=RANK_WEIGHTS,
+    stock_verified=sum(r.get('status')=='evaluated' for r in rows)
+    etf_verified=sum(r.get('status')=='thematic evaluated' for r in rows)
+    unavailable=sum(r.get('status')=='unavailable' for r in rows)
+    excluded=len(rows)-stock_verified-etf_verified-unavailable
+    cache_failures=sum('cache write unavailable' in (r.get('data_access') or '') for r in rows)
+    return dict(data,rows=rows,verified_stocks=stock_verified,verified_etfs=etf_verified,
+        unavailable=unavailable,excluded=excluded,cache_failures=cache_failures,storage_maintenance=storage_maintenance,
+        thematic=reports(data['rows'],universe()),sector_focus=sector_focus(data['rows']),strong_count=len(candidates),distinct_strong_count=len(unique),ranking_version=RANKING_VERSION,rank_weights=RANK_WEIGHTS,
         ranked=[dict(listing={k:v for k,v in r.items() if k!='setups'},setup=s) for r,s in unique[:20]])
 class Handler(BaseHTTPRequestHandler):
     def send(self,data,code=200,mime='application/json',filename=None):
@@ -160,6 +168,15 @@ class Handler(BaseHTTPRequestHandler):
             threading.Thread(target=work,args=(as_of,listings),daemon=True).start()
             return self.send({'running':True},202)
 if __name__=='__main__':
+    logging.basicConfig(level=logging.INFO)
+    try:
+        db=store()
+        before=db.path.stat().st_size if db.path.exists() else 0
+        removed=db.reclaim_legacy_cache()
+        after=db.path.stat().st_size if db.path.exists() else 0
+        storage_maintenance.update(cache_separate=db.cache_path!=db.path,legacy_cache_records_removed=removed,report_database_bytes_before=before,report_database_bytes_after=after)
+        logging.info('Storage maintenance: %s',storage_maintenance)
+    except Exception: logging.exception('Cache cleanup unavailable; archived reports preserved')
     try: restore()
     except Exception: logging.exception('Early rejection restore unavailable')
     with ThreadingHTTPServer(('0.0.0.0',int(os.environ.get('PORT','8080'))),Handler) as server: server.serve_forever()
