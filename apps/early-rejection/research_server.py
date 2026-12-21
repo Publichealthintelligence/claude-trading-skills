@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
 from research_data import universe, evaluate, store, benchmark
-from thematic import reports
+from thematic import reports, active_rows, scan_order
 from research import VERSION, ranked, STRONG, RANKING_VERSION, RANK_WEIGHTS, sector_focus
 HERE=Path(__file__).resolve().parent
 lock=threading.RLock(); cancel=threading.Event()
@@ -22,11 +22,17 @@ def saved(value=None):
         return json.loads(row[0]) if row else None
 def restore():
     value=saved()
-    if value is not None: state.clear(); state.update(value,running=False,restored=True)
+    if value is not None:
+        rows=active_rows(value.get('rows',[]))
+        total=len(universe())
+        state.clear()
+        state.update(value,rows=rows,done=len(rows),total=total,running=False,restored=True,
+                     partial=len(rows)<total,unavailable=sum(r.get('status')=='unavailable' for r in rows))
     return value is not None
 def work(as_of,listings):
     try:
         spy=benchmark(as_of)
+        listings=scan_order(listings)
         with ThreadPoolExecutor(max_workers=4) as pool:
             for i in range(0,len(listings),4):
                 if cancel.is_set(): break
@@ -84,6 +90,7 @@ def evidence_csv(rows):
             w.writerow([safe(v) for v in [r['symbol'],r['company'],r.get('venue'),'; '.join(r.get('groups',[])),r.get('provider'),r.get('source_url')]+[s.get('signal_ohlcv',{}).get(k) for k in ('open','high','low','close','volume')]+[s.get(k) for k in fields]])
     return buf.getvalue()
 def response_data(data):
+    data=dict(data,rows=active_rows(data['rows']))
     candidates=ranked(data['rows'])
     unique=distinct_ranked(candidates)
     scores={(r.get('venue'),r.get('code')):s for r,s in candidates}

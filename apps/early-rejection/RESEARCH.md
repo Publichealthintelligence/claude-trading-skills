@@ -17,3 +17,6 @@ Default top 20 table has exactly rank, ticker, weighted score /100, TradingView 
 
 ## Standalone thematic watchlists
 The 37 ETFs and 34 associated stocks in thematic_watchlist.json are research themes, not asserted fund holdings. Existing archived stock universe, qualifying rules and ranking inputs are unchanged. ETF rows are evaluated for completed daily and weekly price returns only and never enter stock setup ranking or sector breadth. Data comes directly from Yahoo Finance with Stock Analysis fallback and exchange calendars. No ChatGPT session, OpenAI key, or AI service is needed. Run Scan remains manual. Missing verified observations remain unavailable.
+
+## Traditional market coverage and owner exclusions
+Track all 11 Select Sector SPDR ETFs and 8 broad market benchmarks (SPY, QQQ, DIA, IWM, VTI, VOO, IVV, RSP) separately from the existing 37 thematic ETFs and the stock-derived sector focus score. All 56 ETF rows share verified completed-session price feeds; scan ETFs first during a manual scan without changing stock rankings. The owner explicitly removed FHI, STEM, AMTD, OGN and AHT from active scans and restored output on 21 December 2026. Retain the archived source and historical stored snapshots; current universe filters these symbols. No required ChatGPT account, paid data feed, or automatic scan.
