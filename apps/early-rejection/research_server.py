@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
 from research_data import universe, evaluate, store, benchmark
+from thematic import reports
 from research import VERSION, ranked, STRONG, RANKING_VERSION, RANK_WEIGHTS, sector_focus
 HERE=Path(__file__).resolve().parent
 lock=threading.RLock(); cancel=threading.Event()
@@ -92,7 +93,7 @@ def response_data(data):
         key=(r.get('venue'),r.get('code'))
         score=scores.get(key)
         rows.append(dict(r,setups=[dict(score,rank_position=positions.get(key)) if score is not None and s.get('status') in STRONG else s for s in r.get('setups',[])]))
-    return dict(data,rows=rows,sector_focus=sector_focus(data['rows']),strong_count=len(candidates),distinct_strong_count=len(unique),ranking_version=RANKING_VERSION,rank_weights=RANK_WEIGHTS,
+    return dict(data,rows=rows,thematic=reports(data['rows'],universe()),sector_focus=sector_focus(data['rows']),strong_count=len(candidates),distinct_strong_count=len(unique),ranking_version=RANKING_VERSION,rank_weights=RANK_WEIGHTS,
         ranked=[dict(listing={k:v for k,v in r.items() if k!='setups'},setup=s) for r,s in unique[:20]])
 class Handler(BaseHTTPRequestHandler):
     def send(self,data,code=200,mime='application/json',filename=None):

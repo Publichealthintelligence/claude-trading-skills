@@ -145,10 +145,10 @@ def yahoo(venue, code, cutoff, *, volume=False, history_days=366, start_day=None
     return 'Yahoo Finance', normalize_currency(meta['currency']), list(bars), url
 
 
-def stock_analysis(venue, code, *, volume=False):
+def stock_analysis(venue, code, *, volume=False, instrument='stock'):
     foreign = {'LON': 'lon', 'AIM': 'aim', 'TSX': 'tsx', 'HKG': 'hkg', 'OTC': 'otc'}
     slug = quote(code.lower(), safe='')
-    path = f'quote/{foreign[venue]}/{slug}' if venue in foreign else f'stocks/{slug.replace(".", "-")}'
+    path = f'quote/{foreign[venue]}/{slug}' if venue in foreign else f'{"etf" if instrument.casefold() == "etf" else "stocks"}/{slug.replace(".", "-")}'
     url = f'https://stockanalysis.com/{path}/history/?p=1'
     page = request(url)
     title = re.search(r'<title>([^<]+)', page)
