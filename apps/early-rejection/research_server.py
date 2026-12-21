@@ -21,6 +21,18 @@ def saved(value=None):
             return value
         row=db.execute('SELECT payload FROM daily_research_v2_saved WHERE id=1').fetchone()
         return json.loads(zlib.decompress(row[0]) if isinstance(row[0],bytes) else row[0]) if row else None
+def delete_saved_scans():
+    """Delete only known scan report tables, never provider candles or settings."""
+    tables = ('daily_research_v2_saved', 'daily_discovery_v1_saved',
+              'weekly_a1_v1_saved', 'wyckoff_trial_saved')
+    with store().connect() as db:
+        existing = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        removed = 0
+        for table in tables:
+            if table in existing:
+                removed += db.execute('DELETE FROM "' + table + '"').rowcount
+    return removed
+
 def restore():
     value=saved()
     if value is not None:
@@ -153,6 +165,14 @@ class Handler(BaseHTTPRequestHandler):
         with lock:
             if path=='/stop': cancel.set(); return self.send({'stopping':state['running']},202)
             if state['running']: return self.send({'error':'Scan already running'},409)
+            if path=='/delete-saved':
+                try:
+                    removed=delete_saved_scans()
+                except Exception:
+                    logging.exception('Saved scan deletion failed')
+                    return self.send({'error':'Saved scan deletion failed'},500)
+                state.clear(); state.update(running=False,rows=[],done=0,total=0)
+                return self.send({'deleted':removed})
             if path=='/clear':
                 state.clear(); state.update(running=False,rows=[],done=0,total=0); return self.send({'cleared':True})
             if path=='/restore':
