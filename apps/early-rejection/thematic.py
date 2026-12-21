@@ -43,6 +43,8 @@ def reports(rows, listings):
         item={k:r[k] for k in ('symbol','company','venue','code','themes','instrument')}
         item.update({k:hit.get(k) for k in ('daily_change_pct','weekly_change_pct','market_cutoff','weekly_session','provider','source_url','reason')})
         item['status']=hit.get('status','not scanned')
+        if hit.get('attempts') and item['status']=='unavailable':
+            item['reason']='; '.join(a['provider']+': '+a['reason'] for a in hit['attempts'])
         if r['instrument']!='ETF': stocks.append(item)
         elif r.get('etf_category')=='sector': sectors.append(item)
         elif r.get('etf_category')=='market': markets.append(item)

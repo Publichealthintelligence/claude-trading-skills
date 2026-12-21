@@ -32,6 +32,9 @@ All software development, maintenance, refactoring and feature implementation mu
 
 No optimisation shall be considered complete until its correctness, reliability and measurable benefits have been verified.
 
+# Storage recovery (21 December 2026)
+Owner authorises clearance of replaceable market candle cache only. Preserve all archived and saved report tables, current domain, scan rules and manual controls. Keep the existing 100 MB volume; separate bounded temporary market cache from permanent reports. A cache failure must never discard verified market data. Report actual evaluated and unavailable counts; no new paid data or automatic scans. Verify cleanup, actual market data and saved reports on the live revision.
+
 # Active owner directive: traditional ETF performance and active universe exclusions (21 December 2026)
 Track all 11 traditional US Select Sector SPDR ETFs and 8 core broad market ETFs as separate price performance panels, in addition to 37 thematic ETFs and 34 themed watch stocks. Preserve stock-derived top-sector scores and existing stock qualification and ranking. Prioritize ETF market data within each manual scan, without automatic runs. Remove FHI, STEM, AMTD, OGN and AHT from the active universe and restored current output as expressly directed; retain immutable archived source/historical records. No ChatGPT or OpenAI dependency. See apps/early-rejection/RESEARCH.md.
 

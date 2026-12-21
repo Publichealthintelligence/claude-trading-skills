@@ -17,6 +17,7 @@ def main():
         ('archived_wyckoff',['-m','unittest','discover','-v','-s','apps/wyckoff-trial','-p','test_*.py']),
         ('wyckoff_compile',['-m','compileall','-q','apps/wyckoff-trial']),
         ('wyckoff_replay',['apps/wyckoff-trial/validation_replay.py']),
+        ('shared_market_cache',['-m','unittest','discover','-v','-s','apps/weekly-reversal','-p','test_market_store.py']),
         ('early_rejection_and_daily',['-m','unittest','discover','-v','-s','apps/early-rejection','-p','test_*.py']),
         ('early_rejection_compile',['-m','compileall','-q','apps/early-rejection']),
         ('early_rejection_replay',['apps/early-rejection/validation_replay.py']),

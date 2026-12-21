@@ -24,6 +24,14 @@ class ResearchIntegrationTests(unittest.TestCase):
                 server.saved({'rows':[r]})
                 self.assertEqual(server.saved()['rows'][0]['symbol'],'TEST')
                 with db.connect() as con:self.assertEqual(con.execute('SELECT payload FROM daily_discovery_v1_saved').fetchone()[0],'old')
+    def test_scan_reports_attempts_separately_from_verified_and_storage(self):
+        rows=[dict(symbol='A',venue='NYSE',code='A',status='evaluated',setups=[],data_access='full download (cache write unavailable)'),
+              dict(symbol='B',venue='NYSEARCA',code='B',status='thematic evaluated',setups=[]),
+              dict(symbol='C',venue='NYSE',code='C',status='unavailable',setups=[]),
+              dict(symbol='D',venue='NYSE',code='D',status='excluded price floor',setups=[])]
+        result=server.response_data({'rows':rows,'done':4})
+        self.assertEqual([result[k] for k in ('verified_stocks','verified_etfs','unavailable','excluded','cache_failures')],[1,1,1,1,1])
+
     def test_top_twenty_distinct_and_csv_order(self):
         import csv, io
         rows=[]

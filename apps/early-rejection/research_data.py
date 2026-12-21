@@ -15,7 +15,7 @@ def universe():
     return expand(feeds.universe(feeds.csv_values(TEMPLATE.read_text(encoding='utf-8-sig'))))
 @lru_cache(maxsize=1)
 def store():
-    return default_store()
+    return default_store(separate_cache=True)
 @lru_cache(maxsize=128)
 def calendar(venue, cutoff):
     return feeds.exchange_sessions(venue,cutoff,history_days=3000,completed_daily=True)
