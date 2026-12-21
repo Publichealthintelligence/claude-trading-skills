@@ -32,6 +32,9 @@ All software development, maintenance, refactoring and feature implementation mu
 
 No optimisation shall be considered complete until its correctness, reliability and measurable benefits have been verified.
 
+# Active owner directive: traditional ETF performance and active universe exclusions (21 December 2026)
+Track all 11 traditional US Select Sector SPDR ETFs and 8 core broad market ETFs as separate price performance panels, in addition to 37 thematic ETFs and 34 themed watch stocks. Preserve stock-derived top-sector scores and existing stock qualification and ranking. Prioritize ETF market data within each manual scan, without automatic runs. Remove FHI, STEM, AMTD, OGN and AHT from the active universe and restored current output as expressly directed; retain immutable archived source/historical records. No ChatGPT or OpenAI dependency. See apps/early-rejection/RESEARCH.md.
+
 # Active owner directive: autonomous market data and thematic watchlists (21 December 2026)
 Track the explicitly authorised 37 thematic ETFs separately from the existing stock ranking, and expose the 34 already-present associated stock symbols with thematic tags. Preserve archived stock CSV, ranking rules and manual controls. Obtain direct verified market data without any ChatGPT account, OpenAI credentials, paid services or assistant automation. Use completed exchange sessions and weeks, label unavailable observations; no fabricated returns or forced ranking. Associated research stocks are not asserted fund holdings. See apps/early-rejection/RESEARCH.md.
 

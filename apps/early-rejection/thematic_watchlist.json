@@ -475,5 +475,166 @@
         "Nuclear energy"
       ]
     }
+  ],
+  "traditional_etfs": [
+    {
+      "ticker": "XLB",
+      "name": "Materials Select Sector SPDR ETF",
+      "venue": "NYSEARCA",
+      "theme": "Materials",
+      "category": "sector",
+      "source": "https://stockanalysis.com/etf/xlb/"
+    },
+    {
+      "ticker": "XLC",
+      "name": "Communication Services Select Sector SPDR ETF",
+      "venue": "NYSEARCA",
+      "theme": "Communication Services",
+      "category": "sector",
+      "source": "https://stockanalysis.com/etf/xlc/"
+    },
+    {
+      "ticker": "XLE",
+      "name": "Energy Select Sector SPDR ETF",
+      "venue": "NYSEARCA",
+      "theme": "Energy",
+      "category": "sector",
+      "source": "https://stockanalysis.com/etf/xle/"
+    },
+    {
+      "ticker": "XLF",
+      "name": "Financials Select Sector SPDR ETF",
+      "venue": "NYSEARCA",
+      "theme": "Financials",
+      "category": "sector",
+      "source": "https://stockanalysis.com/etf/xlf/"
+    },
+    {
+      "ticker": "XLI",
+      "name": "Industrials Select Sector SPDR ETF",
+      "venue": "NYSEARCA",
+      "theme": "Industrials",
+      "category": "sector",
+      "source": "https://stockanalysis.com/etf/xli/"
+    },
+    {
+      "ticker": "XLK",
+      "name": "Technology Select Sector SPDR ETF",
+      "venue": "NYSEARCA",
+      "theme": "Technology",
+      "category": "sector",
+      "source": "https://stockanalysis.com/etf/xlk/"
+    },
+    {
+      "ticker": "XLP",
+      "name": "Consumer Staples Select Sector SPDR ETF",
+      "venue": "NYSEARCA",
+      "theme": "Consumer Staples",
+      "category": "sector",
+      "source": "https://stockanalysis.com/etf/xlp/"
+    },
+    {
+      "ticker": "XLRE",
+      "name": "Real Estate Select Sector SPDR ETF",
+      "venue": "NYSEARCA",
+      "theme": "Real Estate",
+      "category": "sector",
+      "source": "https://stockanalysis.com/etf/xlre/"
+    },
+    {
+      "ticker": "XLU",
+      "name": "Utilities Select Sector SPDR ETF",
+      "venue": "NYSEARCA",
+      "theme": "Utilities",
+      "category": "sector",
+      "source": "https://stockanalysis.com/etf/xlu/"
+    },
+    {
+      "ticker": "XLV",
+      "name": "Health Care Select Sector SPDR ETF",
+      "venue": "NYSEARCA",
+      "theme": "Health Care",
+      "category": "sector",
+      "source": "https://stockanalysis.com/etf/xlv/"
+    },
+    {
+      "ticker": "XLY",
+      "name": "Consumer Discretionary Select Sector SPDR ETF",
+      "venue": "NYSEARCA",
+      "theme": "Consumer Discretionary",
+      "category": "sector",
+      "source": "https://stockanalysis.com/etf/xly/"
+    },
+    {
+      "ticker": "SPY",
+      "name": "SPDR S&P 500 ETF Trust",
+      "venue": "NYSEARCA",
+      "theme": "S&P 500",
+      "category": "market",
+      "source": "https://stockanalysis.com/etf/spy/"
+    },
+    {
+      "ticker": "QQQ",
+      "name": "Invesco QQQ Trust",
+      "venue": "NASDAQ",
+      "theme": "Nasdaq 100",
+      "category": "market",
+      "source": "https://stockanalysis.com/etf/qqq/"
+    },
+    {
+      "ticker": "DIA",
+      "name": "SPDR Dow Jones Industrial Average ETF Trust",
+      "venue": "NYSEARCA",
+      "theme": "Dow Jones Industrial Average",
+      "category": "market",
+      "source": "https://stockanalysis.com/etf/dia/"
+    },
+    {
+      "ticker": "IWM",
+      "name": "iShares Russell 2000 ETF",
+      "venue": "NYSEARCA",
+      "theme": "Russell 2000 small caps",
+      "category": "market",
+      "source": "https://stockanalysis.com/etf/iwm/"
+    },
+    {
+      "ticker": "VTI",
+      "name": "Vanguard Total Stock Market ETF",
+      "venue": "NYSEARCA",
+      "theme": "Total US stock market",
+      "category": "market",
+      "source": "https://stockanalysis.com/etf/vti/"
+    },
+    {
+      "ticker": "VOO",
+      "name": "Vanguard S&P 500 ETF",
+      "venue": "NYSEARCA",
+      "theme": "S&P 500",
+      "category": "market",
+      "source": "https://stockanalysis.com/etf/voo/"
+    },
+    {
+      "ticker": "IVV",
+      "name": "iShares Core S&P 500 ETF",
+      "venue": "NYSEARCA",
+      "theme": "S&P 500",
+      "category": "market",
+      "source": "https://stockanalysis.com/etf/ivv/"
+    },
+    {
+      "ticker": "RSP",
+      "name": "Invesco S&P 500 Equal Weight ETF",
+      "venue": "NYSEARCA",
+      "theme": "S&P 500 equal weight",
+      "category": "market",
+      "source": "https://stockanalysis.com/etf/rsp/"
+    }
+  ],
+  "excluded_symbols": [
+    "FHI",
+    "STEM",
+    "AMTD",
+    "OGN",
+    "AHT"
   ]
 }
