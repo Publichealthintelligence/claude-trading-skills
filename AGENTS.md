@@ -32,6 +32,9 @@ All software development, maintenance, refactoring and feature implementation mu
 
 No optimisation shall be considered complete until its correctness, reliability and measurable benefits have been verified.
 
+# Active owner directive: autonomous market data and thematic watchlists (21 December 2026)
+Track the explicitly authorised 37 thematic ETFs separately from the existing stock ranking, and expose the 34 already-present associated stock symbols with thematic tags. Preserve archived stock CSV, ranking rules and manual controls. Obtain direct verified market data without any ChatGPT account, OpenAI credentials, paid services or assistant automation. Use completed exchange sessions and weeks, label unavailable observations; no fabricated returns or forced ranking. Associated research stocks are not asserted fund holdings. See apps/early-rejection/RESEARCH.md.
+
 # Active owner directive: simple sortable stock table, copy and ETF sector focus (17 December 2026)
 Display only ranking number, ticker, score /100 and TradingView link per stock. Default top 20; offer all qualifying scope and search; rank/ticker/score sortable. Copy all qualifying distinct tickers in global rank order, symbols only, regardless of visible filters. Keep all-ranked CSV exactly ticker, stock name, ranking number. Show up to four ETF sector research proxies using verified stock breadth and median return, explicitly not ETF returns or fund flow. Retain full evidence backend and all existing qualification, ranking, cache, universe and manual controls. No extra providers or automatic scan. See apps/early-rejection/RESEARCH.md.
 

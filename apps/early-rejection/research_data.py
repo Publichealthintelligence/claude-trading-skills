@@ -32,7 +32,7 @@ def evaluate(row,as_of,spy=None):
     if venue not in feeds.CALENDARS:
         return dict(result,status='unavailable',reason='Unsupported exchange')
     attempts=[]
-    try: cutoff,_,sessions=calendar(venue,as_of)
+    try: cutoff,ends,sessions=calendar(venue,as_of)
     except Exception as e: return dict(result,status='unavailable',reason='Exchange calendar unavailable')
     for provider in ('Yahoo Finance','Stock Analysis'):
         try:
@@ -45,7 +45,7 @@ def evaluate(row,as_of,spy=None):
                 raise ValueError('Missing recent daily sessions')
             setups=[discover(bars)]
             if setups[0]['status']=='unavailable': raise ValueError(setups[0]['reason'])
-            return dict(result,status='evaluated',setups=setups,latest_close=bars[-1][4],daily_change_pct=100*(bars[-1][4]/bars[-2][4]-1),market_cutoff=cutoff,currency=currency,provider=provider,source_url=url,data_access=access,attempts=attempts,benchmark=relative_context(row,bars,spy or {}),**weekly_performance(bars,calendar(venue,as_of)[1]))
+            return dict(result,status='evaluated',setups=setups,latest_close=bars[-1][4],daily_change_pct=100*(bars[-1][4]/bars[-2][4]-1),market_cutoff=cutoff,currency=currency,provider=provider,source_url=url,data_access=access,attempts=attempts,benchmark=relative_context(row,bars,spy or {}),**weekly_performance(bars,ends))
         except Exception as e:
             attempts.append({'provider':provider,'reason':type(e).__name__+': '+str(e)[:160]})
     return dict(result,status='unavailable',reason='No verified daily history',attempts=attempts)
@@ -70,7 +70,7 @@ def relative_context(row,bars,spy):
 
 def weekly_performance(bars,ends):
     """Only compare closes of the two latest completed exchange weeks."""
-    expected=sorted(ends)[-2:]
+    expected=sorted(ends or ())[-2:]
     closes={b[0]:b[4] for b in bars}
     if len(expected)==2 and all(d in closes and closes[d]>0 for d in expected):
         return dict(weekly_change_pct=100*(closes[expected[1]]/closes[expected[0]]-1),
