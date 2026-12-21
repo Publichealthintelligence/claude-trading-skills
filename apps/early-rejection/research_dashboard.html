@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily Bullish Reversal Scanner</title>
 <style>
-:root{color-scheme:dark;font:15px system-ui;background:#0c1422;color:#e9f0fa}*{box-sizing:border-box}body{margin:auto;max-width:960px;padding:16px}h1{font-size:1.45rem;margin:0}h2{font-size:1.05rem;margin:0 0 8px}p{color:#b4c5d8;line-height:1.45}section{background:#142136;border:1px solid #30445b;border-radius:12px;padding:12px;margin:12px 0}button,input,select{font:inherit;background:#203650;border:1px solid #48617a;border-radius:8px;color:inherit;padding:10px;max-width:100%}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button.primary{background:#17684f}a{color:#89ddff}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}progress{width:100%;height:12px}small{color:#b4c5d8}#message{color:#ffd38c}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:left}th,td{padding:11px 6px;border-bottom:1px solid #30445b}th{font-size:.85rem;color:#b4c5d8}th button{font:inherit;color:inherit;background:none;border:0;padding:4px 0;white-space:nowrap;text-align:left}td:nth-child(2){font-weight:650}td:last-child a{white-space:nowrap}#search{flex:1;min-width:120px}#stats,#limit{font-size:.9rem;margin:8px 0}.table-wrap{overflow-x:auto}#sector-body td{padding:8px 5px}#copy-fallback{width:100%;min-height:80px;font:inherit}@media(max-width:420px){body{padding:9px}section{padding:9px}th,td{padding:10px 5px}table{font-size:.9rem}}
+:root{color-scheme:dark;font:15px system-ui;background:#0c1422;color:#e9f0fa}*{box-sizing:border-box}body{margin:auto;max-width:960px;padding:16px}h1{font-size:1.45rem;margin:0}h2{font-size:1.05rem;margin:0 0 8px}p{color:#b4c5d8;line-height:1.45}section{background:#142136;border:1px solid #30445b;border-radius:12px;padding:12px;margin:12px 0}button,input,select{font:inherit;background:#203650;border:1px solid #48617a;border-radius:8px;color:inherit;padding:10px;max-width:100%}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button.primary{background:#17684f}a{color:#89ddff}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}progress{width:100%;height:12px}small{color:#b4c5d8}#message{color:#ffd38c}.gain{color:#66e3a5;font-weight:650}.loss{color:#ff8585;font-weight:650}.flat{color:#b4c5d8}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:left}th,td{padding:11px 6px;border-bottom:1px solid #30445b}th{font-size:.85rem;color:#b4c5d8}th button{font:inherit;color:inherit;background:none;border:0;padding:4px 0;white-space:nowrap;text-align:left}td:nth-child(2){font-weight:650}td:last-child a{white-space:nowrap}#search{flex:1;min-width:120px}#stats,#limit{font-size:.9rem;margin:8px 0}.table-wrap{overflow-x:auto}#sector-body td{padding:8px 5px}#copy-fallback{width:100%;min-height:80px;font:inherit}@media(max-width:420px){body{padding:9px}section{padding:9px}th,td{padding:10px 5px}table{font-size:.9rem}}
 </style></head><body>
 <header><h1>Daily Bullish Reversal Scanner</h1><p>Ranked research candidates. Some require a pullback before entry.</p></header>
 <section><div class="controls"><button id="run" class="primary">Run scan</button><button id="stop">Stop scan</button><button id="clear">Clear results</button><button id="restore">Restore last scan</button></div><p id="message" role="status"></p><progress id="progress" value="0" max="1"></progress><p id="stats"></p><p id="coverage-note" role="status"></p><div class="controls"><a id="download-all" href="/ranked.csv">Download all qualifying stocks (CSV)</a><button id="copy-all" type="button" disabled>Copy all tickers</button></div><textarea id="copy-fallback" aria-label="Ticker list for manual copy" readonly hidden></textarea><p id="copy-message" role="status"></p><small id="export-note"></small></section>
@@ -35,6 +35,11 @@ function chartLink(venue,code,label){
 function renderTheme(items,id){
   const frag=document.createDocumentFragment();
   const pct=v=>typeof v==='number'&&Number.isFinite(v)?(v>=0?'+':'')+v.toFixed(2)+'%':'N/A';
+  function performance(v){
+    const cell=el('td',pct(v));
+    cell.className=typeof v==='number'&&Number.isFinite(v)?(v>0?'gain':v<0?'loss':'flat'):'flat';
+    return cell;
+  }
   for(const item of items){
     const tr=el('tr'),ticker=el('td'),status=el('td');
     ticker.append(chartLink(item.venue==='NYSEARCA'||item.venue==='NYSEAMERICAN'?'AMEX':item.venue,item.code,item.symbol));
@@ -42,7 +47,7 @@ function renderTheme(items,id){
     if(item.reason&&item.status==='unavailable')status.title=item.reason;
     if(item.weekly_session)status.append(el('small',' | Week '+item.weekly_session));
     if(item.source_url){const a=el('a',' Source');a.href=item.source_url;a.target='_blank';a.rel='noopener noreferrer';status.append(a)}
-    tr.append(ticker,el('td',item.themes.join('; ')),el('td',pct(item.daily_change_pct)),el('td',pct(item.weekly_change_pct)),status);frag.append(tr);
+    tr.append(ticker,el('td',item.themes.join('; ')),performance(item.daily_change_pct),performance(item.weekly_change_pct),status);frag.append(tr);
   }
   $(id+'-body').replaceChildren(frag);$(id+'-count').textContent='('+items.length+')';
 }

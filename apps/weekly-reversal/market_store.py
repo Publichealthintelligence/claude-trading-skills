@@ -1,6 +1,9 @@
 """Verified market data cache shared by hosted scans; never cache failed feeds."""
 import json
 import logging
+import gzip
+import shutil
+import tempfile
 import os
 import sqlite3
 import threading
@@ -104,13 +107,116 @@ class MarketStore:
         with closing(sqlite3.connect(self.cache_path, timeout=30)) as db, db:
             yield db
 
+    def report_volume_inventory(self):
+        """Count filesystem occupancy, without exposing any file contents."""
+        root = Path(os.environ.get('RAILWAY_VOLUME_MOUNT_PATH', self.path.parent))
+        files = []
+        for p in root.rglob('*'):
+            if p.is_file() and not p.is_symlink():
+                try:
+                    files.append((str(p.relative_to(root)),p.stat().st_size))
+                except OSError:
+                    continue
+        return sorted(files, key=lambda x:-x[1])[:30]
+
+    def _fsync_dir(self):
+        fd = os.open(self.path.parent, os.O_RDONLY)
+        try: os.fsync(fd)
+        finally: os.close(fd)
+
+    def _restore_compacted_backup(self, backup):
+        """Only called with a complete durable gzip marker, before accepting traffic."""
+        with tempfile.TemporaryDirectory(prefix='scanner-recovery-') as tmp:
+            candidate=Path(tmp)/'compact.sqlite3'
+            with gzip.open(backup,'rb') as src, candidate.open('wb') as dst:
+                shutil.copyfileobj(src,dst)
+            with closing(sqlite3.connect(candidate)) as db:
+                if db.execute('PRAGMA integrity_check').fetchone()[0]!='ok':
+                    raise RuntimeError('Compacted archive integrity check failed')
+                if db.execute('SELECT count(*) FROM snapshots').fetchone()[0]!=0:
+                    raise RuntimeError('Compacted archive contains legacy cache')
+            # The verified, fsynced backup remains on the mounted volume throughout.
+            # A crash at any point can resume from it; never discard the only archive.
+            for suffix in ('-wal','-shm',''):
+                Path(str(self.path)+suffix).unlink(missing_ok=True)
+            self._fsync_dir()
+            stage=self.path.with_name(self.path.name+'.restore-stage')
+            try:
+                with candidate.open('rb') as src,stage.open('wb') as dst:
+                    shutil.copyfileobj(src,dst); dst.flush(); os.fsync(dst.fileno())
+                os.replace(stage,self.path)
+                self._fsync_dir()
+                with closing(sqlite3.connect(self.path)) as db:
+                    if db.execute('PRAGMA integrity_check').fetchone()[0]!='ok':
+                        raise RuntimeError('Restored archive integrity check failed')
+                backup.unlink()
+                self._fsync_dir()
+            finally:
+                stage.unlink(missing_ok=True)
+
+    def recover_full_legacy_cache(self):
+        """Offline startup recovery when the full disk cannot checkpoint its WAL.
+
+        Copy database and WAL locally, remove only disposable candle blobs from the
+        copy, then preserve a compact, validated backup on the actual volume before
+        replacing anything. If the backup cannot fit, leave every original byte.
+        """
+        if self.cache_path==self.path: return 0
+        backup=self.path.with_name(self.path.name+'.archive-recovery.gz')
+        if backup.exists():
+            self._restore_compacted_backup(backup)
+            return 0
+        if not self.path.exists(): return 0
+        stage=backup.with_name(backup.name+'.stage')
+        with tempfile.TemporaryDirectory(prefix='scanner-recovery-') as tmp:
+            candidate=Path(tmp)/'legacy.sqlite3'
+            for suffix in ('','-wal'):
+                src=Path(str(self.path)+suffix)
+                if src.exists(): shutil.copyfile(src,Path(str(candidate)+suffix))
+            with closing(sqlite3.connect(candidate)) as db:
+                if db.execute('PRAGMA integrity_check').fetchone()[0]!='ok':
+                    raise RuntimeError('Legacy database copy integrity check failed')
+                if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='snapshots'").fetchone(): return 0
+                removed=db.execute('DELETE FROM snapshots').rowcount
+                if not removed: return 0
+                db.commit()
+                db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
+                db.execute('PRAGMA journal_mode=DELETE')
+                db.execute('VACUUM')
+                if db.execute('PRAGMA integrity_check').fetchone()[0]!='ok':
+                    raise RuntimeError('Compacted database integrity check failed')
+            try:
+                with stage.open('wb') as raw:
+                    with gzip.GzipFile(fileobj=raw,mode='wb') as dst, candidate.open('rb') as src:
+                        shutil.copyfileobj(src,dst)
+                    raw.flush(); os.fsync(raw.fileno())
+                # Check the durable compressed file byte for byte before committing it.
+                with gzip.open(stage,'rb') as src, candidate.open('rb') as expected:
+                    while True:
+                        chunk=expected.read(1024*1024)
+                        if src.read(len(chunk) or 1)!=chunk: raise RuntimeError('Archive backup verification failed')
+                        if not chunk: break
+                os.replace(stage,backup)
+                self._fsync_dir()
+            except OSError as exc:
+                logging.warning('No space for durable compact archive; original kept: %s',exc)
+                return 0
+            finally:
+                stage.unlink(missing_ok=True)
+            self._restore_compacted_backup(backup)
+            logging.info('Recovered full volume; removed %d disposable candle records',removed)
+            return removed
+
     def reclaim_legacy_cache(self):
         """Only remove replaceable provider candles, never saved/archived report tables.
 
         Short transactions can reuse database pages even on a nearly full volume.
         Leave archive data in place, even if the host cannot compact the file.
         """
-        if self.cache_path == self.path or not self.path.exists(): return 0
+        if self.cache_path == self.path: return 0
+        if self.path.with_name(self.path.name+'.archive-recovery.gz').exists():
+            return self.recover_full_legacy_cache()
+        if not self.path.exists(): return 0
         removed = 0
         try:
             with self.connect() as db:
@@ -142,6 +248,10 @@ class MarketStore:
         except sqlite3.OperationalError as exc:
             if not storage_error(exc): raise
             logging.warning("Legacy cache cleanup stopped safely: %s",exc)
+            try:
+                removed += self.recover_full_legacy_cache()
+            except (OSError,sqlite3.Error,RuntimeError) as recovery_error:
+                logging.warning("Durable archive recovery deferred: %s",recovery_error)
         logging.info("Removed %d replaceable market-cache records", removed)
         return removed
 

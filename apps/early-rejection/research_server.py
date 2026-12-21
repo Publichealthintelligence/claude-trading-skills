@@ -171,11 +171,13 @@ if __name__=='__main__':
     logging.basicConfig(level=logging.INFO)
     try:
         db=store()
+        logging.info('Volume files before cleanup (bytes): %s',db.report_volume_inventory())
         before=db.path.stat().st_size if db.path.exists() else 0
         removed=db.reclaim_legacy_cache()
         after=db.path.stat().st_size if db.path.exists() else 0
         storage_maintenance.update(cache_separate=db.cache_path!=db.path,legacy_cache_records_removed=removed,report_database_bytes_before=before,report_database_bytes_after=after)
         logging.info('Storage maintenance: %s',storage_maintenance)
+        logging.info('Volume files after cleanup (bytes): %s',db.report_volume_inventory())
     except Exception: logging.exception('Cache cleanup unavailable; archived reports preserved')
     try: restore()
     except Exception: logging.exception('Early rejection restore unavailable')
