@@ -140,7 +140,7 @@ class MarketStore:
         if delay:
             time.sleep(delay)
 
-    def get(self, provider, venue, code, cutoff, *, volume=False, history_days=366, completed_daily=False):
+    def get(self, provider, venue, code, cutoff, *, volume=False, history_days=366, completed_daily=False, instrument='stock'):
         key = (venue, code, provider)
         gate = self.gates[provider]
         with self.locks[hash(key) % len(self.locks)]:
@@ -163,7 +163,7 @@ class MarketStore:
             def full():
                 if provider == 'Yahoo Finance':
                     return gate.call(lambda: feeds.yahoo(venue, code, cutoff, volume=True, history_days=HISTORY))
-                return gate.call(lambda: feeds.stock_analysis(venue, code, volume=True))
+                return gate.call(lambda: feeds.stock_analysis(venue, code, volume=True, instrument='ETF')) if instrument.casefold() == 'etf' else gate.call(lambda: feeds.stock_analysis(venue, code, volume=True))
 
             # Never mix sources, or reuse cached future observations in a historical scan.
             incremental = (provider == 'Yahoo Finance' and old and old[0] <= cutoff

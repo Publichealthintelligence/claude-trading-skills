@@ -8,9 +8,11 @@ sys.path.insert(0,str(HERE.with_name('weekly-reversal')))
 import feeds
 from market_store import default_store
 from research import discover
+from thematic import expand
 TEMPLATE=HERE.with_name('weekly-reversal-pr2')/'stock_groups_template.csv'
+@lru_cache(maxsize=1)
 def universe():
-    return feeds.universe(feeds.csv_values(TEMPLATE.read_text(encoding='utf-8-sig')))
+    return expand(feeds.universe(feeds.csv_values(TEMPLATE.read_text(encoding='utf-8-sig'))))
 @lru_cache(maxsize=1)
 def store():
     return default_store()
@@ -22,6 +24,8 @@ def following(venue,day):
     return feeds.next_exchange_session(venue,day)
 def evaluate(row,as_of,spy=None):
     result=dict(row,setups=[])
+    if row['instrument'].casefold() == 'etf':
+        return evaluate_etf(row,as_of)
     if row['instrument'].casefold() not in {'stock','adr'}:
         return dict(result,status='excluded instrument')
     venue,code=row['venue'],row['code']
@@ -41,7 +45,7 @@ def evaluate(row,as_of,spy=None):
                 raise ValueError('Missing recent daily sessions')
             setups=[discover(bars)]
             if setups[0]['status']=='unavailable': raise ValueError(setups[0]['reason'])
-            return dict(result,status='evaluated',setups=setups,latest_close=bars[-1][4],daily_change_pct=100*(bars[-1][4]/bars[-2][4]-1),market_cutoff=cutoff,currency=currency,provider=provider,source_url=url,data_access=access,attempts=attempts,benchmark=relative_context(row,bars,spy or {}))
+            return dict(result,status='evaluated',setups=setups,latest_close=bars[-1][4],daily_change_pct=100*(bars[-1][4]/bars[-2][4]-1),market_cutoff=cutoff,currency=currency,provider=provider,source_url=url,data_access=access,attempts=attempts,benchmark=relative_context(row,bars,spy or {}),**weekly_performance(bars,calendar(venue,as_of)[1]))
         except Exception as e:
             attempts.append({'provider':provider,'reason':type(e).__name__+': '+str(e)[:160]})
     return dict(result,status='unavailable',reason='No verified daily history',attempts=attempts)
@@ -63,3 +67,35 @@ def relative_context(row,bars,spy):
         return dict(status='unavailable')
     a,b=common[-21],common[-1]; closes=spy['closes']
     return dict(status='available',sessions=20,excess_return_pct=100*((b[4]/a[4]-1)-(closes[b[0]]/closes[a[0]]-1)),source_url=spy['source_url'])
+
+def weekly_performance(bars,ends):
+    """Only compare closes of the two latest completed exchange weeks."""
+    expected=sorted(ends)[-2:]
+    closes={b[0]:b[4] for b in bars}
+    if len(expected)==2 and all(d in closes and closes[d]>0 for d in expected):
+        return dict(weekly_change_pct=100*(closes[expected[1]]/closes[expected[0]]-1),
+                    weekly_session=expected[1])
+    return dict(weekly_change_pct=None,weekly_session=None)
+
+def evaluate_etf(row,as_of):
+    """Independent ETF price monitor; ETFs never qualify as stock setups."""
+    result=dict(row,setups=[])
+    venue,code=row['venue'],row['code']
+    attempts=[]
+    try:
+        cutoff,ends,sessions=calendar(venue,as_of)
+    except Exception:
+        return dict(result,status='unavailable',reason='Exchange calendar unavailable')
+    for provider in ('Yahoo Finance','Stock Analysis'):
+        try:
+            _,currency,bars,url,access=store().get(provider,venue,code,cutoff,volume=True,
+                history_days=366,completed_daily=True,instrument='ETF')
+            if len(bars)<2 or [b[0] for b in bars[-2:]]!=list(sessions[-2:]):
+                raise ValueError('Missing latest verified sessions')
+            return dict(result,status='thematic evaluated',latest_close=bars[-1][4],
+                        daily_change_pct=100*(bars[-1][4]/bars[-2][4]-1),
+                        market_cutoff=cutoff,currency=currency,provider=provider,source_url=url,
+                        data_access=access,attempts=attempts,**weekly_performance(bars,ends))
+        except Exception as e:
+            attempts.append({'provider':provider,'reason':type(e).__name__+': '+str(e)[:160]})
+    return dict(result,status='unavailable',reason='No verified ETF history',attempts=attempts)

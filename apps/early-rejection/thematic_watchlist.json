@@ -1,0 +1,479 @@
+{
+  "etfs": [
+    {
+      "ticker": "SHLD",
+      "name": "Global X Defense Tech ETF",
+      "venue": "NYSEARCA",
+      "theme": "Aerospace and defence",
+      "source": "https://stockanalysis.com/etf/shld/"
+    },
+    {
+      "ticker": "UFO",
+      "name": "Procure Space ETF",
+      "venue": "NASDAQ",
+      "theme": "Space technology",
+      "source": "https://stockanalysis.com/etf/ufo/"
+    },
+    {
+      "ticker": "XAR",
+      "name": "SPDR S&P Aerospace & Defense ETF",
+      "venue": "NYSEARCA",
+      "theme": "Aerospace and defence",
+      "source": "https://stockanalysis.com/etf/xar/"
+    },
+    {
+      "ticker": "ITA",
+      "name": "iShares U.S. Aerospace & Defense ETF",
+      "venue": "BATS",
+      "theme": "Aerospace and defence",
+      "source": "https://stockanalysis.com/etf/ita/"
+    },
+    {
+      "ticker": "ROBO",
+      "name": "ROBO Global Robotics and Automation Index ETF",
+      "venue": "NYSEARCA",
+      "theme": "Robotics and automation",
+      "source": "https://stockanalysis.com/etf/robo/"
+    },
+    {
+      "ticker": "BOTZ",
+      "name": "Global X Robotics & Artificial Intelligence ETF",
+      "venue": "NASDAQ",
+      "theme": "Robotics and automation",
+      "source": "https://stockanalysis.com/etf/botz/"
+    },
+    {
+      "ticker": "DRIV",
+      "name": "Global X Autonomous & Electric Vehicles ETF",
+      "venue": "NASDAQ",
+      "theme": "Autonomous and electric vehicles",
+      "source": "https://stockanalysis.com/etf/driv/"
+    },
+    {
+      "ticker": "CIBR",
+      "name": "First Trust NASDAQ Cybersecurity ETF",
+      "venue": "NASDAQ",
+      "theme": "Cybersecurity",
+      "source": "https://stockanalysis.com/etf/cibr/"
+    },
+    {
+      "ticker": "NUKZ",
+      "name": "Range Nuclear Renaissance Index ETF",
+      "venue": "NYSEARCA",
+      "theme": "Nuclear energy",
+      "source": "https://stockanalysis.com/etf/nukz/"
+    },
+    {
+      "ticker": "LIT",
+      "name": "Global X Lithium & Battery Tech ETF",
+      "venue": "NYSEARCA",
+      "theme": "Lithium and battery technology",
+      "source": "https://stockanalysis.com/etf/lit/"
+    },
+    {
+      "ticker": "MAGS",
+      "name": "Roundhill Magnificent Seven ETF",
+      "venue": "BATS",
+      "theme": "Mega-cap growth",
+      "source": "https://stockanalysis.com/etf/mags/"
+    },
+    {
+      "ticker": "ARKK",
+      "name": "ARK Innovation ETF",
+      "venue": "BATS",
+      "theme": "Disruptive innovation",
+      "source": "https://stockanalysis.com/etf/arkk/"
+    },
+    {
+      "ticker": "HACK",
+      "name": "Amplify Cybersecurity ETF",
+      "venue": "NYSEARCA",
+      "theme": "Cybersecurity",
+      "source": "https://stockanalysis.com/etf/hack/"
+    },
+    {
+      "ticker": "AIQ",
+      "name": "Global X Artificial Intelligence & Technology ETF",
+      "venue": "NASDAQ",
+      "theme": "Artificial intelligence",
+      "source": "https://stockanalysis.com/etf/aiq/"
+    },
+    {
+      "ticker": "PAVE",
+      "name": "Global X U.S. Infrastructure Development ETF",
+      "venue": "BATS",
+      "theme": "Infrastructure",
+      "source": "https://stockanalysis.com/etf/pave/"
+    },
+    {
+      "ticker": "GRID",
+      "name": "First Trust NASDAQ Clean Edge Smart Grid Infrastructure Index Fund",
+      "venue": "NASDAQ",
+      "theme": "Electricity infrastructure",
+      "source": "https://stockanalysis.com/etf/grid/"
+    },
+    {
+      "ticker": "ICLN",
+      "name": "iShares Global Clean Energy ETF",
+      "venue": "NASDAQ",
+      "theme": "Clean energy",
+      "source": "https://stockanalysis.com/etf/icln/"
+    },
+    {
+      "ticker": "IGV",
+      "name": "iShares Expanded Tech-Software Sector ETF",
+      "venue": "BATS",
+      "theme": "Software",
+      "source": "https://stockanalysis.com/etf/igv/"
+    },
+    {
+      "ticker": "SIL",
+      "name": "Global X Silver Miners ETF",
+      "venue": "NYSEARCA",
+      "theme": "Silver mining",
+      "source": "https://stockanalysis.com/etf/sil/"
+    },
+    {
+      "ticker": "IBB",
+      "name": "iShares Biotechnology ETF",
+      "venue": "NASDAQ",
+      "theme": "Biotechnology",
+      "source": "https://stockanalysis.com/etf/ibb/"
+    },
+    {
+      "ticker": "DTCR",
+      "name": "Global X Data Center & Digital Infrastructure ETF",
+      "venue": "NASDAQ",
+      "theme": "AI data centres and digital infrastructure",
+      "source": "https://stockanalysis.com/etf/dtcr/"
+    },
+    {
+      "ticker": "TAN",
+      "name": "Invesco Solar ETF",
+      "venue": "NYSEARCA",
+      "theme": "Solar energy",
+      "source": "https://stockanalysis.com/etf/tan/"
+    },
+    {
+      "ticker": "SRVR",
+      "name": "Pacer Data & Infrastructure Real Estate ETF",
+      "venue": "NYSEARCA",
+      "theme": "AI data centres and digital infrastructure",
+      "source": "https://stockanalysis.com/etf/srvr/"
+    },
+    {
+      "ticker": "URA",
+      "name": "Global X Uranium ETF",
+      "venue": "NYSEARCA",
+      "theme": "Uranium and nuclear fuel",
+      "source": "https://stockanalysis.com/etf/ura/"
+    },
+    {
+      "ticker": "XBI",
+      "name": "SPDR S&P Biotech ETF",
+      "venue": "NYSEARCA",
+      "theme": "Biotechnology",
+      "source": "https://stockanalysis.com/etf/xbi/"
+    },
+    {
+      "ticker": "COPX",
+      "name": "Global X Copper Miners ETF",
+      "venue": "NYSEARCA",
+      "theme": "Copper mining",
+      "source": "https://stockanalysis.com/etf/copx/"
+    },
+    {
+      "ticker": "REMX",
+      "name": "VanEck Rare Earth/Strategic Metals ETF",
+      "venue": "NYSEARCA",
+      "theme": "Rare earth and strategic metals",
+      "source": "https://stockanalysis.com/etf/remx/"
+    },
+    {
+      "ticker": "NLR",
+      "name": "VanEck Uranium and Nuclear Energy ETF",
+      "venue": "NYSEARCA",
+      "theme": "Nuclear energy",
+      "source": "https://stockanalysis.com/etf/nlr/"
+    },
+    {
+      "ticker": "QTUM",
+      "name": "Defiance Quantum ETF",
+      "venue": "NASDAQ",
+      "theme": "Quantum computing",
+      "source": "https://stockanalysis.com/etf/qtum/"
+    },
+    {
+      "ticker": "GDX",
+      "name": "VanEck Gold Miners ETF",
+      "venue": "NYSEARCA",
+      "theme": "Gold mining",
+      "source": "https://stockanalysis.com/etf/gdx/"
+    },
+    {
+      "ticker": "SOXX",
+      "name": "iShares Semiconductor ETF",
+      "venue": "NASDAQ",
+      "theme": "Semiconductors",
+      "source": "https://stockanalysis.com/etf/soxx/"
+    },
+    {
+      "ticker": "SMH",
+      "name": "VanEck Semiconductor ETF",
+      "venue": "NASDAQ",
+      "theme": "Semiconductors",
+      "source": "https://stockanalysis.com/etf/smh/"
+    },
+    {
+      "ticker": "BLOK",
+      "name": "Amplify Blockchain Technology ETF",
+      "venue": "NYSEARCA",
+      "theme": "Blockchain and digital assets",
+      "source": "https://stockanalysis.com/etf/blok/"
+    },
+    {
+      "ticker": "URNM",
+      "name": "Sprott Uranium Miners ETF",
+      "venue": "NYSEARCA",
+      "theme": "Uranium and nuclear fuel",
+      "source": "https://stockanalysis.com/etf/urnm/"
+    },
+    {
+      "ticker": "DAPP",
+      "name": "VanEck Digital Transformation ETF",
+      "venue": "NASDAQ",
+      "theme": "Blockchain and digital assets",
+      "source": "https://stockanalysis.com/etf/dapp/"
+    },
+    {
+      "ticker": "URNJ",
+      "name": "Sprott Junior Uranium Miners ETF",
+      "venue": "NASDAQ",
+      "theme": "Uranium and nuclear fuel",
+      "source": "https://stockanalysis.com/etf/urnj/"
+    },
+    {
+      "ticker": "WGMI",
+      "name": "CoinShares Bitcoin Mining and Digital Power ETF",
+      "venue": "NASDAQ",
+      "theme": "Bitcoin mining and digital power",
+      "source": "https://stockanalysis.com/etf/wgmi/"
+    }
+  ],
+  "watch_stocks": [
+    {
+      "ticker": "ASTS",
+      "themes": [
+        "Space technology"
+      ]
+    },
+    {
+      "ticker": "PL",
+      "themes": [
+        "Space technology"
+      ]
+    },
+    {
+      "ticker": "LUNR",
+      "themes": [
+        "Space technology"
+      ]
+    },
+    {
+      "ticker": "RDW",
+      "themes": [
+        "Space technology"
+      ]
+    },
+    {
+      "ticker": "RKLB",
+      "themes": [
+        "Space technology"
+      ]
+    },
+    {
+      "ticker": "LHX",
+      "themes": [
+        "Aerospace and defence"
+      ]
+    },
+    {
+      "ticker": "GD",
+      "themes": [
+        "Aerospace and defence"
+      ]
+    },
+    {
+      "ticker": "RTX",
+      "themes": [
+        "Aerospace and defence"
+      ]
+    },
+    {
+      "ticker": "LMT",
+      "themes": [
+        "Aerospace and defence"
+      ]
+    },
+    {
+      "ticker": "NOC",
+      "themes": [
+        "Aerospace and defence"
+      ]
+    },
+    {
+      "ticker": "ISRG",
+      "themes": [
+        "Robotics and automation"
+      ]
+    },
+    {
+      "ticker": "CGNX",
+      "themes": [
+        "Robotics and automation"
+      ]
+    },
+    {
+      "ticker": "SYM",
+      "themes": [
+        "Robotics and automation"
+      ]
+    },
+    {
+      "ticker": "ROK",
+      "themes": [
+        "Robotics and automation"
+      ]
+    },
+    {
+      "ticker": "TER",
+      "themes": [
+        "Robotics and automation"
+      ]
+    },
+    {
+      "ticker": "NET",
+      "themes": [
+        "Cybersecurity"
+      ]
+    },
+    {
+      "ticker": "FTNT",
+      "themes": [
+        "Cybersecurity"
+      ]
+    },
+    {
+      "ticker": "PANW",
+      "themes": [
+        "Cybersecurity"
+      ]
+    },
+    {
+      "ticker": "ZS",
+      "themes": [
+        "Cybersecurity"
+      ]
+    },
+    {
+      "ticker": "CRWD",
+      "themes": [
+        "Cybersecurity"
+      ]
+    },
+    {
+      "ticker": "LAC",
+      "themes": [
+        "Lithium and battery technology"
+      ]
+    },
+    {
+      "ticker": "ALB",
+      "themes": [
+        "Lithium and battery technology"
+      ]
+    },
+    {
+      "ticker": "SQM",
+      "themes": [
+        "Lithium and battery technology"
+      ]
+    },
+    {
+      "ticker": "IREN",
+      "themes": [
+        "Bitcoin mining and digital power",
+        "AI data centres and digital infrastructure"
+      ]
+    },
+    {
+      "ticker": "HUT",
+      "themes": [
+        "Bitcoin mining and digital power",
+        "AI data centres and digital infrastructure"
+      ]
+    },
+    {
+      "ticker": "CORZ",
+      "themes": [
+        "Bitcoin mining and digital power",
+        "AI data centres and digital infrastructure"
+      ]
+    },
+    {
+      "ticker": "CIFR",
+      "themes": [
+        "Bitcoin mining and digital power",
+        "AI data centres and digital infrastructure"
+      ]
+    },
+    {
+      "ticker": "KEEL",
+      "themes": [
+        "Bitcoin mining and digital power",
+        "AI data centres and digital infrastructure"
+      ]
+    },
+    {
+      "ticker": "APLD",
+      "themes": [
+        "Bitcoin mining and digital power",
+        "AI data centres and digital infrastructure"
+      ]
+    },
+    {
+      "ticker": "WULF",
+      "themes": [
+        "Bitcoin mining and digital power",
+        "AI data centres and digital infrastructure"
+      ]
+    },
+    {
+      "ticker": "VST",
+      "themes": [
+        "Nuclear energy",
+        "Electricity infrastructure"
+      ]
+    },
+    {
+      "ticker": "GOOGL",
+      "themes": [
+        "Mega-cap growth",
+        "Artificial intelligence"
+      ]
+    },
+    {
+      "ticker": "META",
+      "themes": [
+        "Mega-cap growth",
+        "Artificial intelligence"
+      ]
+    },
+    {
+      "ticker": "XE",
+      "themes": [
+        "Nuclear energy"
+      ]
+    }
+  ]
+}

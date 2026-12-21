@@ -6,6 +6,7 @@
 <header><h1>Daily Bullish Reversal Scanner</h1><p>Ranked research candidates. Some require a pullback before entry.</p></header>
 <section><div class="controls"><button id="run" class="primary">Run scan</button><button id="stop">Stop scan</button><button id="clear">Clear results</button><button id="restore">Restore last scan</button></div><p id="message" role="status"></p><progress id="progress" value="0" max="1"></progress><p id="stats"></p><div class="controls"><a id="download-all" href="/ranked.csv">Download all qualifying stocks (CSV)</a><button id="copy-all" type="button" disabled>Copy all tickers</button></div><textarea id="copy-fallback" aria-label="Ticker list for manual copy" readonly hidden></textarea><p id="copy-message" role="status"></p><small id="export-note"></small></section>
 <section id="sector-section"><h2>Top ETF sectors to focus on</h2><p id="sector-note"></p><div class="table-wrap"><table id="sector-table"><thead><tr><th scope="col">Rank</th><th scope="col">ETF</th><th scope="col">Sector</th><th scope="col">Score /100</th></tr></thead><tbody id="sector-body"></tbody></table></div><small>Based on screened US stock breadth and momentum, not ETF price returns or fund flows. Research watchlist only.</small></section>
+<section id="thematic-section"><h2>Thematic ETF &amp; stock watchlists</h2><p>Completed sessions from the manual scan; weekly return compares the two most recent completed exchange weeks. Associated stocks are research themes, not confirmed fund holdings. The stock setup ranking remains independent.</p><details open><summary>Thematic ETFs <span id="etf-count"></span></summary><div class="table-wrap"><table><thead><tr><th>Ticker</th><th>Theme</th><th>Daily %</th><th>Weekly %</th><th>Session / status</th></tr></thead><tbody id="etf-body"></tbody></table></div></details><details><summary>Associated stocks <span id="watch-count"></span></summary><div class="table-wrap"><table><thead><tr><th>Ticker</th><th>Theme</th><th>Daily %</th><th>Weekly %</th><th>Session / status</th></tr></thead><tbody id="watch-body"></tbody></table></div></details></section>
 <section><div class="controls"><input id="search" aria-label="Search ticker" placeholder="Search ticker"><select id="scope" aria-label="Result scope"><option value="top">Top 20</option><option value="all">All qualifying stocks</option></select></div><p id="limit" role="status"></p>
 <div class="table-wrap"><table id="results-table"><thead><tr><th id="rank-heading" scope="col" aria-sort="ascending"><button id="sort-rank" type="button">Rank ↑</button></th><th id="ticker-heading" scope="col" aria-sort="none"><button id="sort-ticker" type="button">Ticker</button></th><th id="score-heading" scope="col" aria-sort="none"><button id="sort-score" type="button">Score /100</button></th><th scope="col">TradingView</th></tr></thead><tbody id="results-body"></tbody></table></div></section>
 <script>
@@ -30,7 +31,22 @@ function tickerList(data){
 function chartLink(venue,code,label){
   let a=el('a',label);a.href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(venue+':'+code)+'&interval=D';a.target='_blank';a.rel='noopener noreferrer';return a;
 }
+function renderTheme(items,id){
+  const frag=document.createDocumentFragment();
+  const pct=v=>typeof v==='number'&&Number.isFinite(v)?(v>=0?'+':'')+v.toFixed(2)+'%':'Unavailable';
+  for(const item of items){
+    const tr=el('tr'),ticker=el('td'),status=el('td');
+    ticker.append(chartLink(item.venue==='NYSEARCA'||item.venue==='NYSEAMERICAN'?'AMEX':item.venue,item.code,item.symbol));
+    status.append(el('span',item.market_cutoff||item.status));
+    if(item.weekly_session)status.append(el('small',' | Week '+item.weekly_session));
+    if(item.source_url){const a=el('a',' Source');a.href=item.source_url;a.target='_blank';a.rel='noopener noreferrer';status.append(a)}
+    tr.append(ticker,el('td',item.themes.join('; ')),el('td',pct(item.daily_change_pct)),el('td',pct(item.weekly_change_pct)),status);frag.append(tr);
+  }
+  $(id+'-body').replaceChildren(frag);$(id+'-count').textContent='('+items.length+')';
+}
 function render(){
+  renderTheme(latest.thematic?.etfs||[],'etf');
+  renderTheme(latest.thematic?.stocks||[],'watch');
   let strong=latest.ranked||[],all=latest.distinct_strong_count??strong.length;
   let matched=visibleRows(latest,$('scope').value,$('search').value,sortKey,sortDirection);
   $('limit').textContent=matched.length+' shown · '+all+' qualifying'+($('search').value.trim()&&!matched.length?' · No qualifying match':'');
