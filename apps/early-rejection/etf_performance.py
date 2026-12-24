@@ -48,7 +48,10 @@ def returns(bars, window):
         day = bar[0]
         if day not in required:
             continue
-        close = float(bar[4])
+        try:
+            close = float(bar[4])
+        except (TypeError, ValueError) as exc:
+            raise ValueError('Missing close on ' + day) from exc
         if not isfinite(close) or close <= 0:
             raise ValueError('Invalid close on ' + day)
         if day in closes and closes[day] != close:
