@@ -6,13 +6,65 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
-from research_data import universe, evaluate, store, benchmark
+from research_data import universe, evaluate, evaluate_etf, store, benchmark, calendar
+from etf_performance import us_window
 from thematic import reports, active_rows, scan_order
 from research import VERSION, ranked, STRONG, RANKING_VERSION, RANK_WEIGHTS, sector_focus
 HERE=Path(__file__).resolve().parent
 lock=threading.RLock(); cancel=threading.Event()
 state={'running':False,'rows':[],'done':0,'total':0}
 storage_maintenance={}
+# Separate, temporary ETF results. A refresh never saves, deletes or replaces a stock scan.
+etf_state = {}
+
+
+def etf_snapshot():
+    with lock:
+        return dict(etf_state, rows=list(etf_state.get('rows', [])))
+
+
+def refresh_funds(listings):
+    try:
+        window = us_window()
+        # Initialise the shared gates once before dispatching the first batch.
+        store()
+        with lock:
+            etf_state.update(session=window.session, daily_base=window.previous,
+                             weekly_base=window.week_base, intraday=window.intraday)
+        def quote(row):
+            return evaluate_etf(row, window.session, refresh_window=window)
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            for i in range(0, len(listings), 4):
+                if cancel.is_set():
+                    break
+                batch = list(pool.map(quote, listings[i:i + 4]))
+                with lock:
+                    etf_state['rows'].extend(batch)
+                    etf_state['done'] += len(batch)
+                    etf_state['verified'] += sum(r['status'] == 'thematic evaluated' for r in batch)
+    except Exception:
+        logging.exception('ETF refresh failed')
+        with lock:
+            etf_state['error'] = 'ETF refresh failed. Please try again.'
+    finally:
+        with lock:
+            etf_state.update(running=False, partial=etf_state['done'] < etf_state['total'],
+                             completed_at=datetime.now(timezone.utc).isoformat())
+            logging.info('ETF refresh session=%s verified=%s attempted=%s total=%s',
+                         etf_state.get('session'), etf_state['verified'],
+                         etf_state['done'], etf_state['total'])
+
+
+def etf_response(data, refresh):
+    """Return all listings even if a provider fails or the user stops early."""
+    rows = refresh['rows'] if refresh.get('started_at') else data['rows']
+    funds = [r for r in universe() if r['instrument'] == 'ETF']
+    groups = reports(rows, funds)
+    groups.pop('stocks')
+    return dict(etf_refresh={k: v for k, v in refresh.items() if k != 'rows'},
+                thematic=groups)
+
+
 def saved(value=None):
     with store().connect() as db:
         db.execute('CREATE TABLE IF NOT EXISTS daily_research_v2_saved (id INTEGER PRIMARY KEY CHECK(id=1),payload TEXT NOT NULL)')
@@ -102,7 +154,7 @@ def evidence_csv(rows):
             s=dict(s,rank_score=scored.get('rank_score'),rank_position=positions.get(key),score_components=json.dumps(scored['score_components'],sort_keys=True) if 'score_components' in scored else None,ranking_version=scored.get('ranking_version'))
             w.writerow([safe(v) for v in [r['symbol'],r['company'],r.get('venue'),'; '.join(r.get('groups',[])),r.get('provider'),r.get('source_url')]+[s.get('signal_ohlcv',{}).get(k) for k in ('open','high','low','close','volume')]+[s.get(k) for k in fields]])
     return buf.getvalue()
-def response_data(data):
+def response_data(data, refresh=None):
     data=dict(data,rows=active_rows(data['rows']))
     candidates=ranked(data['rows'])
     unique=distinct_ranked(candidates)
@@ -118,9 +170,15 @@ def response_data(data):
     unavailable=sum(r.get('status')=='unavailable' for r in rows)
     excluded=len(rows)-stock_verified-etf_verified-unavailable
     cache_failures=sum('cache write unavailable' in (r.get('data_access') or '') for r in rows)
+    thematic = reports(data['rows'], universe())
+    meta = {}
+    if refresh and refresh.get('started_at'):
+        current = etf_response(data, refresh)
+        thematic.update(current['thematic'])
+        meta = current['etf_refresh']
     return dict(data,rows=rows,verified_stocks=stock_verified,verified_etfs=etf_verified,
         unavailable=unavailable,excluded=excluded,cache_failures=cache_failures,storage_maintenance=storage_maintenance,
-        thematic=reports(data['rows'],universe()),sector_focus=sector_focus(data['rows']),strong_count=len(candidates),distinct_strong_count=len(unique),ranking_version=RANKING_VERSION,rank_weights=RANK_WEIGHTS,
+        thematic=thematic,etf_refresh=meta,sector_focus=sector_focus(data['rows']),strong_count=len(candidates),distinct_strong_count=len(unique),ranking_version=RANKING_VERSION,rank_weights=RANK_WEIGHTS,
         ranked=[dict(listing={k:v for k,v in r.items() if k!='setups'},setup=s) for r,s in unique[:20]])
 class Handler(BaseHTTPRequestHandler):
     def send(self,data,code=200,mime='application/json',filename=None):
@@ -138,8 +196,11 @@ class Handler(BaseHTTPRequestHandler):
             except (OSError,ValueError): return self.send({'error':'Build receipt unavailable'},503)
         if not self.allowed(): return self.send({'error':'Invalid host'},403)
         if path=='/': return self.send((HERE/'research_dashboard.html').read_text(),mime='text/html')
-        data=snapshot()
-        if path=='/status': return self.send(response_data(data))
+        with lock:
+            data = snapshot()
+            refresh = etf_snapshot()
+        if path=='/etfs': return self.send(etf_response(data, refresh))
+        if path=='/status': return self.send(response_data(data, refresh))
         if path=='/ranked.csv':
             partial=data.get('running') or data.get('partial') or data.get('done',0)<data.get('total',0)
             filename='all-qualifying-stocks-partial.csv' if partial else 'all-qualifying-stocks.csv'
@@ -163,20 +224,39 @@ class Handler(BaseHTTPRequestHandler):
             if set(body)-({'as_of'} if path=='/scan' else set()): raise ValueError('Unknown fields')
         except (ValueError,TypeError): return self.send({'error':'Invalid request'},400)
         with lock:
-            if path=='/stop': cancel.set(); return self.send({'stopping':state['running']},202)
+            if path in ('/stop', '/stop-etfs'):
+                running = etf_state.get('running') if path == '/stop-etfs' else state['running']
+                if running:
+                    cancel.set()
+                return self.send({'stopping': bool(running)}, 202)
+            if etf_state.get('running'):
+                return self.send({'error':'ETF refresh already running'},409)
             if state['running']: return self.send({'error':'Scan already running'},409)
+            if path == '/refresh-etfs':
+                funds = [r for r in universe() if r['instrument'] == 'ETF']
+                etf_state.clear()
+                etf_state.update(running=True, partial=True, done=0, total=len(funds),
+                                 verified=0, rows=[], started_at=datetime.now(timezone.utc).isoformat())
+                cancel.clear()
+                threading.Thread(target=refresh_funds, args=(funds,), daemon=True).start()
+                return self.send({'running': True, 'total': len(funds)}, 202)
             if path=='/delete-saved':
                 try:
                     removed=delete_saved_scans()
                 except Exception:
                     logging.exception('Saved scan deletion failed')
                     return self.send({'error':'Saved scan deletion failed'},500)
+                etf_state.clear()
                 state.clear(); state.update(running=False,rows=[],done=0,total=0)
                 return self.send({'deleted':removed})
             if path=='/clear':
+                etf_state.clear()
                 state.clear(); state.update(running=False,rows=[],done=0,total=0); return self.send({'cleared':True})
             if path=='/restore':
-                try: return self.send({'restored':restore()})
+                try:
+                    restored = restore()
+                    if restored: etf_state.clear()
+                    return self.send({'restored':restored})
                 except Exception: return self.send({'error':'Saved results unavailable'},500)
             if path!='/scan': return self.send({'error':'Unknown action'},404)
             try:
@@ -184,6 +264,8 @@ class Handler(BaseHTTPRequestHandler):
                 if as_of>datetime.now(timezone.utc).date().isoformat(): raise ValueError('Future date')
                 listings=universe()
             except (ValueError,TypeError): return self.send({'error':'Invalid scan settings'},400)
+            etf_state.clear()
+            calendar.cache_clear()  # A scan earlier today may have run before the close.
             state.clear(); state.update(running=True,rows=[],done=0,total=len(listings),scan_id=uuid4().hex,engine=VERSION,as_of=as_of,frames=['daily'],partial=True); cancel.clear()
             threading.Thread(target=work,args=(as_of,listings),daemon=True).start()
             return self.send({'running':True},202)

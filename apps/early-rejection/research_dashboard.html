@@ -2,12 +2,69 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily Bullish Reversal Scanner</title>
 <style>
 :root{color-scheme:dark;font:15px system-ui;background:#0c1422;color:#e9f0fa}*{box-sizing:border-box}body{margin:auto;max-width:960px;padding:16px}h1{font-size:1.45rem;margin:0}h2{font-size:1.05rem;margin:0 0 8px}p{color:#b4c5d8;line-height:1.45}section{background:#142136;border:1px solid #30445b;border-radius:12px;padding:12px;margin:12px 0}button,input,select{font:inherit;background:#203650;border:1px solid #48617a;border-radius:8px;color:inherit;padding:10px;max-width:100%}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button.primary{background:#17684f}a{color:#89ddff}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}progress{width:100%;height:12px}small{color:#b4c5d8}#message{color:#ffd38c}.gain{color:#66e3a5;font-weight:650}.loss{color:#ff8585;font-weight:650}.flat{color:#b4c5d8}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:left}th,td{padding:11px 6px;border-bottom:1px solid #30445b}th{font-size:.85rem;color:#b4c5d8}th button{font:inherit;color:inherit;background:none;border:0;padding:4px 0;white-space:nowrap;text-align:left}td:nth-child(2){font-weight:650}td:last-child a{white-space:nowrap}#search{flex:1;min-width:120px}#stats,#limit{font-size:.9rem;margin:8px 0}.table-wrap{overflow-x:auto}#sector-body td{padding:8px 5px}#copy-fallback{width:100%;min-height:80px;font:inherit}@media(max-width:420px){body{padding:9px}section{padding:9px}th,td{padding:10px 5px}table{font-size:.9rem}}
+#etfs{scroll-margin-top:12px}
+#etfs h2{font-size:1.16rem}
+#etfs summary,#thematic-section summary{padding:11px 0;cursor:pointer;font-weight:650}
+#etfs summary span{color:#b4c5d8;font-weight:400}
+#etfs details{border-top:1px solid #30445b}
+#etfs .table-wrap{max-height:min(52vh,530px);overflow:auto;scrollbar-color:#48617a #142136}
+#etfs table{table-layout:fixed}
+#etfs th{position:sticky;top:0;background:#1a2d46;z-index:1}
+#etfs td,#etfs th{padding:9px 12px}
+#etfs tr :is(td,th):not(:first-child){text-align:right}
+#etfs thead [aria-sort=descending]{color:#e9f0fa}
+#etfs thead [aria-sort=descending]::after{content:" ↓"}
+#etfs td a{text-decoration:none;font-weight:650}
+#etfs td:last-child a{color:inherit}
+#etfs td a:hover{text-decoration:underline}
+#etf-search{flex:1;min-width:110px}
+#etf-status{margin:8px 0 4px;color:#cee3f4;font-size:.93rem}
+#etf-dates{display:block;margin-bottom:10px}
+#etfs .copy-group{padding:6px 10px;margin-bottom:9px;font-size:.86rem}
+#etf-copy-fallback{width:100%;min-height:150px}
+#etf-copy-note{margin:0}
+@media(max-width:420px){#etfs td,#etfs th{padding:9px 6px}#etfs select{flex:1}#etfs .controls{gap:6px}}
 </style></head><body>
-<header><h1>Daily Bullish Reversal Scanner</h1><p>Ranked research candidates. Some require a pullback before entry.</p></header>
+<header><h1>Daily Bullish Reversal Scanner</h1><p>Ranked research candidates. Some require a pullback before entry. <a href="#etfs">ETF performance</a></p></header>
 <section><div class="controls"><button id="run" class="primary">Run scan</button><button id="stop">Stop scan</button><button id="clear">Clear results</button><button id="restore">Restore last scan</button><button id="delete-saved" type="button">Delete all saved scans</button></div><p id="message" role="status"></p><progress id="progress" value="0" max="1"></progress><p id="stats"></p><p id="coverage-note" role="status"></p><div class="controls"><a id="download-all" href="/ranked.csv">Download all qualifying stocks (CSV)</a><button id="copy-all" type="button" disabled>Copy all tickers</button></div><textarea id="copy-fallback" aria-label="Ticker list for manual copy" readonly hidden></textarea><p id="copy-message" role="status"></p><small id="export-note"></small></section>
 <section id="sector-section"><h2>Top ETF sectors to focus on</h2><p id="sector-note"></p><div class="table-wrap"><table id="sector-table"><thead><tr><th scope="col">Rank</th><th scope="col">ETF</th><th scope="col">Sector</th><th scope="col">Score /100</th></tr></thead><tbody id="sector-body"></tbody></table></div><small>Based on screened US stock breadth and momentum, not ETF price returns or fund flows. Research watchlist only.</small></section>
-<section id="traditional-section"><h2>Traditional ETF performance</h2><p>Actual price returns from the latest completed market sessions. Separate from the stock-based sector focus scores.</p><div class="controls"><label for="etf-rank">Rank all ETF groups by</label><select id="etf-rank"><option value="daily_change_pct">Daily performance</option><option value="weekly_change_pct">Weekly performance</option></select></div><details open><summary>Traditional sector ETFs <span id="sector-etfs-count"></span></summary><div class="table-wrap"><table><thead><tr><th>Ticker</th><th>Sector</th><th>Daily %</th><th>Weekly %</th><th>Session / status</th></tr></thead><tbody id="sector-etfs-body"></tbody></table></div></details><details><summary>Broad market ETFs <span id="market-etfs-count"></span></summary><div class="table-wrap"><table><thead><tr><th>Ticker</th><th>Benchmark</th><th>Daily %</th><th>Weekly %</th><th>Session / status</th></tr></thead><tbody id="market-etfs-body"></tbody></table></div></details></section>
-<section id="thematic-section"><h2>Thematic ETF &amp; stock watchlists</h2><p>Completed sessions from the manual scan; weekly return compares the two most recent completed exchange weeks. Associated stocks are research themes, not confirmed fund holdings. The stock setup ranking remains independent.</p><details open><summary>Thematic ETFs <span id="etf-count"></span></summary><div class="table-wrap"><table><thead><tr><th>Ticker</th><th>Theme</th><th>Daily %</th><th>Weekly %</th><th>Session / status</th></tr></thead><tbody id="etf-body"></tbody></table></div></details><details><summary>Associated stocks <span id="watch-count"></span></summary><div class="table-wrap"><table><thead><tr><th>Ticker</th><th>Theme</th><th>Daily %</th><th>Weekly %</th><th>Session / status</th></tr></thead><tbody id="watch-body"></tbody></table></div></details></section>
+<section id="etfs">
+<h2>ETF performance</h2>
+<div class="controls">
+<button id="refresh-etfs" type="button" class="primary">Refresh ETFs</button>
+<button id="stop-etfs" type="button" hidden>Stop refresh</button>
+<label for="etf-rank">Rank by</label>
+<select id="etf-rank"><option value="weekly_change_pct" selected>Weekly</option><option value="daily_change_pct">Daily</option></select>
+<input type="search" id="etf-search" placeholder="Find an ETF" aria-label="Find an ETF by ticker or theme">
+</div>
+<p id="etf-status" role="status"></p>
+<progress id="etf-progress" hidden max="1" value="0" aria-label="ETF refresh"></progress>
+<small id="etf-dates"></small>
+<p id="etf-copy-note" role="status"></p>
+<textarea id="etf-copy-fallback" aria-label="ETF ranking for manual copy" readonly hidden></textarea>
+<details open>
+<summary><strong id="etf-title">All ETFs</strong> <span id="etf-count"></span></summary>
+<div class="controls" style="margin-bottom:9px">
+<button class="copy-group" type="button" data-group="etf" style="margin-bottom:0" disabled>Copy all ETFs</button>
+<label><input id="group-funds" type="checkbox"> Group by category</label>
+</div>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Thematic ETFs">
+<table aria-label="Thematic ETFs"><thead><tr><th scope="col">Ticker</th><th scope="col" data-order="weekly_change_pct">Weekly</th><th scope="col" data-order="daily_change_pct">Daily</th></tr></thead>
+<tbody id="etf-body"></tbody></table></div></details>
+<details>
+<summary>Traditional sector ETFs <span id="sector-etfs-count"></span></summary>
+<button class="copy-group" type="button" data-group="sector-etfs" disabled>Copy traditional sector ETFs</button>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Traditional sector ETFs">
+<table aria-label="Traditional sector ETFs"><thead><tr><th scope="col">Ticker</th><th scope="col" data-order="weekly_change_pct">Weekly</th><th scope="col" data-order="daily_change_pct">Daily</th></tr></thead>
+<tbody id="sector-etfs-body"></tbody></table></div></details>
+<details>
+<summary>Broad market ETFs <span id="market-etfs-count"></span></summary>
+<button class="copy-group" type="button" data-group="market-etfs" disabled>Copy broad market ETFs</button>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Broad market ETFs">
+<table aria-label="Broad market ETFs"><thead><tr><th scope="col">Ticker</th><th scope="col" data-order="weekly_change_pct">Weekly</th><th scope="col" data-order="daily_change_pct">Daily</th></tr></thead>
+<tbody id="market-etfs-body"></tbody></table></div></details>
+</section>
+<section id="thematic-section"><small>The stock watchlist uses completed weeks from the stock scan. The themes indicate research interests and do not confirm fund holdings.</small><details><summary>Associated stocks <span id="watch-count"></span></summary><div class="table-wrap"><table><thead><tr><th>Ticker</th><th>Theme</th><th>Daily %</th><th>Weekly %</th><th>Session / status</th></tr></thead><tbody id="watch-body"></tbody></table></div></details></section>
 <section><div class="controls"><input id="search" aria-label="Search ticker" placeholder="Search ticker"><select id="scope" aria-label="Result scope"><option value="top">Top 20</option><option value="all">All qualifying stocks</option></select></div><p id="limit" role="status"></p>
 <div class="table-wrap"><table id="results-table"><thead><tr><th id="rank-heading" scope="col" aria-sort="ascending"><button id="sort-rank" type="button">Rank ↑</button></th><th id="ticker-heading" scope="col" aria-sort="none"><button id="sort-ticker" type="button">Ticker</button></th><th id="score-heading" scope="col" aria-sort="none"><button id="sort-score" type="button">Score /100</button></th><th scope="col">TradingView</th></tr></thead><tbody id="results-body"></tbody></table></div></section>
 <script>
@@ -37,34 +94,107 @@ function orderPerformance(items,key){
   return items.slice().sort((a,b)=>{
     const av=valid(a),bv=valid(b);
     if(av!==bv)return av?-1:1;
-    return (av?b[key]-a[key]:0)||a.symbol.localeCompare(b.symbol,'en');
+    return (av?Number(b[key].toFixed(2))-Number(a[key].toFixed(2)):0)||a.symbol.localeCompare(b.symbol,'en');
   });
 }
+function pct(value){
+  if(!Number.isFinite(value))return 'N/A';
+  const rounded=Number(value.toFixed(2));
+  return (rounded>0?'+':'')+rounded.toFixed(2)+'%';
+}
+function performanceCell(value){
+  const cell=el('td',pct(value));
+  cell.className=!Number.isFinite(value)||cell.textContent==='0.00%'?'flat':value>0?'gain':'loss';
+  return cell;
+}
 function renderTheme(items,id){
-  const frag=document.createDocumentFragment();
-  const pct=v=>typeof v==='number'&&Number.isFinite(v)?(v>=0?'+':'')+v.toFixed(2)+'%':'N/A';
-  function performance(v){
-    const cell=el('td',pct(v));
-    cell.className=typeof v==='number'&&Number.isFinite(v)?(v>0?'gain':v<0?'loss':'flat'):'flat';
-    return cell;
+  const frag=document.createDocumentFragment(),watch=id==='watch';
+  for(const item of items){
+    const tr=el('tr'),ticker=el('td');
+    const link=chartLink(item.venue==='NYSEARCA'||item.venue==='NYSEAMERICAN'?'AMEX':item.venue,item.code,item.symbol);
+    link.title=[item.company,...item.themes].join(' · ');
+    ticker.append(link);
+    const daily=performanceCell(item.daily_change_pct),weekly=performanceCell(item.weekly_change_pct);
+    if(watch){
+      const status=el('td',item.market_cutoff||(item.status==='not scanned'?'Pending':item.status));
+      if(item.weekly_session)status.append(el('small',' | Week '+item.weekly_session));
+      tr.append(ticker,el('td',item.themes.join('; ')),daily,weekly,status);
+    }else tr.append(ticker,weekly,daily);
+    if(item.source_url){
+      const source=el('a',watch?' Source':daily.textContent);
+      source.href=item.source_url;source.target='_blank';source.rel='noopener noreferrer';
+      source.title=item.provider+' · '+item.market_cutoff;
+      if(watch)tr.lastChild.append(source);else daily.replaceChildren(source);
+    }
+    if(item.reason)tr.title=item.reason;
+    frag.append(tr);
   }
-  const ordered=id==='watch'?items:orderPerformance(items,$('etf-rank').value);
-  for(const item of ordered){
-    const tr=el('tr'),ticker=el('td'),status=el('td');
-    ticker.append(chartLink(item.venue==='NYSEARCA'||item.venue==='NYSEAMERICAN'?'AMEX':item.venue,item.code,item.symbol));
-    status.append(el('span',item.market_cutoff||(item.status==='not scanned'?'Pending':item.status)));
-    if(item.reason&&item.status==='unavailable')status.title=item.reason;
-    if(item.weekly_session)status.append(el('small',' | Week '+item.weekly_session));
-    if(item.source_url){const a=el('a',' Source');a.href=item.source_url;a.target='_blank';a.rel='noopener noreferrer';status.append(a)}
-    tr.append(ticker,el('td',item.themes.join('; ')),performance(item.daily_change_pct),performance(item.weekly_change_pct),status);frag.append(tr);
+  $(id+'-body').replaceChildren(frag);
+}
+const fundsByGroup={'etf':'etfs','sector-etfs':'sector_etfs','market-etfs':'market_etfs'};
+const visibleFunds={};
+let lastETFView='';
+function renderFunds(){
+  const book=latest.thematic||{},job=latest.etf_refresh||{},rank=$('etf-rank').value;
+  const q=$('etf-search').value.trim().toLowerCase();
+  const groups=Object.values(fundsByGroup).map(k=>book[k]||[]);
+  const all=groups.flat(),used=all.filter(r=>Number.isFinite(r.weekly_change_pct)&&Number.isFinite(r.daily_change_pct));
+  const done=all.filter(r=>r.status!=='not scanned').length;
+  $('refresh-etfs').disabled=!!(job.running||latest.running);
+  $('stop-etfs').hidden=!job.running;
+  $('etf-progress').hidden=!job.running;
+  $('etf-progress').max=all.length||1;
+  $('etf-progress').value=done;
+  const first=used[0],date=job.session||first?.market_cutoff;
+  const mode=job.running?'Refreshing':job.partial?'Stopped':job.completed_at?'ETF refresh':latest.running?'Stock scan in progress':latest.restored?'Saved scan':'Stock scan';
+  const missing=done-used.length;
+  $('etf-status').textContent=job.error||(!job.running&&!done?
+    'Refresh all '+all.length+' ETFs without running a stock scan.':
+    mode+' · '+used.length+' of '+all.length+' verified'+(missing?' · '+missing+' unavailable':'')+
+    (done<all.length?' · '+(all.length-done)+' pending':''));
+  const when=job.completed_at?new Date(job.completed_at).toLocaleString('en-GB',{timeZone:'America/New_York',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' ET':'';
+  $('etf-dates').textContent=date?
+    (job.intraday?'Intraday snapshot, quotes may be delayed':'US close')+' · '+date+
+    ' · Weekly since '+(job.weekly_base||first.weekly_base_session)+' · Daily since '+(job.daily_base||first.daily_base_session)+
+    (when?' · Updated '+when:''):
+    'Weekly compares with the previous trading week’s close. Daily compares with the prior session. N/A means a return is unverified.';
+  const grouped=$('group-funds').checked;
+  const signature=JSON.stringify([rank,q,groups,grouped,job.running,latest.running]);
+  if(signature===lastETFView)return;
+  lastETFView=signature;
+  document.querySelectorAll('#etfs th[data-order]').forEach(th=>th.setAttribute('aria-sort',th.dataset.order===rank?'descending':'none'));
+  for(const [id,key] of Object.entries(fundsByGroup)){
+    const primary=id==='etf',button=document.querySelector('[data-group="'+id+'"]');
+    if(!primary){
+      button.closest('details').hidden=!grouped;
+      if(!grouped){
+        $(id+'-body').replaceChildren();
+        continue;
+      }
+    }else{
+      $('etf-title').textContent=grouped?'Thematic ETFs':'All ETFs';
+      button.textContent=q?'Copy matches':grouped?'Copy thematic ETFs':'Copy all ETFs';
+    }
+    const rows=grouped?(book[key]||[]):all;
+    const visible=orderPerformance(rows.filter(r=>!q||[r.symbol,r.company,...r.themes].some(v=>v.toLowerCase().includes(q))),rank);
+    visibleFunds[id]=visible;
+    renderTheme(visible,id);
+    $(id+'-count').textContent='('+(q?visible.length+' of ':'')+rows.length+')';
+    button.disabled=!!(job.running||latest.running)||!visible.some(r=>Number.isFinite(r.weekly_change_pct));
   }
-  $(id+'-body').replaceChildren(frag);$(id+'-count').textContent='('+items.length+')';
+}
+async function copyFunds(group){
+  const rows=visibleFunds[group];
+  const text=['Ticker    Weekly     Daily',...rows.map(r=>r.symbol.padEnd(6)+pct(r.weekly_change_pct).padStart(10)+pct(r.daily_change_pct).padStart(10))].join('\n');
+  const note=$('etf-copy-note'),field=$('etf-copy-fallback');
+  field.hidden=true;
+  try{await navigator.clipboard.writeText(text);note.textContent='Copied '+rows.length+' ETFs.'}
+  catch{field.value=text;field.hidden=false;field.focus();field.select();note.textContent='Select and copy the ranking below.'}
 }
 function render(){
-  renderTheme(latest.thematic?.sector_etfs||[],'sector-etfs');
-  renderTheme(latest.thematic?.market_etfs||[],'market-etfs');
-  renderTheme(latest.thematic?.etfs||[],'etf');
+  renderFunds();
   renderTheme(latest.thematic?.stocks||[],'watch');
+  $('watch-count').textContent='('+(latest.thematic?.stocks?.length||0)+')';
   let strong=latest.ranked||[],all=latest.distinct_strong_count??strong.length;
   let matched=visibleRows(latest,$('scope').value,$('search').value,sortKey,sortDirection);
   $('limit').textContent=matched.length+' shown · '+all+' qualifying'+($('search').value.trim()&&!matched.length?' · No qualifying match':'');
@@ -83,10 +213,10 @@ function render(){
   }
   $('sector-body').replaceChildren(sectorFragment);
   $('sector-note').textContent=sectors.length?(latest.partial||latest.running?'Provisional: scan not complete.':latest.restored?'Historical scan: '+(sectors[0].session||''):'Session: '+(sectors[0].session||'')):'No qualifying sector evidence yet.';
-  $('stats').textContent=(latest.done||0)+' / '+(latest.total||0)+' attempted · '+(latest.verified_stocks||0)+' stocks evaluated · '+(latest.verified_etfs||0)+' ETFs verified · '+(latest.unavailable||0)+' unavailable · '+(latest.excluded||0)+' excluded · '+all+' qualifying'+(latest.partial?' · Partial':'')+(latest.restored?' · Restored historical results':'');
+  $('stats').textContent='Full scan · '+(latest.done||0)+' / '+(latest.total||0)+' attempted · '+(latest.verified_stocks||0)+' stocks evaluated · '+(latest.verified_etfs||0)+' ETFs verified · '+(latest.unavailable||0)+' unavailable · '+(latest.excluded||0)+' excluded · '+all+' qualifying'+(latest.partial?' · Partial':'')+(latest.restored?' · Restored historical results':'');
   $('coverage-note').textContent=(latest.unavailable||0)>0?'Unavailable data is not a failed setup.'+(!(latest.verified_stocks||0)&&!(latest.verified_etfs||0)?' No verified data yet; qualifying count is not meaningful.':''):(latest.cache_failures||0)>0?'Verified prices are usable even when the temporary cache cannot be written.':'';
   $('export-note').textContent=latest.running||latest.partial?'Partial scan: ranks may change.':all+' qualifying tickers in CSV.';
-  $('copy-all').disabled=!allQualified(latest).length;$('progress').max=latest.total||1;$('progress').value=latest.done||0;$('run').disabled=!!latest.running;$('stop').disabled=!latest.running;$('delete-saved').disabled=$('clear').disabled=$('restore').disabled=!!latest.running;
+  $('copy-all').disabled=!allQualified(latest).length;$('progress').max=latest.total||1;$('progress').value=latest.done||0;$('run').disabled=!!(latest.running||latest.etf_refresh?.running);$('stop').disabled=!latest.running;$('delete-saved').disabled=$('clear').disabled=$('restore').disabled=!!(latest.running||latest.etf_refresh?.running);
   if(latest.error||latest.save_error)$('message').textContent=latest.error||latest.save_error;
 }
 async function copyAll(){
@@ -95,11 +225,54 @@ async function copyAll(){
   try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(value);$('copy-message').textContent='Copied '+value.split('\n').length+' tickers.'}
   catch(e){field.value=value;field.hidden=false;field.focus();field.select();let copied=false;try{copied=document.execCommand('copy')}catch(_){}if(copied){field.hidden=true;$('copy-message').textContent='Copied '+value.split('\n').length+' tickers.'}else $('copy-message').textContent='Select and copy the ticker list below.'}
 }
-async function poll(){if(busy)return;busy=true;try{let r=await fetch('/status',{cache:'no-store'});if(!r.ok)throw Error('Status unavailable');latest=await r.json();render()}catch(e){$('message').textContent=e.message}finally{busy=false}}
+async function poll(){
+  if(busy)return;
+  busy=true;
+  try{
+    const onlyFunds=latest.etf_refresh?.running;
+    const r=await fetch(onlyFunds?'/etfs':'/status',{cache:'no-store'});
+    if(!r.ok)throw Error('Status unavailable');
+    const next=await r.json();
+    if(onlyFunds&&next.etf_refresh?.running){
+      Object.assign(latest.thematic,next.thematic);
+      latest.etf_refresh=next.etf_refresh;
+      renderFunds();
+    }else{
+      latest=onlyFunds?await (await fetch('/status',{cache:'no-store'})).json():next;
+      render();
+    }
+  }catch(e){$('message').textContent=e.message}
+  finally{busy=false}
+}
+$('refresh-etfs').onclick=async()=>{
+  $('refresh-etfs').disabled=true;
+  $('etf-copy-note').textContent='';
+  $('etf-copy-fallback').hidden=true;
+  try{
+    const r=await fetch('/refresh-etfs',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    const data=await r.json();
+    if(!r.ok)throw Error(data.error||'Unable to refresh ETFs');
+    $('message').textContent='';
+    await poll();
+  }catch(e){$('refresh-etfs').disabled=false;$('etf-copy-note').textContent=e.message}
+};
+$('stop-etfs').onclick=async()=>{
+  const button=$('stop-etfs');
+  button.disabled=true;
+  try{
+    const r=await fetch('/stop-etfs',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    if(!r.ok)throw Error('Unable to stop the ETF refresh.');
+    await poll();
+  }catch(e){$('etf-copy-note').textContent=e.message}
+  finally{button.disabled=false}
+};
+document.querySelectorAll('.copy-group').forEach(btn=>btn.onclick=()=>copyFunds(btn.dataset.group));
+$('etf-search').oninput=renderFunds;
+$('group-funds').onchange=renderFunds;
 async function act(path){try{let r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});let a=await r.json();if(!r.ok)throw Error(a.error||'Request failed');$('message').textContent=path==='restore'&&!a.restored?'No saved daily research scan':path==='stop'?'Stopping after current batch':path==='scan'?'Scan started':path==='clear'?'Results cleared':path==='delete-saved'?'Saved scans deleted: '+a.deleted:'Saved results restored';$('copy-message').textContent='';$('copy-fallback').hidden=true;await poll()}catch(e){$('message').textContent=e.message}}
 $('delete-saved').onclick=()=>{if(confirm('Permanently delete saved scans? Historical market prices and settings will be preserved.'))act('delete-saved')};
 for(let x of ['run','stop','clear','restore'])$(x).onclick=()=>act(x==='run'?'scan':x);
-$('etf-rank').onchange=render;$('search').oninput=render;$('scope').onchange=render;$('copy-all').onclick=copyAll;
+$('etf-rank').onchange=renderFunds;$('search').oninput=render;$('scope').onchange=render;$('copy-all').onclick=copyAll;
 for(let key of ['rank','ticker','score'])$('sort-'+key).onclick=()=>{if(sortKey===key)sortDirection=-sortDirection;else{sortKey=key;sortDirection=key==='score'?-1:1}render()};
 poll();setInterval(poll,3000);
 </script></body></html>

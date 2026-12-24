@@ -258,6 +258,489 @@
       "venue": "NASDAQ",
       "theme": "Bitcoin mining and digital power",
       "source": "https://stockanalysis.com/etf/wgmi/"
+    },
+    {
+      "ticker": "ACES",
+      "name": "ALPS Clean Energy ETF",
+      "venue": "NYSEARCA",
+      "theme": "Clean energy",
+      "source": "https://stockanalysis.com/etf/aces/"
+    },
+    {
+      "ticker": "ARKF",
+      "name": "ARK Blockchain & Fintech Innovation ETF",
+      "venue": "BATS",
+      "theme": "Fintech and blockchain",
+      "source": "https://stockanalysis.com/etf/arkf/"
+    },
+    {
+      "ticker": "ARKG",
+      "name": "ARK Genomic Revolution ETF",
+      "venue": "BATS",
+      "theme": "Genomics",
+      "source": "https://stockanalysis.com/etf/arkg/"
+    },
+    {
+      "ticker": "ARKQ",
+      "name": "ARK Autonomous Technology & Robotics ETF",
+      "venue": "BATS",
+      "theme": "Autonomous technology and robotics",
+      "source": "https://stockanalysis.com/etf/arkq/"
+    },
+    {
+      "ticker": "ARKW",
+      "name": "ARK Next Generation Technology ETF",
+      "venue": "BATS",
+      "theme": "Internet technology",
+      "source": "https://stockanalysis.com/etf/arkw/"
+    },
+    {
+      "ticker": "ARKX",
+      "name": "ARK Space & Defense Innovation ETF",
+      "venue": "BATS",
+      "theme": "Space and defence",
+      "source": "https://stockanalysis.com/etf/arkx/"
+    },
+    {
+      "ticker": "BATT",
+      "name": "Amplify Lithium & Battery Technology ETF",
+      "venue": "NYSEARCA",
+      "theme": "Battery technology",
+      "source": "https://stockanalysis.com/etf/batt/"
+    },
+    {
+      "ticker": "BITQ",
+      "name": "Bitwise Crypto Industry Innovators ETF",
+      "venue": "NYSEARCA",
+      "theme": "Crypto companies",
+      "source": "https://stockanalysis.com/etf/bitq/"
+    },
+    {
+      "ticker": "BIZD",
+      "name": "VanEck BDC Income ETF",
+      "venue": "NYSEARCA",
+      "theme": "Business development companies",
+      "source": "https://stockanalysis.com/etf/bizd/"
+    },
+    {
+      "ticker": "BKCH",
+      "name": "Global X Blockchain ETF",
+      "venue": "NASDAQ",
+      "theme": "Blockchain companies",
+      "source": "https://stockanalysis.com/etf/bkch/"
+    },
+    {
+      "ticker": "CGW",
+      "name": "Invesco S&P Global Water Index ETF",
+      "venue": "NYSEARCA",
+      "theme": "Water",
+      "source": "https://stockanalysis.com/etf/cgw/"
+    },
+    {
+      "ticker": "CLOU",
+      "name": "Global X Cloud Computing ETF",
+      "venue": "NASDAQ",
+      "theme": "Cloud computing",
+      "source": "https://stockanalysis.com/etf/clou/"
+    },
+    {
+      "ticker": "CTEC",
+      "name": "Global X ClimateTech ETF",
+      "venue": "NASDAQ",
+      "theme": "Climate technology",
+      "source": "https://stockanalysis.com/etf/ctec/"
+    },
+    {
+      "ticker": "DBA",
+      "name": "Invesco DB Agriculture Fund",
+      "venue": "NYSEARCA",
+      "theme": "Agriculture",
+      "source": "https://stockanalysis.com/etf/dba/"
+    },
+    {
+      "ticker": "EBIZ",
+      "name": "Global X E-commerce ETF",
+      "venue": "NASDAQ",
+      "theme": "Online retail",
+      "source": "https://stockanalysis.com/etf/ebiz/"
+    },
+    {
+      "ticker": "ESPO",
+      "name": "VanEck Video Gaming and eSports ETF",
+      "venue": "NASDAQ",
+      "theme": "Video games and esports",
+      "source": "https://stockanalysis.com/etf/espo/"
+    },
+    {
+      "ticker": "ETHA",
+      "name": "iShares Ethereum Trust ETF",
+      "venue": "NASDAQ",
+      "theme": "Ether",
+      "source": "https://stockanalysis.com/etf/etha/"
+    },
+    {
+      "ticker": "FAN",
+      "name": "First Trust Global Wind Energy ETF",
+      "venue": "NYSEARCA",
+      "theme": "Wind energy",
+      "source": "https://stockanalysis.com/etf/fan/"
+    },
+    {
+      "ticker": "FBTC",
+      "name": "Fidelity Wise Origin Bitcoin Fund",
+      "venue": "BATS",
+      "theme": "Bitcoin",
+      "source": "https://stockanalysis.com/etf/fbtc/"
+    },
+    {
+      "ticker": "FDN",
+      "name": "First Trust Dow Jones Internet Index Fund",
+      "venue": "NYSEARCA",
+      "theme": "Internet technology",
+      "source": "https://stockanalysis.com/etf/fdn/"
+    },
+    {
+      "ticker": "FINX",
+      "name": "Global X FinTech ETF",
+      "venue": "NASDAQ",
+      "theme": "Financial technology",
+      "source": "https://stockanalysis.com/etf/finx/"
+    },
+    {
+      "ticker": "FIW",
+      "name": "First Trust Water ETF",
+      "venue": "NYSEARCA",
+      "theme": "Water",
+      "source": "https://stockanalysis.com/etf/fiw/"
+    },
+    {
+      "ticker": "FPX",
+      "name": "First Trust US Equity Opportunities ETF",
+      "venue": "NYSEARCA",
+      "theme": "US equity opportunities",
+      "source": "https://stockanalysis.com/etf/fpx/"
+    },
+    {
+      "ticker": "FTXL",
+      "name": "First Trust Nasdaq Semiconductor ETF",
+      "venue": "NASDAQ",
+      "theme": "Semiconductors",
+      "source": "https://stockanalysis.com/etf/ftxl/"
+    },
+    {
+      "ticker": "GAMR",
+      "name": "Amplify Video Game Leaders ETF",
+      "venue": "NYSEARCA",
+      "theme": "Video games and esports",
+      "source": "https://stockanalysis.com/etf/gamr/"
+    },
+    {
+      "ticker": "GDXJ",
+      "name": "VanEck Junior Gold Miners ETF",
+      "venue": "NYSEARCA",
+      "theme": "Junior gold miners",
+      "source": "https://stockanalysis.com/etf/gdxj/"
+    },
+    {
+      "ticker": "HAIL",
+      "name": "State Street SPDR S&P Kensho Smart Mobility ETF",
+      "venue": "NYSEARCA",
+      "theme": "Electric vehicles and mobility",
+      "source": "https://stockanalysis.com/etf/hail/"
+    },
+    {
+      "ticker": "HERO",
+      "name": "Global X Video Games & Esports ETF",
+      "venue": "NASDAQ",
+      "theme": "Video games and esports",
+      "source": "https://stockanalysis.com/etf/hero/"
+    },
+    {
+      "ticker": "IBIT",
+      "name": "iShares Bitcoin Trust ETF",
+      "venue": "NASDAQ",
+      "theme": "Bitcoin",
+      "source": "https://stockanalysis.com/etf/ibit/"
+    },
+    {
+      "ticker": "IBUY",
+      "name": "Amplify Online Retail ETF",
+      "venue": "NYSEARCA",
+      "theme": "Online retail",
+      "source": "https://stockanalysis.com/etf/ibuy/"
+    },
+    {
+      "ticker": "IDRV",
+      "name": "iShares Self-driving EV & Tech ETF",
+      "venue": "NYSEARCA",
+      "theme": "Electric vehicles and mobility",
+      "source": "https://stockanalysis.com/etf/idrv/"
+    },
+    {
+      "ticker": "IHF",
+      "name": "iShares U.S. Healthcare Providers ETF",
+      "venue": "NYSEARCA",
+      "theme": "Health care providers",
+      "source": "https://stockanalysis.com/etf/ihf/"
+    },
+    {
+      "ticker": "IHI",
+      "name": "iShares U.S. Medical Devices ETF",
+      "venue": "NYSEARCA",
+      "theme": "Medical devices",
+      "source": "https://stockanalysis.com/etf/ihi/"
+    },
+    {
+      "ticker": "IPAY",
+      "name": "Amplify Digital Payments ETF",
+      "venue": "NYSEARCA",
+      "theme": "Digital payments",
+      "source": "https://stockanalysis.com/etf/ipay/"
+    },
+    {
+      "ticker": "IPO",
+      "name": "Renaissance IPO ETF",
+      "venue": "NYSEARCA",
+      "theme": "New listings",
+      "source": "https://stockanalysis.com/etf/ipo/"
+    },
+    {
+      "ticker": "ITB",
+      "name": "iShares U.S. Home Construction ETF",
+      "venue": "BATS",
+      "theme": "Home construction",
+      "source": "https://stockanalysis.com/etf/itb/"
+    },
+    {
+      "ticker": "IYT",
+      "name": "iShares US Transportation ETF",
+      "venue": "BATS",
+      "theme": "Transportation",
+      "source": "https://stockanalysis.com/etf/iyt/"
+    },
+    {
+      "ticker": "JETS",
+      "name": "U.S. Global Jets ETF",
+      "venue": "NYSEARCA",
+      "theme": "Airlines",
+      "source": "https://stockanalysis.com/etf/jets/"
+    },
+    {
+      "ticker": "KARS",
+      "name": "KraneShares Electric Vehicles & Future Mobility Index ETF",
+      "venue": "NYSEARCA",
+      "theme": "Electric vehicles and mobility",
+      "source": "https://stockanalysis.com/etf/kars/"
+    },
+    {
+      "ticker": "KBE",
+      "name": "State Street SPDR S&P Bank ETF",
+      "venue": "NYSEARCA",
+      "theme": "Banks",
+      "source": "https://stockanalysis.com/etf/kbe/"
+    },
+    {
+      "ticker": "KRE",
+      "name": "State Street SPDR S&P Regional Banking ETF",
+      "venue": "NYSEARCA",
+      "theme": "Banks",
+      "source": "https://stockanalysis.com/etf/kre/"
+    },
+    {
+      "ticker": "KWEB",
+      "name": "KraneShares CSI China Internet ETF",
+      "venue": "NYSEARCA",
+      "theme": "Chinese internet companies",
+      "source": "https://stockanalysis.com/etf/kweb/"
+    },
+    {
+      "ticker": "MOO",
+      "name": "VanEck Agribusiness ETF",
+      "venue": "NYSEARCA",
+      "theme": "Agriculture",
+      "source": "https://stockanalysis.com/etf/moo/"
+    },
+    {
+      "ticker": "OIH",
+      "name": "VanEck Oil Services ETF",
+      "venue": "NYSEARCA",
+      "theme": "Oil services",
+      "source": "https://stockanalysis.com/etf/oih/"
+    },
+    {
+      "ticker": "ONLN",
+      "name": "ProShares Online Retail ETF",
+      "venue": "NYSEARCA",
+      "theme": "Online retail",
+      "source": "https://stockanalysis.com/etf/onln/"
+    },
+    {
+      "ticker": "PBW",
+      "name": "Invesco WilderHill Clean Energy ETF",
+      "venue": "NYSEARCA",
+      "theme": "Clean energy",
+      "source": "https://stockanalysis.com/etf/pbw/"
+    },
+    {
+      "ticker": "PHO",
+      "name": "Invesco Water Resources ETF",
+      "venue": "NASDAQ",
+      "theme": "Water",
+      "source": "https://stockanalysis.com/etf/pho/"
+    },
+    {
+      "ticker": "PICK",
+      "name": "iShares MSCI Global Metals & Mining Producers ETF",
+      "venue": "BATS",
+      "theme": "Metals and mining",
+      "source": "https://stockanalysis.com/etf/pick/"
+    },
+    {
+      "ticker": "PSI",
+      "name": "Invesco Semiconductors ETF",
+      "venue": "NYSEARCA",
+      "theme": "Semiconductors",
+      "source": "https://stockanalysis.com/etf/psi/"
+    },
+    {
+      "ticker": "QCLN",
+      "name": "First Trust Nasdaq Clean Edge Green Energy Index Fund",
+      "venue": "NASDAQ",
+      "theme": "Clean energy",
+      "source": "https://stockanalysis.com/etf/qcln/"
+    },
+    {
+      "ticker": "ROBT",
+      "name": "First Trust Nasdaq Artificial Intelligence & Robotics ETF",
+      "venue": "NASDAQ",
+      "theme": "AI and robotics",
+      "source": "https://stockanalysis.com/etf/robt/"
+    },
+    {
+      "ticker": "SILJ",
+      "name": "Amplify Junior Silver Miners ETF",
+      "venue": "NYSEARCA",
+      "theme": "Junior silver miners",
+      "source": "https://stockanalysis.com/etf/silj/"
+    },
+    {
+      "ticker": "SKYY",
+      "name": "First Trust Cloud Computing ETF",
+      "venue": "NASDAQ",
+      "theme": "Cloud computing",
+      "source": "https://stockanalysis.com/etf/skyy/"
+    },
+    {
+      "ticker": "SLX",
+      "name": "VanEck Steel ETF",
+      "venue": "NYSEARCA",
+      "theme": "Steel",
+      "source": "https://stockanalysis.com/etf/slx/"
+    },
+    {
+      "ticker": "SNSR",
+      "name": "Global X Internet of Things ETF",
+      "venue": "NASDAQ",
+      "theme": "Internet of Things",
+      "source": "https://stockanalysis.com/etf/snsr/"
+    },
+    {
+      "ticker": "SOCL",
+      "name": "Global X Social Media ETF",
+      "venue": "NASDAQ",
+      "theme": "Social media",
+      "source": "https://stockanalysis.com/etf/socl/"
+    },
+    {
+      "ticker": "VEGI",
+      "name": "iShares MSCI Agriculture Producers ETF",
+      "venue": "NYSEARCA",
+      "theme": "Agriculture",
+      "source": "https://stockanalysis.com/etf/vegi/"
+    },
+    {
+      "ticker": "WCLD",
+      "name": "WisdomTree Cloud Computing Fund",
+      "venue": "NASDAQ",
+      "theme": "Cloud computing",
+      "source": "https://stockanalysis.com/etf/wcld/"
+    },
+    {
+      "ticker": "XES",
+      "name": "State Street SPDR S&P Oil & Gas Equipment & Services ETF",
+      "venue": "NYSEARCA",
+      "theme": "Oil services",
+      "source": "https://stockanalysis.com/etf/xes/"
+    },
+    {
+      "ticker": "XHB",
+      "name": "State Street SPDR S&P Homebuilders ETF",
+      "venue": "NYSEARCA",
+      "theme": "Home construction",
+      "source": "https://stockanalysis.com/etf/xhb/"
+    },
+    {
+      "ticker": "XHE",
+      "name": "State Street SPDR S&P Health Care Equipment ETF",
+      "venue": "NYSEARCA",
+      "theme": "Health care equipment",
+      "source": "https://stockanalysis.com/etf/xhe/"
+    },
+    {
+      "ticker": "XHS",
+      "name": "State Street SPDR S&P Health Care Services ETF",
+      "venue": "NYSEARCA",
+      "theme": "Health care services",
+      "source": "https://stockanalysis.com/etf/xhs/"
+    },
+    {
+      "ticker": "XME",
+      "name": "State Street SPDR S&P Metals & Mining ETF",
+      "venue": "NYSEARCA",
+      "theme": "Metals and mining",
+      "source": "https://stockanalysis.com/etf/xme/"
+    },
+    {
+      "ticker": "XOP",
+      "name": "State Street SPDR S&P Oil & Gas Exploration & Production ETF",
+      "venue": "NYSEARCA",
+      "theme": "Oil and gas exploration",
+      "source": "https://stockanalysis.com/etf/xop/"
+    },
+    {
+      "ticker": "XPH",
+      "name": "State Street SPDR S&P Pharmaceuticals ETF",
+      "venue": "NYSEARCA",
+      "theme": "Pharmaceuticals",
+      "source": "https://stockanalysis.com/etf/xph/"
+    },
+    {
+      "ticker": "XRT",
+      "name": "State Street SPDR S&P Retail ETF",
+      "venue": "NYSEARCA",
+      "theme": "Retail",
+      "source": "https://stockanalysis.com/etf/xrt/"
+    },
+    {
+      "ticker": "XSD",
+      "name": "State Street SPDR S&P Semiconductor ETF",
+      "venue": "NYSEARCA",
+      "theme": "Semiconductors",
+      "source": "https://stockanalysis.com/etf/xsd/"
+    },
+    {
+      "ticker": "XTL",
+      "name": "State Street SPDR S&P Telecom ETF",
+      "venue": "NYSEARCA",
+      "theme": "Telecommunications",
+      "source": "https://stockanalysis.com/etf/xtl/"
+    },
+    {
+      "ticker": "XTN",
+      "name": "State Street SPDR S&P Transportation ETF",
+      "venue": "NYSEARCA",
+      "theme": "Transportation",
+      "source": "https://stockanalysis.com/etf/xtn/"
     }
   ],
   "watch_stocks": [
