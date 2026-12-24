@@ -32,6 +32,9 @@ All software development, maintenance, refactoring and feature implementation mu
 
 No optimisation shall be considered complete until its correctness, reliability and measurable benefits have been verified.
 
+# ETF refresh (24 December 2026)
+The owner expanded the ETF list to include all 102 supplied tickers. Keep the other 4 thematic funds, 11 sector funds and 8 broad market funds. Rank by week to date with daily percentages. Manual ETF refresh may use the active US session and must label intraday data. Keep completed sessions for stock scans, existing manual controls and all stock rules. This updates the ETF counts and completed week convention below.
+
 # Storage recovery (21 December 2026)
 Owner authorises clearance of replaceable market candle cache only. Preserve all archived and saved report tables, current domain, scan rules and manual controls. Keep the existing 100 MB volume; separate bounded temporary market cache from permanent reports. A cache failure must never discard verified market data. Report actual evaluated and unavailable counts; no new paid data or automatic scans. Verify cleanup, actual market data and saved reports on the live revision.
 

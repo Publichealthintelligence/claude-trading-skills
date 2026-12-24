@@ -9,6 +9,7 @@ import feeds
 from market_store import default_store
 from research import discover
 from thematic import expand
+from etf_performance import returns, window_for
 TEMPLATE=HERE.with_name('weekly-reversal-pr2')/'stock_groups_template.csv'
 @lru_cache(maxsize=1)
 def universe():
@@ -77,25 +78,38 @@ def weekly_performance(bars,ends):
                     weekly_session=expected[1])
     return dict(weekly_change_pct=None,weekly_session=None)
 
-def evaluate_etf(row,as_of):
-    """Independent ETF price monitor; ETFs never qualify as stock setups."""
-    result=dict(row,setups=[])
-    venue,code=row['venue'],row['code']
-    attempts=[]
+def evaluate_etf(row, as_of, *, refresh_window=None):
+    """Manual refresh requests fresh short histories, never unfinished stock candles."""
+    result = dict(row, setups=[])
+    venue, code = row['venue'], row['code']
+    attempts = []
     try:
-        cutoff,ends,sessions=calendar(venue,as_of)
+        window = refresh_window or window_for(calendar(venue, as_of)[2])
+        market = store()
     except Exception:
-        return dict(result,status='unavailable',reason='Exchange calendar unavailable')
-    for provider in ('Yahoo Finance','Stock Analysis'):
+        return dict(result, status='unavailable', reason='ETF calendar or market store unavailable')
+    for provider in ('Yahoo Finance', 'Stock Analysis'):
         try:
-            _,currency,bars,url,access=store().get(provider,venue,code,cutoff,volume=True,
-                history_days=366,completed_daily=True,instrument='ETF')
-            if len(bars)<2 or [b[0] for b in bars[-2:]]!=list(sessions[-2:]):
-                raise ValueError('Missing latest verified sessions')
-            return dict(result,status='thematic evaluated',latest_close=bars[-1][4],
-                        daily_change_pct=100*(bars[-1][4]/bars[-2][4]-1),
-                        market_cutoff=cutoff,currency=currency,provider=provider,source_url=url,
-                        data_access=access,attempts=attempts,**weekly_performance(bars,ends))
-        except Exception as e:
-            attempts.append({'provider':provider,'reason':type(e).__name__+': '+str(e)[:160]})
-    return dict(result,status='unavailable',reason='No verified ETF history',attempts=attempts)
+            if refresh_window is None:
+                # Existing full scans use the shared, verified closed-session cache.
+                _, currency, bars, url, access = market.get(
+                    provider, venue, code, window.session, volume=True,
+                    history_days=366, completed_daily=True, instrument='ETF')
+            else:
+                # Share the rate limiters, but never write intraday bars to the scan cache.
+                gate = market.gates[provider]
+                if provider == 'Yahoo Finance':
+                    _, currency, bars, url = gate.call(
+                        lambda: feeds.yahoo(venue, code, window.session, history_days=21))
+                else:
+                    _, currency, bars, url = gate.call(
+                        lambda: feeds.stock_analysis(venue, code, instrument='ETF'))
+                access = 'ETF refresh'
+            if currency != 'USD':
+                raise ValueError('Unexpected ETF currency')
+            return dict(result, status='thematic evaluated', currency=currency,
+                        provider=provider, source_url=url, data_access=access,
+                        attempts=attempts, **returns(bars, window))
+        except Exception as exc:
+            attempts.append(dict(provider=provider, reason=type(exc).__name__ + ': ' + str(exc)[:160]))
+    return dict(result, status='unavailable', reason='No verified ETF history', attempts=attempts)

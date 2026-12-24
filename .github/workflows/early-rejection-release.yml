@@ -24,5 +24,7 @@ jobs:
           done
           python -c 'import json; d=json.load(open("health.json")); assert d["scanner"]=="daily-reversal-research-v2" and d["ai_required"] is False'
           curl -fsS http://127.0.0.1:8080/ | grep -q 'Daily Bullish Reversal Scanner'
+          curl -fsS http://127.0.0.1:8080/etfs -o etfs.json
+          python -c 'import json; d=json.load(open("etfs.json")); t=d["thematic"]; assert not d["etf_refresh"] and [len(t[k]) for k in ["etfs","sector_etfs","market_etfs"]]==[106,11,8] and len({r["symbol"] for g in t.values() for r in g})==125'
           curl -fsS http://127.0.0.1:8080/build-verification -o receipt.json
-          python -c 'import json; d=json.load(open("receipt.json")); assert len(d["gates"])==9 and all(g["status"]=="passed" for g in d["gates"]) and len(d["reference_replays"])==5'
+          python -c 'import json; d=json.load(open("receipt.json")); assert len(d["gates"])==10 and all(g["status"]=="passed" for g in d["gates"]) and len(d["reference_replays"])==5'
