@@ -145,6 +145,29 @@ def yahoo(venue, code, cutoff, *, volume=False, history_days=366, start_day=None
     return 'Yahoo Finance', normalize_currency(meta['currency']), list(bars), url
 
 
+def _etf_history_columns(page, keys):
+    """Read Stock Analysis column arrays using the unadjusted close and full precision."""
+    decoder = json.JSONDecoder()
+    for match in re.finditer(r'\bcols:\s*(\[[^\[\]]{1,220}\])\s*,\s*v:\s*(?=\[\[)', page):
+        try:
+            names = json.loads(match[1])
+            if not all(isinstance(n, str) for n in names) or not set(keys) <= set(names):
+                continue
+            columns, _ = decoder.raw_decode(page, match.end())
+        except json.JSONDecodeError:
+            continue
+        if len(set(names)) != len(names) or len(columns) != len(names):
+            raise FeedError('insufficient data', 'Ambiguous ETF history fields')
+        fields = dict(zip(names, columns))
+        if not all(isinstance(fields[k], list) for k in keys) or len({len(fields[k]) for k in keys}) != 1:
+            raise FeedError('insufficient data', 'ETF history column lengths differ')
+        if any(not isinstance(day, str) or not re.fullmatch(r'20\d\d-\d\d-\d\d', day)
+               for day in fields['t']):
+            raise FeedError('insufficient data', 'Invalid ETF history dates')
+        return list(zip(*(fields[k] for k in keys)))
+    return []
+
+
 def stock_analysis(venue, code, *, volume=False, instrument='stock'):
     foreign = {'LON': 'lon', 'AIM': 'aim', 'TSX': 'tsx', 'HKG': 'hkg', 'OTC': 'otc'}
     slug = quote(code.lower(), safe='')
@@ -174,6 +197,8 @@ def stock_analysis(venue, code, *, volume=False, instrument='stock'):
         fields = dict(re.findall(r'\b([tohlcv]):("[^"]+"|-?[\d.]+)', row))
         if all(key in fields for key in 'tohlc'):
             bars.append([fields.get(key, '').strip('"') for key in keys])
+    if not bars and instrument.casefold() == 'etf':
+        bars = _etf_history_columns(page, keys)
     return 'Stock Analysis', normalize_currency(currency_field[1]), bars, url
 
 

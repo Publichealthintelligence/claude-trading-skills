@@ -31,3 +31,7 @@ The hosted 100 MB Railway volume reached capacity. Downloaded and verified data 
 If an exhausted volume cannot checkpoint the old WAL, startup creates and checks a local compact archive copy, then writes and verifies a durable gzip recovery marker on the existing persistent volume before replacing any original files. If the marker cannot fit, originals remain intact and live data retrieval continues; recovery remains explicitly unverified. The dashboard highlights positive price returns in green, negative returns in red, zero and unavailable in neutral text.
 
 ETF rankings default to descending weekly performance. The Daily option ranks by daily performance. Ties at two decimal places sort alphabetically. Missing values follow numeric returns.
+
+### Feed compatibility
+
+The first production refresh on 24 December 2026 returned 124 verified pairs from 125 listings. The primary provider returned a null current close for EBIZ. The backup page contained a full history in parallel arrays instead of the older row format. The ETF reader now recognises both formats after checking venue, symbol and currency. It maps columns by field name, requires consistent array lengths and uses the unadjusted close at full precision. This takes linear time in the size of the source series with no additional requests. Invalid series remain unavailable. The regression reproduces the null primary close and verifies the independent weekly and daily calculations on the backup series.

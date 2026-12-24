@@ -115,6 +115,51 @@ class ReturnTests(unittest.TestCase):
         self.assertEqual(next(r for r in rows if r['symbol']=='WGMI')['weekly_change_pct'],20)
 
 
+class AlternativeHistoryTests(unittest.TestCase):
+    def history(self, closes, *, names='tohlcav', dates=None, symbol='EBIZ'):
+        fields = dict(t=dates or ['2026-12-24', '2026-12-23', '2026-12-18'],
+                      o=[28.705, 28.65, 28.15], h=[28.705, 28.65, 28.15],
+                      l=[28.705, 28.37, 27.92], c=closes, a=[24, 23, 22], v=[299, 2712, 43280])
+        return ('NASDAQ: ' + symbol + ' · Real-Time Price · USD {cols:' + json.dumps(list(names)) +
+                ',v:' + json.dumps([fields[k] for k in names]) + '}')
+
+    def test_null_latest_quote_uses_only_the_second_verified_series(self):
+        fund = next(x for x in data.universe() if x['symbol'] == 'EBIZ')
+        date_window = Window('2026-12-24', '2026-12-23', '2026-12-18')
+        incomplete = [bar(date_window.week_base, 100), bar(date_window.previous, 101),
+                      bar(date_window.session, None)]
+        with patch.object(data, 'store') as cache, patch.object(data.feeds, 'yahoo') as primary, \
+                patch.object(data.feeds, 'request', return_value=self.history([28.705, 28.441, 27.98])) as get:
+            for key in ('Yahoo Finance', 'Stock Analysis'):
+                cache.return_value.gates[key].call.side_effect = lambda fn: fn()
+            primary.return_value = ('Yahoo Finance', 'USD', incomplete, 'https://example.org/a')
+            result = data.evaluate_etf(fund, date_window.session, refresh_window=date_window)
+            self.assertEqual(result['provider'], 'Stock Analysis')
+            self.assertEqual(result['latest_close'], 28.705)
+            self.assertAlmostEqual(result['weekly_change_pct'], 2.59, places=2)
+            self.assertAlmostEqual(result['daily_change_pct'], 0.93, places=2)
+            get.assert_called_once_with('https://stockanalysis.com/etf/ebiz/history/?p=1')
+
+    def test_column_order_volume_and_legacy_rows(self):
+        page = self.history([28.705, 28.441, 27.98], names='tcohlv')
+        with patch.object(data.feeds, 'request', return_value=page):
+            bars = data.feeds.stock_analysis('NASDAQ', 'EBIZ', instrument='ETF', volume=True)[2]
+            self.assertEqual(bars[1], ('2026-12-23', 28.65, 28.65, 28.37, 28.441, 2712))
+            self.assertEqual(data.feeds.stock_analysis('NASDAQ', 'EBIZ', instrument='stock')[2], [])
+        legacy = 'NASDAQ: TEST · USD {t:"2026-12-18",o:21,h:23,l:20,c:22,v:37}'
+        with patch.object(data.feeds, 'request', return_value=legacy):
+            bars = data.feeds.stock_analysis('NASDAQ', 'TEST', instrument='ETF')[2]
+            self.assertEqual(bars, [['2026-12-18', '21', '23', '20', '22']])
+
+    def test_bad_columns_and_unrelated_symbols_are_rejected(self):
+        for page in (self.history([50, 51]), self.history([50, 51, 52], names='tohlccv'),
+                     self.history([50, 51, 52], dates=['bad'] * 3),
+                     self.history([50, 51, 52], symbol='OTHER')):
+            with patch.object(data.feeds, 'request', return_value=page):
+                with self.assertRaises(data.feeds.FeedError):
+                    data.feeds.stock_analysis('NASDAQ', 'EBIZ', instrument='ETF')
+
+
 class RefreshTest(unittest.TestCase):
     def test_stop_preserves_progress_and_keeps_every_symbol_visible(self):
         funds = [r for r in data.universe() if r['instrument'] == 'ETF']
